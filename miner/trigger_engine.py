@@ -169,10 +169,11 @@ def credits(t, terms, facts):
     step = steps(t, terms, facts)
     if step: return step
     line, tiers = tiers_of(terms); per = None
+    if len(tiers) == 1 and re.search(rf"(?i){N}\s?%[^.;%]{{0,60}}?\b(?:for|per)\s+(?:each |every )?(?:full |whole |completed? |started )?(?:\d+[ -])?(?:minute|hour)s?\b", line): tiers = []  # a rate per hour, not a flat tier
     if not tiers:
         for _, s in terms:
             m = re.search(rf"(?i)(?:{N}\s?%|((?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?))([^.;]{{0,60}}?)\b(?:for|per)\s+(?:each |every )?(full |whole |complete(?:d)? |started )?(?:(\d+)[ -])?(minute|hour)s?\b([^.;]*)", s)
-            if m and m.group(1) and m.group(3).strip() and not re.match(r"(?i)\s*(?:service )?(?:credit|refund|rebate|of (?:the |its |that )?(?:\w+ )?(?:fee|charge))", m.group(3)): continue
+            if m and m.group(1) and m.group(3).strip() and not re.match(r"(?i)\s*(?:service )?(?:credit|refund|rebate|of (?:the |its |that )?(?:\w+ )?(?:fee|charge)|applies|accrues|(?:is|are) (?:due|payable|owed|given|earned|paid))", m.group(3)): continue
             if m and (re.search(r"(?i)credit|refund|rebate|fee", s) or m.group(2) and re.search(r"(?i)\bdown\w*|outage|offline|unavailable|\boff\b|without", s)): line, per = s, m; break
     if not tiers and not per:  # '99.9% uptime; 10% credit if missed'
         T = " ".join(s for _, s in terms); one = re.search(rf"(?i){N}\s?% (?:service )?(?:credit|refund|rebate)[^.;]{{0,30}}(?:if|when(?:ever)?) (?:it is |this is |the (?:target|sla|level) is )?(?:missed|not met|breached)", T)
@@ -187,7 +188,10 @@ def credits(t, terms, facts):
     fee = fee_of(t)
     rest = " ".join(s for p, s in S.sentences(t) if s != line and (p, s) in terms + facts and not (line and len(s) < len(line) and s in line))
     if tiers and not re.search(r"(?i)(?:guarantee|commit|target|sla|promis)\w*[^.;]{0,40}\d\s?%", rest): rest = f"The SLA is {max(a for a, _ in tiers):g}% uptime. " + rest
-    elif per and not S.PCT_RE.search(rest): rest = "The SLA is 99.9% uptime. " + rest
+    stated = True
+    if per and not tiers and not S.PCT_RE.search(rest):
+        own = [m.group(1) for m in S.PCT_RE.finditer(line) if float(m.group(1)) >= 80]; stated = bool(own)
+        rest = f"The SLA is {own[0] if own else 99.9}% uptime. " + rest
     r = S.check(rest); up = [c for c in r["checks"] if c["metric"] == "uptime"]
     if not up: return result("Unclear", ["Service credit clause found: " + line.strip()], "The service credit cannot be worked out. Still needed: " + "; ".join(r["missing"] or ["the measured uptime or downtime"]) + ".", 0.8, r["missing"])
     if len(up) > 1: return None
@@ -201,10 +205,12 @@ def credits(t, terms, facts):
     else:
         down = up[0].get("downtime_minutes")
         if down is None: return result("Unclear", [work], "The service credit cannot be worked out. Still needed: the minutes of downtime.", 0.8, ["the minutes of downtime"])
-        unit = float(per.group(5) or 1) * (60 if per.group(6).lower() == "hour" else 1); tail = per.group(7)
-        x = re.search(rf"(?i)(?:beyond|over|above|after|in excess of|exceeding|past)\s+(?:the first |the |an? )?(?:{N}[ -](minute|hour)s?|(?P<one>hour|minute)\b|(?:monthly |sla )?(?:allowance|limit|sla|target|threshold|permitted))", tail)
+        unit = float(per.group(5) or 1) * (60 if per.group(6).lower() == "hour" else 1); tail = line[per.start(7):]
+        x = re.search(rf"(?i)(?:beyond|over|above|after|in excess of|exceeding|past)\s+(?:the first |the |an? )?(?:{N}[ -](minute|hour)s?|(?P<one>hour|minute)\b|(?:monthly |sla )?(?:allowance|limit|sla|target|threshold|permitted)|(?:what )?(?:the |a |an )?\d{{2}}(?:\.\d+)?\s*%\s*(?:monthly |target )?(?:uptime|availability|sla|target|allowance|allows))", tail)
         base = 0.0
-        if x: base = float(x.group(1)) * (60 if x.group(2).lower() == "hour" else 1) if x.group(1) else {"hour": 60.0, "minute": 1.0}[x.group("one").lower()] if x.group("one") else up[0]["allowed_minutes"]
+        if x:
+            base = float(x.group(1)) * (60 if x.group(2).lower() == "hour" else 1) if x.group(1) else {"hour": 60.0, "minute": 1.0}[x.group("one").lower()] if x.group("one") else up[0]["allowed_minutes"]
+            if not stated and not x.group(1) and not x.group("one"): return result("Unclear", ["Credits run on downtime beyond the allowance, and no uptime target is stated."], "The service credit cannot be worked out. Still needed: the uptime target, which sets the downtime allowance.", 0.8, ["the uptime target"])
         q = max(0.0, down - base) / unit; how = (per.group(4) or "").strip().lower()
         if how in ("full", "whole", "complete", "completed"): k = math.floor(q + 1e-9)
         elif how == "started" or re.search(r"(?i)part (?:of|thereof)|or part|rounded up", tail): k = math.ceil(q - 1e-9)
@@ -288,6 +294,7 @@ def notices(t, terms, facts):
 
 # ------------------------------------------------------------------ termination
 def termination(t, terms, facts):
+    terms = [(p, re.sub(r"(?i)\b(?:fails? to (?:restore|resume|fix)|(?:does|do|has|have|is|are) not (?:been )?restored?)\b[^.;,]{0,40}?within (\d+) (hours?)", r"the outage lasts longer than \1 \2", s)) for p, s in terms]
     END = r"(?i)terminat\w*|(?:exit|end|leave|cancel) (?:the |this |our )?(?:contract|agreement)|walk away"
     run = next((x for _, s in terms if re.search(END, s) for x in [re.search(rf"(?i)(?:lasts?|continues?|persists?|goes on|exceeds?|is down|unavailable|offline|down)\s*(?:for )?(?:more than|longer than|over|beyond)?\s*{N}\s*(?:consecutive |continuous |straight |successive )?hours?", s)] if x and not re.search(r"(?i)in (?:any|a) (?:\w+ )?(?:month|quarter|year)", s)), None)
     if run:
@@ -314,7 +321,7 @@ def termination(t, terms, facts):
         worst = max(u, key=lambda c: c["downtime_minutes"]); d = worst["downtime_minutes"]; ok = d > lim
         return result("Non-compliant" if ok else "Compliant", [f"Downtime for {worst['period']}: {S.fmt(d)} against a limit of {S.fmt(lim)}."], f"The right to terminate has {'' if ok else 'not '}arisen, because downtime for {worst['period']} was {S.fmt(d)} and the limit is {S.fmt(lim)}.")
     TT = " ".join(s for _, s in terms)
-    rule = next((s for _, s in terms if (re.search(END, s) or re.search(END, TT) and re.search(r"(?i)\d+ (?:\w+ )?days", s)) and (re.search(r"(?i)consecutive|successive|straight|months? (?:in|out of|within|during) (?:any|a)|(?:breaches|failures|misses) (?:\w+ ){0,3}(?:in|within|during) (?:any|a)|in any (?:\w+ )?(?:month|quarter)|cure|remed|not fixed|rectif", s))), None)
+    rule = next((s for _, s in terms if (re.search(END, s) or re.search(END, TT) and re.search(r"(?i)\d+ (?:\w+ )?days", s)) and (re.search(r"(?i)consecutive|successive|straight|months? (?:in|of|out of|within|during) (?:any|a)|(?:breaches|failures|misses) (?:\w+ ){0,3}(?:in|within|during) (?:any|a)|in any (?:\w+ )?(?:month|quarter)|cure|remed|not fixed|rectif", s))), None)
     if not rule: return convenience(t, terms, facts)
     F = " ".join(s for _, s in facts)
     c = re.search(r"(?i)(?:cur\w+|remed\w+|fixed|rectif\w+)[^.;]{0,40}?within\s+(\d+)\s*(business |working |calendar )?days?|(\d+)[ -](business |working |calendar )?days? (?:to (?:cure|remedy|fix|rectify)|cure period)", rule)
@@ -336,7 +343,7 @@ def termination(t, terms, facts):
                           f"The right to terminate had arisen by {_d(ref['day'])}, because the cure period ended on {_d(end)} without a cure." if ok else f"It is too early to terminate on {_d(ref['day'])}, because the cure period runs to {_d(end)}.")
         return result("Unclear", [head], f"The cure period ended on {_d(end)}. Still needed: whether and when the breach was cured.", 0.8, ["whether and when the breach was cured"])
     thr = S.PCT_RE.search(rule); thr = float(thr.group(1)) if thr else None; cons = re.search(r"(?i)(\d+)\s*(?:or more )?(?:consecutive|successive|straight)\s*(?:calendar )?months?|(\d+)\s*(?:calendar )?months? (?:in a row|running)", rule)
-    win = re.search(r"(?i)(\d+)\s*(?:or more )?(?:\w+ )?(?:breaches|failures|misses|missed months)\b[^.;]{0,25}? (?:in|within|during) (?:any|a)\s*(?:rolling |period of )*(\d+)", rule) or re.search(r"(?i)(\d+)\s*(?:or more )?(?:separate |calendar )*months? (?:in|out of|within|during) (?:any|a)\s*(?:rolling |consecutive |period of )*(\d+)", rule); anyone = re.search(r"(?i)in any (?:one |single |calendar )*month", rule)
+    win = re.search(r"(?i)(\d+)\s*(?:or more )?(?:\w+ )?(?:breaches|failures|misses|missed months)\b[^.;]{0,25}? (?:in|within|during) (?:any|a)\s*(?:rolling |period of )*(\d+)", rule) or re.search(r"(?i)(\d+)\s*(?:or more )?(?:separate |calendar )*months? (?:in|of|out of|within|during) (?:any|a)\s*(?:rolling |consecutive |period of )*(\d+)", rule); anyone = re.search(r"(?i)in any (?:one |single |calendar )*month", rule)
     if not (cons or win or anyone): return None
     seen = []; under = f"below {S.pct(thr)}" if thr else "in breach"
     year = re.search(r"\b(20\d\d)\b", F); y = int(year.group(1)) if year else 2026; prev = None
@@ -380,7 +387,11 @@ def convenience(t, terms, facts):
 # ------------------------------------------------------------------ liability cap
 CARVE = r"gross negligence|wil?lful (?:misconduct|default)|fraud|confidentiality|data breach(?:es)?|personal injury|death|indemnit\w+|data protection"
 
+DATA_LOSS = r"(?i)(?<!\bno )(?<!\bnot a )\bdata breach|(?<!\bno )(?<!\bno customer )\bdata (?:was|were|got) (?:stolen|leaked|exposed|exfiltrated|taken)|(?<!\bno )(?<!\bno customer )\b(?:records|personal (?:data|information|details)|customer data|files)\b[^.;]{0,30}\b(?:stolen|leaked|exposed|exfiltrated|published|taken)|\b(?:stole|leaked|exposed|exfiltrated)\b[^.;]{0,40}\b(?:records|data|details|files)"
+
 def liability(t, terms, facts):
+    out = [x for x in facts if not x[1].rstrip().endswith("?") and re.search(rf"(?i)\b(?:{CARVE})\b", x[1]) and re.search(r"(?i)\b(?:cap|limit)\b[^.;]{0,20}\b(?:not|never|no) (?:cover|apply|extend|limit)|\b(?:uncapped|unlimited|outside the (?:cap|limit)|not (?:capped|limited)|exception|except)\b", x[1])]
+    terms, facts = terms + out, [x for x in facts if x not in out]  # "The cap does not cover data breaches" is a term
     rule = next((s for _, s in terms if re.search(r"(?i)liab\w+", s) and re.search(r"(?i)\bcap\w*|limit\w*|exceed|maximum", s)), None)
     if not rule: return None
     if not E.money(rule) and not re.search(r"(?i)\bfees?|charges?|price|value|\d", rule):  # "Cap: USD 1,000,000" stated on its own
@@ -408,6 +419,9 @@ def liability(t, terms, facts):
     T = " ".join(s for _, s in terms)
     carve = [m.group(0).lower() for m in re.finditer(rf"(?i)\b(?:{CARVE})\b", T)]
     hit = [x for x in (re.sub(r"(?<=breach)es$|(?<=ty)s$", "", c0) for c0 in carve) if re.search(rf"(?i)\b{re.escape(x[:12])}", F)]
+    if not hit and re.search(DATA_LOSS, F):  # a stolen-records incident, described without the clause's own words
+        if any(x.startswith("data") for x in carve): hit = ["a data breach"]
+        elif "confidentiality" in carve: return result("Unclear", lines, f"The cap is {E.fmt_money(c, round(v, 2))}, but it does not cover breaches of confidentiality. Still needed: whether this data breach counts as one under the contract.", 0.8, ["whether the data breach is a breach of confidentiality"])
     loss = [(m.group(1), m.start()) for m in re.finditer(rf"(?i)((?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:million|m|k)\b)?)", F) if re.search(r"(?i)loss\w*|\blost\b|damages?|claim\w*|cost\w*|suffer\w*|seek\w*|sue\w*", F[max(0, m.start() - 60):m.end() + 30]) and not re.search(r"(?i)(?:fees?|charges?|pays?|paid)\s*(?:is|are|was|were|of|:|=)?\s*$", F[:m.start()]) and not re.match(r"(?i)\s*(?:per|a|each|/)\s*(?:month|year)", F[m.end():]) and not re.search(r"(?i)\b(?:fees?|charges?)\b[^.;]{0,60}(?:months?|year|quarter)\s*(?:were|was|are|is|of|:|=|totall?ed|came to|amounted to)?\s*$", F[:m.start()])]
     if hit and not re.search(r"(?i)\b(?:no|not|without|nothing suggests)\b[^.;]{0,30}(?:" + re.escape(hit[0][:12]) + ")", F):
         if re.search(r"(?i)alleg\w+|claims? that|may have|disput\w+|suspect\w*", F): return result("Unclear", lines, f"The cap is {E.fmt_money(c, round(v, 2))}, but it does not apply to {hit[0]}. Still needed: whether {hit[0]} is established.", 0.8, [f"whether {hit[0]} is established"])

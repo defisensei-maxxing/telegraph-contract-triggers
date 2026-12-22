@@ -1,0 +1,58 @@
+# Using these Miners in Telegraph Cascade
+
+An outage or cyber incident hits a supplier. These two Miners work out what the customer's contract
+does next: what is owed, what must be reported and by when, whether the customer can leave, and how much
+of the loss can be recovered. That covers part of Cascade's financial consequences (4.5), enterprise
+exposure (4.10) and duration scenarios (4.4 and Detonate).
+
+They do not discover incidents and hold no contract data. Send the contract terms and the incident facts.
+All figures are computed in code, with no language model. If a deciding fact is missing they name it
+instead of guessing.
+
+| | Contract Trigger Calculator | SLA Compliance Checker |
+|---|---|---|
+| Registration | #6893, `sensei-contract-triggers` | #6830, `sensei-sla-check` |
+| Intent | `CONTRACT_OBLIGATION_AUDIT_GENERAL` | `SLA_COMPLIANCE_GENERAL` |
+| Status on 22 December 2026 | Registered, waiting for Telegraph's validation | Registered, waiting for Telegraph's validation |
+| Current status | [6893](https://devnode.telegraphprotocol.com/api/miners/6893/validation) | [6830](https://devnode.telegraphprotocol.com/api/miners/6830/validation) |
+| Direct endpoint | `POST https://34-153-169-35.sslip.io/contract-triggers` | `POST https://34-39-1-153.sslip.io/miner/sla-compliance` |
+| Input | `{"contract": "<terms and what happened>"}` | `{"service": "...", "period": "...", "question": "<terms and what was measured>"}` |
+| Main output | `verdict`, `summary`, `obligations`, `missing` | `compliant`, `uptime_pct`, `sla_target_pct`, `answer`, `missing` |
+
+No key is needed for the direct endpoints. Once a Miner is approved, call it through Telegraph with
+`telegraph_ask_miner` and its slug. Requests are logged, so do not send confidential contracts.
+
+## Example: was the customer told in time?
+
+    curl -s https://34-153-169-35.sslip.io/contract-triggers -H 'Content-Type: application/json' -d '{"contract":
+      "The software supplier must notify the customer of a data breach within 24 hours of discovery. It discovered the breach at 6 pm AEDT on 12 November 2026 and gave notice at 9 am AEDT on 14 November 2026. Was notice given in time?"}'
+
+> The incident notice was late by 15 h: it was due by 07:00 UTC on 13 November 2026 and was given at 22:00 UTC on 13 November 2026.
+
+## Example: the three Detonate durations
+
+The contract is invented and the outages are simulated. Credits are 10% of an AUD 120,000 monthly fee below
+99.9% uptime, 25% below 99.0% and 50% below 95.0%. The customer may leave if one outage lasts longer than 72 hours.
+
+| Outage in November 2026 | Service credit | Right to terminate |
+|---|---|---|
+| 24 hours | 25%, AUD 30,000 | Not arisen |
+| 7 days (168 hours) | 50%, AUD 60,000 | Arisen |
+| 30 days (720 hours) | 50%, AUD 60,000 | Arisen |
+
+Ask the credit and the termination question separately, one request each.
+
+## Showing the results honestly
+
+- `Non-compliant` means an obligation was missed or a right was triggered. Show `summary`, not the verdict alone.
+- `Unclear` is a real answer. Show `missing` as the open question.
+- `confidence` is a fixed value for each type of rule. It is not a probability that an event will happen.
+- A result depends on the terms sent. Do not present an invented contract as a real company's contract.
+- This is a calculation, not legal advice.
+
+## Known limits
+
+- Rules are matched by pattern, so unusual wording can come back `Unclear`. Short sentences work best.
+- Business days leave out weekends only. Australian public holidays are not known.
+- It works out contract deadlines. It does not hold the reporting deadlines set by Australian law.
+- Tests: 186 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
