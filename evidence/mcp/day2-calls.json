@@ -1,0 +1,77 @@
+[
+ {
+  "why": "Limits and balance before the run",
+  "tool": "telegraph_account"
+ },
+ {
+  "why": "Day 1 question to the new contract trigger Miner: credit",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-contract-triggers",
+   "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+   "params": {
+    "contract": "Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%. The SLA is 99.95% uptime. The monthly fee is USD 18,000. In November 2026 the platform was down for 3 hours. What credit is owed?"
+   }
+  }
+ },
+ {
+  "why": "Day 1 question to the new contract trigger Miner: claim",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-contract-triggers",
+   "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+   "params": {
+    "contract": "A service credit must be claimed in writing within 10 business days of the outage or it is lost. The outage was on Tuesday 24 November 2026. The customer claimed on Thursday 10 December 2026. Was the claim in time?"
+   }
+  }
+ },
+ {
+  "why": "Day 1 question to the new contract trigger Miner: notice",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-contract-triggers",
+   "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+   "params": {
+    "contract": "The vendor must report a security incident within 24 hours of discovery. It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026. Was the report in time?"
+   }
+  }
+ },
+ {
+  "why": "Day 1 question to the new contract trigger Miner: terminate",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-contract-triggers",
+   "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+   "params": {
+    "contract": "The customer may terminate if uptime is below 99.5% for two consecutive months. Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026. Has the right to terminate arisen?"
+   }
+  }
+ },
+ {
+  "why": "Day 1 question to the new contract trigger Miner: cap",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-contract-triggers",
+   "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+   "params": {
+    "contract": "The provider's total liability is capped at 125% of the annual fees. The monthly fee is USD 18,000. The customer's losses from the outage are USD 310,000. How much can the customer recover?"
+   }
+  }
+ },
+ {
+  "why": "SLA question that names the service, after the day 1 refusal",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-sla-check",
+   "question": "Our provider is CloudHost. Its SLA is 99.9% uptime a month, excluding scheduled maintenance. In November 2026 the CloudHost service was down for 70 minutes, of which 30 minutes was scheduled maintenance. Was the SLA met?"
+  }
+ },
+ {
+  "why": "SLA question that names the service, after the day 1 refusal",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sla-uptime-auditor",
+   "question": "Our provider is CloudHost. Its SLA is 99.9% uptime a month, excluding scheduled maintenance. In November 2026 the CloudHost service was down for 70 minutes, of which 30 minutes was scheduled maintenance. Was the SLA met?"
+  }
+ }
+]

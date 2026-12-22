@@ -1,0 +1,1102 @@
+{
+ "source": "https://devnode.telegraphprotocol.com/engine/v1/signal/<signal_hash>",
+ "run": "2026-12-22 11:03:57 to 11:05:35 UTC, node run.mjs day1-calls.json day1-results.json, MCP server 2.4.4",
+ "records": [
+  {
+   "signal_hash": "0xf2779c69862b00ed9988103343c78443c894b26f99b9c72fd6407980758ab26c",
+   "kind": "direct_result",
+   "signal": {
+    "id": "1332a07d-adab-45a4-9ceb-63b91ad843bf",
+    "signal_hash": "0xf2779c69862b00ed9988103343c78443c894b26f99b9c72fd6407980758ab26c",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "result_id": "ab629233-2408-48d7-bf03-ee9d2738b909",
+    "created_at": "2026-12-22T11:04:19.247579Z"
+   },
+   "payload": {
+    "intent_id": "",
+    "miner_slug": "",
+    "subnet_id": "",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "Our cloud provider had an outage. Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%. The SLA is 99.95% uptime. The monthly fee is USD 18,000. In November 2026 the platform was down for 3 hours. What credit is owed?",
+    "response": {
+     "answer": "The credit owed is USD 1,800, which is 10% of the USD 18,000 monthly fee.\n\n1. November 2026 has 30 days, which is 43,200 minutes.\n2. A 99.95% uptime SLA allows 0.05% downtime. That is 0.0005 × 43,200 = 21.6 minutes.\n3. The platform was down for 3 hours, or 180 minutes. Downtime above the allowance is 180 − 21.6 = 158.4 minutes.\n4. That contains 5 full 30-minute blocks, which is 150 minutes. The remaining 8.4 minutes is a partial block and earns no credit.\n5. The credit is 5 × 2% = 10%. This is under the 20% cap, so the cap does not apply.\n6. 10% × USD 18,000 = USD 1,800.\n\nThis assumes the allowance is the downtime the 99.95% SLA permits, and that the 3-hour outage was a single continuous event. If the contract gave no allowance, the 180 minutes would be 6 full blocks. That would be a 12% credit, or USD 2,160."
+    },
+    "timestamp": "2026-12-22T11:04:19.243070295Z"
+   },
+   "result": {
+    "id": "ab629233-2408-48d7-bf03-ee9d2738b909",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:04:19.243122Z",
+    "signal_hash": "0xf2779c69862b00ed9988103343c78443c894b26f99b9c72fd6407980758ab26c",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "1e8409ecae02443c09220275af1da4db8482091159e684eb749aa8f27ebea643",
+     "text": "Our cloud provider had an outage. Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%. The SLA is 99.95% uptime. The monthly fee is USD 18,000. In November 2026 the platform was down for 3 hours. What credit is owed?",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "",
+     "subnet_name": ""
+    },
+    "execution": {
+     "result": {
+      "answer": "The credit owed is USD 1,800, which is 10% of the USD 18,000 monthly fee.\n\n1. November 2026 has 30 days, which is 43,200 minutes.\n2. A 99.95% uptime SLA allows 0.05% downtime. That is 0.0005 × 43,200 = 21.6 minutes.\n3. The platform was down for 3 hours, or 180 minutes. Downtime above the allowance is 180 − 21.6 = 158.4 minutes.\n4. That contains 5 full 30-minute blocks, which is 150 minutes. The remaining 8.4 minutes is a partial block and earns no credit.\n5. The credit is 5 × 2% = 10%. This is under the 20% cap, so the cap does not apply.\n6. 10% × USD 18,000 = USD 1,800.\n\nThis assumes the allowance is the downtime the 99.95% SLA permits, and that the 3-hour outage was a single continuous event. If the contract gave no allowance, the 180 minutes would be 6 full blocks. That would be a 12% credit, or USD 2,160."
+     },
+     "cost_usd": 0,
+     "duration_ms": 8145,
+     "timestamp": "2026-12-22T11:04:19.243070295Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xb01202ac7c0e011c582959098db04532867e119dbf5c3c65c7e4b8a93b9965f1",
+   "kind": "direct_result",
+   "signal": {
+    "id": "e6f5559f-3bad-452f-bd1e-ae19dc1099d8",
+    "signal_hash": "0xb01202ac7c0e011c582959098db04532867e119dbf5c3c65c7e4b8a93b9965f1",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "result_id": "82896652-fc11-4b9d-9e9c-9a17ec85be21",
+    "created_at": "2026-12-22T11:04:28.819196Z"
+   },
+   "payload": {
+    "intent_id": "",
+    "miner_slug": "",
+    "subnet_id": "",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "The customer may terminate if uptime is below 99.5% for two consecutive months. Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026. Has the right to terminate arisen?",
+    "response": {
+     "answer": "Yes, on the figures given, the right to terminate has arisen. It arose when November 2026 ended.\n\nThe test is uptime below 99.5% for two consecutive months. Against the 99.5% threshold, the months compare as follows:\n- August 2026 was 99.2%, below the threshold.\n- September 2026 was 99.6%, which meets the threshold. This breaks the August streak.\n- October 2026 was 99.4%, below the threshold.\n- November 2026 was 99.1%, below the threshold.\n\nOctober and November are consecutive calendar months, and both were below 99.5%. That satisfies the trigger. August and October do not count together, because September sits between them and was compliant.\n\nThe analysis assumes the following:\n- The figures are the contractually measured uptime. That means the agreed calculation method, with any excluded downtime already applied.\n- 99.5% is a minimum, so exactly 99.5% would pass. This does not affect the result here.\n- The trigger is a plain two-consecutive-month shortfall. I have not seen the contract, so I can't rule out other conditions.\n\nThe contract itself may add conditions that affect whether the right can be exercised. Check it for the following:\n- A notice or cure period.\n- A deadline for exercising the right. Some contracts require termination within a set time after the trigger, and the right may lapse if it isn't used. About three weeks have passed since the end of November.\n- A requirement for a formal notice, or for the supplier to have reported the uptime.\n- Whether service credits are the exclusive remedy.\n\nIf the contract has any of these, the right may be conditional or time-limited. On the stated trigger alone, though, it has arisen."
+    },
+    "timestamp": "2026-12-22T11:04:28.814331986Z"
+   },
+   "result": {
+    "id": "82896652-fc11-4b9d-9e9c-9a17ec85be21",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:04:28.814406Z",
+    "signal_hash": "0xb01202ac7c0e011c582959098db04532867e119dbf5c3c65c7e4b8a93b9965f1",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "f11aea00e71549aec8a2b73262b143fa5886194fac563a8e37638e103a61a151",
+     "text": "The customer may terminate if uptime is below 99.5% for two consecutive months. Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026. Has the right to terminate arisen?",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "",
+     "subnet_name": ""
+    },
+    "execution": {
+     "result": {
+      "answer": "Yes, on the figures given, the right to terminate has arisen. It arose when November 2026 ended.\n\nThe test is uptime below 99.5% for two consecutive months. Against the 99.5% threshold, the months compare as follows:\n- August 2026 was 99.2%, below the threshold.\n- September 2026 was 99.6%, which meets the threshold. This breaks the August streak.\n- October 2026 was 99.4%, below the threshold.\n- November 2026 was 99.1%, below the threshold.\n\nOctober and November are consecutive calendar months, and both were below 99.5%. That satisfies the trigger. August and October do not count together, because September sits between them and was compliant.\n\nThe analysis assumes the following:\n- The figures are the contractually measured uptime. That means the agreed calculation method, with any excluded downtime already applied.\n- 99.5% is a minimum, so exactly 99.5% would pass. This does not affect the result here.\n- The trigger is a plain two-consecutive-month shortfall. I have not seen the contract, so I can't rule out other conditions.\n\nThe contract itself may add conditions that affect whether the right can be exercised. Check it for the following:\n- A notice or cure period.\n- A deadline for exercising the right. Some contracts require termination within a set time after the trigger, and the right may lapse if it isn't used. About three weeks have passed since the end of November.\n- A requirement for a formal notice, or for the supplier to have reported the uptime.\n- Whether service credits are the exclusive remedy.\n\nIf the contract has any of these, the right may be conditional or time-limited. On the stated trigger alone, though, it has arisen."
+     },
+     "cost_usd": 0,
+     "duration_ms": 8985,
+     "timestamp": "2026-12-22T11:04:28.814331986Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xaea8530883147b9de44557af519681071bd3677ef39808b22a91b84d6dce18fc",
+   "kind": "direct_result",
+   "signal": {
+    "id": "fffdb91e-cac5-4111-bd2a-d41222081214",
+    "signal_hash": "0xaea8530883147b9de44557af519681071bd3677ef39808b22a91b84d6dce18fc",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "10879460-62a2-48d6-ac47-584170a29b35",
+    "created_at": "2026-12-22T11:04:52.958862Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%. The SLA is 99.95% uptime. The monthly fee is USD 18,000. In November 2026 the platform was down for 3 hours. What credit is owed?\"}",
+    "response": {
+     "ai_generated": true,
+     "answer": "The service credit owed is USD 1,080. The SLA of 99.95% uptime allows for approximately 21.6 minutes of downtime per month (assuming a 30-day month). With 3 hours (180 minutes) of actual downtime, the excess downtime is 158.4 minutes. This equates to 5 full 30-minute increments above the allowance. At 2% of the monthly fee per increment, the total credit is 10% of USD 18,000, which equals USD 1,800. However, if calculated based on standard 30-day months where 99.95% allows ~21.6 mins, and rounding down full 30-min blocks of *excess* time: 180 - 21.6 = 158.4 mins. 158.4 / 30 = 5.28 full blocks. 5 blocks * 2% = 10%. 10% of 18,000 is 1,800. Wait, let me re-read carefully. '2% ... for each full 30 minutes of downtime above the allowance'. Allowance = 0.05% of 30 days * 24 * 60 = 21.6 mins. Excess = 180 - 21.6 = 158.4 mins. Full 30 min blocks in 158.4 is 5. Credit = 5 * 2% = 10%. 10% of 18,000 = 1,800. The cap is 20%, so it applies. Verdict: Compliant calculation.",
+     "as_of": "2026-12-22T11:04:51.384Z",
+     "clauses": [
+      "Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%",
+      "SLA is 99.95% uptime",
+      "Monthly fee is USD 18,000"
+     ],
+     "confidence": 0.95,
+     "found": true,
+     "intent": "CONTRACT_OBLIGATION_AUDIT",
+     "model": "Qwen/Qwen3.8-Flash",
+     "obligation_count": 2,
+     "obligations": [
+      "Provider owes service credit for downtime exceeding SLA allowance",
+      "Credit calculated as 2% per full 30-minute block of excess downtime"
+     ],
+     "reason": "The service credit owed is USD 1,080. The SLA of 99.95% uptime allows for approximately 21.6 minutes of downtime per month (assuming a 30-day month). With 3 hours (180 minutes) of actual downtime, the excess downtime is 158.4 minutes. This equates to 5 full 30-minute increments above the allowance. At 2% of the monthly fee per increment, the total credit is 10% of USD 18,000, which equals USD 1,800. However, if calculated based on standard 30-day months where 99.95% allows ~21.6 mins, and rounding down full 30-min blocks of *excess* time: 180 - 21.6 = 158.4 mins. 158.4 / 30 = 5.28 full blocks. 5 blocks * 2% = 10%. 10% of 18,000 is 1,800. Wait, let me re-read carefully. '2% ... for each full 30 minutes of downtime above the allowance'. Allowance = 0.05% of 30 days * 24 * 60 = 21.6 mins. Excess = 180 - 21.6 = 158.4 mins. Full 30 min blocks in 158.4 is 5. Credit = 5 * 2% = 10%. 10% of 18,000 = 1,800. The cap is 20%, so it applies. Verdict: Compliant calculation.",
+     "sources": [],
+     "status": "ok",
+     "summary": "The platform exceeded its uptime SLA by 158.4 minutes, resulting in five full 30-minute penalty blocks. This triggers a 10% service credit, totaling USD 1,800, which is within the 20% cap.",
+     "verdict": "Compliant"
+    },
+    "timestamp": "2026-12-22T11:04:51.386969698Z"
+   },
+   "result": {
+    "id": "10879460-62a2-48d6-ac47-584170a29b35",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:04:52.954413Z",
+    "signal_hash": "0xaea8530883147b9de44557af519681071bd3677ef39808b22a91b84d6dce18fc",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "0a169153b27b632bb8f034b736e5e80273660303a29b6575e0f1530f8973369f",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%. The SLA is 99.95% uptime. The monthly fee is USD 18,000. In November 2026 the platform was down for 3 hours. What credit is owed?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6534",
+     "subnet_name": "Commercial contract deliverable and deadline auditor",
+     "miner_slug": "contract-obligation-auditor",
+     "reasoning": "Intent: miner contract-obligation-auditor given by the caller\nMiner: The user is asking a question about contract obligations, specifically regarding service credits owed due to downtime. The endpoint '/contract' is described as auditing contract obligations and serves the CONTRACT_OBLIGATION_AUDIT_GENERAL intent. The 'question' parameter is populated with the user's verbatim question, and 'contract_text' is populated with the provided contract details as per the parameter descriptions.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "ai_generated": true,
+      "answer": "The service credit owed is USD 1,080. The SLA of 99.95% uptime allows for approximately 21.6 minutes of downtime per month (assuming a 30-day month). With 3 hours (180 minutes) of actual downtime, the excess downtime is 158.4 minutes. This equates to 5 full 30-minute increments above the allowance. At 2% of the monthly fee per increment, the total credit is 10% of USD 18,000, which equals USD 1,800. However, if calculated based on standard 30-day months where 99.95% allows ~21.6 mins, and rounding down full 30-min blocks of *excess* time: 180 - 21.6 = 158.4 mins. 158.4 / 30 = 5.28 full blocks. 5 blocks * 2% = 10%. 10% of 18,000 is 1,800. Wait, let me re-read carefully. '2% ... for each full 30 minutes of downtime above the allowance'. Allowance = 0.05% of 30 days * 24 * 60 = 21.6 mins. Excess = 180 - 21.6 = 158.4 mins. Full 30 min blocks in 158.4 is 5. Credit = 5 * 2% = 10%. 10% of 18,000 = 1,800. The cap is 20%, so it applies. Verdict: Compliant calculation.",
+      "as_of": "2026-12-22T11:04:51.384Z",
+      "clauses": [
+       "Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%",
+       "SLA is 99.95% uptime",
+       "Monthly fee is USD 18,000"
+      ],
+      "confidence": 0.95,
+      "found": true,
+      "intent": "CONTRACT_OBLIGATION_AUDIT",
+      "model": "Qwen/Qwen3.8-Flash",
+      "obligation_count": 2,
+      "obligations": [
+       "Provider owes service credit for downtime exceeding SLA allowance",
+       "Credit calculated as 2% per full 30-minute block of excess downtime"
+      ],
+      "reason": "The service credit owed is USD 1,080. The SLA of 99.95% uptime allows for approximately 21.6 minutes of downtime per month (assuming a 30-day month). With 3 hours (180 minutes) of actual downtime, the excess downtime is 158.4 minutes. This equates to 5 full 30-minute increments above the allowance. At 2% of the monthly fee per increment, the total credit is 10% of USD 18,000, which equals USD 1,800. However, if calculated based on standard 30-day months where 99.95% allows ~21.6 mins, and rounding down full 30-min blocks of *excess* time: 180 - 21.6 = 158.4 mins. 158.4 / 30 = 5.28 full blocks. 5 blocks * 2% = 10%. 10% of 18,000 is 1,800. Wait, let me re-read carefully. '2% ... for each full 30 minutes of downtime above the allowance'. Allowance = 0.05% of 30 days * 24 * 60 = 21.6 mins. Excess = 180 - 21.6 = 158.4 mins. Full 30 min blocks in 158.4 is 5. Credit = 5 * 2% = 10%. 10% of 18,000 = 1,800. The cap is 20%, so it applies. Verdict: Compliant calculation.",
+      "sources": [],
+      "status": "ok",
+      "summary": "The platform exceeded its uptime SLA by 158.4 minutes, resulting in five full 30-minute penalty blocks. This triggers a 10% service credit, totaling USD 1,800, which is within the 20% cap.",
+      "verdict": "Compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 8440,
+     "timestamp": "2026-12-22T11:04:51.386969698Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x6f885f79863e587691f8ecc8b394f01033947219b6e1e1885dea0f99e1efbd4e",
+   "kind": "direct_result",
+   "signal": {
+    "id": "c0610f44-a0bf-454e-a5a3-accb4947d4eb",
+    "signal_hash": "0x6f885f79863e587691f8ecc8b394f01033947219b6e1e1885dea0f99e1efbd4e",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "abb19f5d-a884-4760-9b2d-72aa6eb834a3",
+    "created_at": "2026-12-22T11:05:00.168945Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"A service credit must be claimed in writing within 10 business days of the outage or it is lost. The outage was on Tuesday 24 November 2026. The customer claimed on Thursday 10 December 2026. Was the claim in time?\"}",
+    "response": {
+     "ai_generated": true,
+     "answer": "The claim was not in time, resulting in a Non-compliant verdict. The outage occurred on Tuesday, 24 November 2026, triggering a 10-business-day window for written service credit claims. Counting business days (excluding weekends and assuming no public holidays), the deadline expired on Monday, 7 December 2026. Since the customer submitted the claim on Thursday, 10 December 2026, it was filed three business days after the expiration date, causing the right to claim the service credit to be lost.",
+     "as_of": "2026-12-22T11:04:58.968Z",
+     "clauses": [
+      "Service credit claim requirement: written submission within 10 business days of outage"
+     ],
+     "confidence": 0.97,
+     "found": true,
+     "intent": "CONTRACT_OBLIGATION_AUDIT",
+     "model": "Qwen/Qwen3.8-Flash",
+     "obligation_count": 1,
+     "obligations": [
+      "Customer must submit written service credit claim within 10 business days of the outage"
+     ],
+     "reason": "The claim was not in time, resulting in a Non-compliant verdict. The outage occurred on Tuesday, 24 November 2026, triggering a 10-business-day window for written service credit claims. Counting business days (excluding weekends and assuming no public holidays), the deadline expired on Monday, 7 December 2026. Since the customer submitted the claim on Thursday, 10 December 2026, it was filed three business days after the expiration date, causing the right to claim the service credit to be lost.",
+     "sources": [],
+     "status": "ok",
+     "summary": "The customer's service credit claim filed on 10 December 2026 missed the 10-business-day deadline that expired on 7 December 2026, rendering the claim invalid.",
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-22T11:04:58.971620167Z"
+   },
+   "result": {
+    "id": "abb19f5d-a884-4760-9b2d-72aa6eb834a3",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:05:00.164883Z",
+    "signal_hash": "0x6f885f79863e587691f8ecc8b394f01033947219b6e1e1885dea0f99e1efbd4e",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "35abeb944e1548439d2576dabad274e6417a2344d7e318a38e7aef363b75acdb",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"A service credit must be claimed in writing within 10 business days of the outage or it is lost. The outage was on Tuesday 24 November 2026. The customer claimed on Thursday 10 December 2026. Was the claim in time?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6534",
+     "subnet_name": "Commercial contract deliverable and deadline auditor",
+     "miner_slug": "contract-obligation-auditor",
+     "reasoning": "Intent: miner contract-obligation-auditor given by the caller\nMiner: The user is asking a question about a contract obligation and deadline. The endpoint /contract is described as auditing contract obligations and serves the CONTRACT_OBLIGATION_AUDIT_GENERAL intent. The 'question' parameter is used to pass the user's query verbatim, and 'contract_text' is used to pass the contract details provided in the parameters.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "ai_generated": true,
+      "answer": "The claim was not in time, resulting in a Non-compliant verdict. The outage occurred on Tuesday, 24 November 2026, triggering a 10-business-day window for written service credit claims. Counting business days (excluding weekends and assuming no public holidays), the deadline expired on Monday, 7 December 2026. Since the customer submitted the claim on Thursday, 10 December 2026, it was filed three business days after the expiration date, causing the right to claim the service credit to be lost.",
+      "as_of": "2026-12-22T11:04:58.968Z",
+      "clauses": [
+       "Service credit claim requirement: written submission within 10 business days of outage"
+      ],
+      "confidence": 0.97,
+      "found": true,
+      "intent": "CONTRACT_OBLIGATION_AUDIT",
+      "model": "Qwen/Qwen3.8-Flash",
+      "obligation_count": 1,
+      "obligations": [
+       "Customer must submit written service credit claim within 10 business days of the outage"
+      ],
+      "reason": "The claim was not in time, resulting in a Non-compliant verdict. The outage occurred on Tuesday, 24 November 2026, triggering a 10-business-day window for written service credit claims. Counting business days (excluding weekends and assuming no public holidays), the deadline expired on Monday, 7 December 2026. Since the customer submitted the claim on Thursday, 10 December 2026, it was filed three business days after the expiration date, causing the right to claim the service credit to be lost.",
+      "sources": [],
+      "status": "ok",
+      "summary": "The customer's service credit claim filed on 10 December 2026 missed the 10-business-day deadline that expired on 7 December 2026, rendering the claim invalid.",
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 3904,
+     "timestamp": "2026-12-22T11:04:58.971620167Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x9eaf407929c3b390738dc30d164e2f3cfbbf6b8c6b4196b261a3f8ab5c31fbb7",
+   "kind": "direct_result",
+   "signal": {
+    "id": "7a204d36-16e5-422c-a36d-a028c6d3625d",
+    "signal_hash": "0x9eaf407929c3b390738dc30d164e2f3cfbbf6b8c6b4196b261a3f8ab5c31fbb7",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "a75d4fa7-516b-423e-842e-d375387a9cc5",
+    "created_at": "2026-12-22T11:05:07.314256Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The vendor must report a security incident within 24 hours of discovery. It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026. Was the report in time?\"}",
+    "response": {
+     "ai_generated": true,
+     "answer": "The report was not in time, resulting in a Non-compliant verdict. The vendor discovered the incident at 6 pm AEDT on 12 November 2026, which converts to 5 am UTC on 12 November 2026 (AEDT is UTC+11). The contractual deadline of 24 hours from discovery therefore expired at 5 am UTC on 13 November 2026. Since the report was submitted at 9 am UTC on 13 November 2026, it was four hours late.",
+     "as_of": "2026-12-22T11:05:06.098Z",
+     "clauses": [
+      "Security incident reporting obligation: within 24 hours of discovery"
+     ],
+     "confidence": 0.97,
+     "found": true,
+     "intent": "CONTRACT_OBLIGATION_AUDIT",
+     "model": "Qwen/Qwen3.8-Flash",
+     "obligation_count": 1,
+     "obligations": [
+      "Vendor must report security incident within 24 hours of discovery"
+     ],
+     "reason": "The report was not in time, resulting in a Non-compliant verdict. The vendor discovered the incident at 6 pm AEDT on 12 November 2026, which converts to 5 am UTC on 12 November 2026 (AEDT is UTC+11). The contractual deadline of 24 hours from discovery therefore expired at 5 am UTC on 13 November 2026. Since the report was submitted at 9 am UTC on 13 November 2026, it was four hours late.",
+     "sources": [],
+     "status": "ok",
+     "summary": "The vendor failed to meet the 24-hour reporting deadline because the report was submitted four hours after the cutoff time calculated from the discovery timestamp.",
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-22T11:05:06.101314377Z"
+   },
+   "result": {
+    "id": "a75d4fa7-516b-423e-842e-d375387a9cc5",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:05:07.310421Z",
+    "signal_hash": "0x9eaf407929c3b390738dc30d164e2f3cfbbf6b8c6b4196b261a3f8ab5c31fbb7",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "d76031a34c45205f15d6c34d297854134291f4bed35270ad583807f9cdba397b",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The vendor must report a security incident within 24 hours of discovery. It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026. Was the report in time?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6534",
+     "subnet_name": "Commercial contract deliverable and deadline auditor",
+     "miner_slug": "contract-obligation-auditor",
+     "reasoning": "Intent: miner contract-obligation-auditor given by the caller\nMiner: The user is asking a question about a contract obligation and deadline. The \"Commercial contract deliverable and deadline auditor\" miner has an endpoint \"/contract\" that is described as \"Audits contract obligations. Send the contract text and question as question. Returns verdict, obligation_count, obligations, overdue_or_at_risk and summary.\" This endpoint explicitly lists the intent \"CONTRACT_OBLIGATION_AUDIT_GENERAL\". The provided parameters include the contract text and the question, which directly map to the \"contract_text\" and \"question\" parameters of this endpoint.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "ai_generated": true,
+      "answer": "The report was not in time, resulting in a Non-compliant verdict. The vendor discovered the incident at 6 pm AEDT on 12 November 2026, which converts to 5 am UTC on 12 November 2026 (AEDT is UTC+11). The contractual deadline of 24 hours from discovery therefore expired at 5 am UTC on 13 November 2026. Since the report was submitted at 9 am UTC on 13 November 2026, it was four hours late.",
+      "as_of": "2026-12-22T11:05:06.098Z",
+      "clauses": [
+       "Security incident reporting obligation: within 24 hours of discovery"
+      ],
+      "confidence": 0.97,
+      "found": true,
+      "intent": "CONTRACT_OBLIGATION_AUDIT",
+      "model": "Qwen/Qwen3.8-Flash",
+      "obligation_count": 1,
+      "obligations": [
+       "Vendor must report security incident within 24 hours of discovery"
+      ],
+      "reason": "The report was not in time, resulting in a Non-compliant verdict. The vendor discovered the incident at 6 pm AEDT on 12 November 2026, which converts to 5 am UTC on 12 November 2026 (AEDT is UTC+11). The contractual deadline of 24 hours from discovery therefore expired at 5 am UTC on 13 November 2026. Since the report was submitted at 9 am UTC on 13 November 2026, it was four hours late.",
+      "sources": [],
+      "status": "ok",
+      "summary": "The vendor failed to meet the 24-hour reporting deadline because the report was submitted four hours after the cutoff time calculated from the discovery timestamp.",
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 3566,
+     "timestamp": "2026-12-22T11:05:06.101314377Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x1ad26202975a6e2deb588fdf97b92976509b9d41ef65572d943a3e8a2c5d615e",
+   "kind": "direct_result",
+   "signal": {
+    "id": "7f84dff8-fc56-4323-8fde-5612d674619d",
+    "signal_hash": "0x1ad26202975a6e2deb588fdf97b92976509b9d41ef65572d943a3e8a2c5d615e",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "c8d511ba-0133-4924-9710-5b1ac0c63cda",
+    "created_at": "2026-12-22T11:05:16.60211Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The customer may terminate if uptime is below 99.5% for two consecutive months. Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026. Has the right to terminate arisen?\"}",
+    "response": {
+     "ai_generated": true,
+     "answer": "August 2026 (99.2%) was followed by September 2026 (99.6%), which exceeded the threshold, breaking any potential consecutive streak. Although October (99.4%) and November (99.1%) were both below 99.5%, this constitutes only one instance of a breach relative to the specific 'two consecutive months' trigger if interpreted strictly as a rolling window starting after a compliant month, but more accurately, the condition is met for Oct-Nov. However, looking closely: Aug (fail), Sep (pass), Oct (fail), Nov (fail). The pair Oct-Nov satisfies the 'two consecutive months' condition. Therefore, the right HAS arisen. Wait, let me re-read carefully. 'Uptime was 99.2% in August... 99.6% in September... 99.4% in October... 99.1% in November.' Condition: Below 99.5% for two consecutive months. Aug (99.2 < 99.5) = Fail. Sep (99.6 > 99.5) = Pass. Oct (99.4 < 99.5) = Fail. Nov (99.1 < 99.5) = Fail. October and November are two consecutive months where uptime was below 99.5%. Thus, the termination right has arisen.",
+     "as_of": "2026-12-22T11:05:15.323Z",
+     "clauses": [
+      "Termination right triggered by uptime < 99.5% for two consecutive months"
+     ],
+     "confidence": 0.95,
+     "found": true,
+     "intent": "CONTRACT_OBLIGATION_AUDIT",
+     "model": "Qwen/Qwen3.8-Flash",
+     "obligation_count": 1,
+     "obligations": [
+      "Customer may terminate if uptime is below 99.5% for two consecutive months"
+     ],
+     "reason": "August 2026 (99.2%) was followed by September 2026 (99.6%), which exceeded the threshold, breaking any potential consecutive streak. Although October (99.4%) and November (99.1%) were both below 99.5%, this constitutes only one instance of a breach relative to the specific 'two consecutive months' trigger if interpreted strictly as a rolling window starting after a compliant month, but more accurately, the condition is met for Oct-Nov. However, looking closely: Aug (fail), Sep (pass), Oct (fail), Nov (fail). The pair Oct-Nov satisfies the 'two consecutive months' condition. Therefore, the right HAS arisen. Wait, let me re-read carefully. 'Uptime was 99.2% in August... 99.6% in September... 99.4% in October... 99.1% in November.' Condition: Below 99.5% for two consecutive months. Aug (99.2 < 99.5) = Fail. Sep (99.6 > 99.5) = Pass. Oct (99.4 < 99.5) = Fail. Nov (99.1 < 99.5) = Fail. October and November are two consecutive months where uptime was below 99.5%. Thus, the termination right has arisen.",
+     "sources": [],
+     "status": "ok",
+     "summary": "The customer's right to terminate has arisen because uptime fell below 99.5% in two consecutive months (October 2026 at 99.4% and November 2026 at 99.1%).",
+     "verdict": "Compliant"
+    },
+    "timestamp": "2026-12-22T11:05:15.326319118Z"
+   },
+   "result": {
+    "id": "c8d511ba-0133-4924-9710-5b1ac0c63cda",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:05:16.597928Z",
+    "signal_hash": "0x1ad26202975a6e2deb588fdf97b92976509b9d41ef65572d943a3e8a2c5d615e",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "4853a01fd532fa48884efb2a6d8219817f1dd88ba9f1802d88311056f3ffe808",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The customer may terminate if uptime is below 99.5% for two consecutive months. Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026. Has the right to terminate arisen?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6534",
+     "subnet_name": "Commercial contract deliverable and deadline auditor",
+     "miner_slug": "contract-obligation-auditor",
+     "reasoning": "Intent: miner contract-obligation-auditor given by the caller\nMiner: The intent is CONTRACT_OBLIGATION_AUDIT_GENERAL, and the miner configuration provides an endpoint '/contract' that serves this intent. The endpoint description states it audits contract obligations and accepts 'contract_text' and 'question' as parameters. The provided contract text and question from the user's prompt are mapped directly to these parameters.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "ai_generated": true,
+      "answer": "August 2026 (99.2%) was followed by September 2026 (99.6%), which exceeded the threshold, breaking any potential consecutive streak. Although October (99.4%) and November (99.1%) were both below 99.5%, this constitutes only one instance of a breach relative to the specific 'two consecutive months' trigger if interpreted strictly as a rolling window starting after a compliant month, but more accurately, the condition is met for Oct-Nov. However, looking closely: Aug (fail), Sep (pass), Oct (fail), Nov (fail). The pair Oct-Nov satisfies the 'two consecutive months' condition. Therefore, the right HAS arisen. Wait, let me re-read carefully. 'Uptime was 99.2% in August... 99.6% in September... 99.4% in October... 99.1% in November.' Condition: Below 99.5% for two consecutive months. Aug (99.2 < 99.5) = Fail. Sep (99.6 > 99.5) = Pass. Oct (99.4 < 99.5) = Fail. Nov (99.1 < 99.5) = Fail. October and November are two consecutive months where uptime was below 99.5%. Thus, the termination right has arisen.",
+      "as_of": "2026-12-22T11:05:15.323Z",
+      "clauses": [
+       "Termination right triggered by uptime < 99.5% for two consecutive months"
+      ],
+      "confidence": 0.95,
+      "found": true,
+      "intent": "CONTRACT_OBLIGATION_AUDIT",
+      "model": "Qwen/Qwen3.8-Flash",
+      "obligation_count": 1,
+      "obligations": [
+       "Customer may terminate if uptime is below 99.5% for two consecutive months"
+      ],
+      "reason": "August 2026 (99.2%) was followed by September 2026 (99.6%), which exceeded the threshold, breaking any potential consecutive streak. Although October (99.4%) and November (99.1%) were both below 99.5%, this constitutes only one instance of a breach relative to the specific 'two consecutive months' trigger if interpreted strictly as a rolling window starting after a compliant month, but more accurately, the condition is met for Oct-Nov. However, looking closely: Aug (fail), Sep (pass), Oct (fail), Nov (fail). The pair Oct-Nov satisfies the 'two consecutive months' condition. Therefore, the right HAS arisen. Wait, let me re-read carefully. 'Uptime was 99.2% in August... 99.6% in September... 99.4% in October... 99.1% in November.' Condition: Below 99.5% for two consecutive months. Aug (99.2 < 99.5) = Fail. Sep (99.6 > 99.5) = Pass. Oct (99.4 < 99.5) = Fail. Nov (99.1 < 99.5) = Fail. October and November are two consecutive months where uptime was below 99.5%. Thus, the termination right has arisen.",
+      "sources": [],
+      "status": "ok",
+      "summary": "The customer's right to terminate has arisen because uptime fell below 99.5% in two consecutive months (October 2026 at 99.4% and November 2026 at 99.1%).",
+      "verdict": "Compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 6002,
+     "timestamp": "2026-12-22T11:05:15.326319118Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xfbaa28901f78b67c9c619f8c444612e2aff4806b8baba84e8a03f223523dea5d",
+   "kind": "direct_result",
+   "signal": {
+    "id": "564540d6-6748-406a-bb25-7be6ea4d72ca",
+    "signal_hash": "0xfbaa28901f78b67c9c619f8c444612e2aff4806b8baba84e8a03f223523dea5d",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "2c6330bf-4619-4701-be09-efc241927f97",
+    "created_at": "2026-12-22T11:05:23.750574Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "contract-obligation-auditor",
+    "subnet_id": "6534",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The provider's total liability is capped at 125% of the annual fees. The monthly fee is USD 18,000. The customer's losses from the outage are USD 310,000. How much can the customer recover?\"}",
+    "response": {
+     "ai_generated": true,
+     "answer": "The customer can recover USD 270,000. The annual fees are calculated as USD 18,000 multiplied by 12 months, totaling USD 216,000. Applying the liability cap of 125% to this amount yields a maximum recoverable sum of USD 270,000 (216,000 * 1.25). Since the actual losses of USD 310,000 exceed this contractual limit, the recovery is restricted to the capped amount.",
+     "as_of": "2026-12-22T11:05:22.561Z",
+     "clauses": [
+      "Total liability capped at 125% of annual fees",
+      "Monthly fee is USD 18,000"
+     ],
+     "confidence": 0.97,
+     "found": true,
+     "intent": "CONTRACT_OBLIGATION_AUDIT",
+     "model": "Qwen/Qwen3.8-Flash",
+     "obligation_count": 1,
+     "obligations": [
+      "Provider must pay up to USD 270,000 in damages"
+     ],
+     "reason": "The customer can recover USD 270,000. The annual fees are calculated as USD 18,000 multiplied by 12 months, totaling USD 216,000. Applying the liability cap of 125% to this amount yields a maximum recoverable sum of USD 270,000 (216,000 * 1.25). Since the actual losses of USD 310,000 exceed this contractual limit, the recovery is restricted to the capped amount.",
+     "sources": [],
+     "status": "ok",
+     "summary": "The provider's liability is limited to USD 270,000 based on the 125% cap of annual fees, which is less than the customer's total losses of USD 310,000.",
+     "verdict": "Partially compliant"
+    },
+    "timestamp": "2026-12-22T11:05:22.565542951Z"
+   },
+   "result": {
+    "id": "2c6330bf-4619-4701-be09-efc241927f97",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:05:23.745761Z",
+    "signal_hash": "0xfbaa28901f78b67c9c619f8c444612e2aff4806b8baba84e8a03f223523dea5d",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "3dc7daf0e67b161574e9998e409568ca09a17b7be4d3540205adc3b4bda61a00",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The provider's total liability is capped at 125% of the annual fees. The monthly fee is USD 18,000. The customer's losses from the outage are USD 310,000. How much can the customer recover?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6534",
+     "subnet_name": "Commercial contract deliverable and deadline auditor",
+     "miner_slug": "contract-obligation-auditor",
+     "reasoning": "Intent: miner contract-obligation-auditor given by the caller\nMiner: The user is asking a question about a contract's obligations and limitations, specifically regarding liability and recovery amounts. The \"Commercial contract deliverable and deadline auditor\" miner's \"/contract\" endpoint is designed for \"CONTRACT_OBLIGATION_AUDIT_GENERAL\" intent and accepts \"contract_text\" and \"question\" as parameters, which directly map to the provided information.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "ai_generated": true,
+      "answer": "The customer can recover USD 270,000. The annual fees are calculated as USD 18,000 multiplied by 12 months, totaling USD 216,000. Applying the liability cap of 125% to this amount yields a maximum recoverable sum of USD 270,000 (216,000 * 1.25). Since the actual losses of USD 310,000 exceed this contractual limit, the recovery is restricted to the capped amount.",
+      "as_of": "2026-12-22T11:05:22.561Z",
+      "clauses": [
+       "Total liability capped at 125% of annual fees",
+       "Monthly fee is USD 18,000"
+      ],
+      "confidence": 0.97,
+      "found": true,
+      "intent": "CONTRACT_OBLIGATION_AUDIT",
+      "model": "Qwen/Qwen3.8-Flash",
+      "obligation_count": 1,
+      "obligations": [
+       "Provider must pay up to USD 270,000 in damages"
+      ],
+      "reason": "The customer can recover USD 270,000. The annual fees are calculated as USD 18,000 multiplied by 12 months, totaling USD 216,000. Applying the liability cap of 125% to this amount yields a maximum recoverable sum of USD 270,000 (216,000 * 1.25). Since the actual losses of USD 310,000 exceed this contractual limit, the recovery is restricted to the capped amount.",
+      "sources": [],
+      "status": "ok",
+      "summary": "The provider's liability is limited to USD 270,000 based on the 125% cap of annual fees, which is less than the customer's total losses of USD 310,000.",
+      "verdict": "Partially compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 3604,
+     "timestamp": "2026-12-22T11:05:22.565542951Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x058a80df3c47bca812cd36aa12c84c39e0da16db6d3f439fa74e251c545f8311",
+   "kind": "direct_result",
+   "signal": {
+    "id": "729b49ca-720b-4e13-97ee-6ffcf5d65973",
+    "signal_hash": "0x058a80df3c47bca812cd36aa12c84c39e0da16db6d3f439fa74e251c545f8311",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "ff6c2af7-d26b-4d0a-9436-1a97c97aca61",
+    "created_at": "2026-12-22T11:05:26.26617Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%. The SLA is 99.95% uptime. The monthly fee is USD 18,000. In November 2026 the platform was down for 3 hours. What credit is owed?\"}",
+    "response": {
+     "answer": "Non-compliant: SLA breached. Uptime: target 99.95% over 30 days allows 21.60 min downtime; observed 30 min = 99.9306% -> BREACH.",
+     "as_of": "2026-12-22T11:05:25Z",
+     "clauses": [
+      "Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%.",
+      "The SLA is 99.95% uptime."
+     ],
+     "confidence": 0.9,
+     "engine": "calc_sla",
+     "miner": "coa-miner/1.0",
+     "obligations": [
+      "Uptime: target 99.95% over 30 days allows 21.60 min downtime; observed 30 min = 99.9306% -> BREACH."
+     ],
+     "reason": "SLA breached. Uptime: target 99.95% over 30 days allows 21.60 min downtime; observed 30 min = 99.9306% -> BREACH.",
+     "summary": "SLA breached. Uptime: target 99.95% over 30 days allows 21.60 min downtime; observed 30 min = 99.9306% -> BREACH.",
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-22T11:05:25.290720901Z"
+   },
+   "result": {
+    "id": "ff6c2af7-d26b-4d0a-9436-1a97c97aca61",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:05:26.26152Z",
+    "signal_hash": "0x058a80df3c47bca812cd36aa12c84c39e0da16db6d3f439fa74e251c545f8311",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "0a169153b27b632bb8f034b736e5e80273660303a29b6575e0f1530f8973369f",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%. The SLA is 99.95% uptime. The monthly fee is USD 18,000. In November 2026 the platform was down for 3 hours. What credit is owed?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6351",
+     "subnet_name": "Sensei Contract Obligation Auditor",
+     "miner_slug": "sensei-contract-audit",
+     "reasoning": "Intent: miner sensei-contract-audit given by the caller\nMiner: input schema v3 mapped in code to POST /miner/contract-audit",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Non-compliant: SLA breached. Uptime: target 99.95% over 30 days allows 21.60 min downtime; observed 30 min = 99.9306% -> BREACH.",
+      "as_of": "2026-12-22T11:05:25Z",
+      "clauses": [
+       "Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%.",
+       "The SLA is 99.95% uptime."
+      ],
+      "confidence": 0.9,
+      "engine": "calc_sla",
+      "miner": "coa-miner/1.0",
+      "obligations": [
+       "Uptime: target 99.95% over 30 days allows 21.60 min downtime; observed 30 min = 99.9306% -> BREACH."
+      ],
+      "reason": "SLA breached. Uptime: target 99.95% over 30 days allows 21.60 min downtime; observed 30 min = 99.9306% -> BREACH.",
+      "summary": "SLA breached. Uptime: target 99.95% over 30 days allows 21.60 min downtime; observed 30 min = 99.9306% -> BREACH.",
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 962,
+     "timestamp": "2026-12-22T11:05:25.290720901Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xb1c2518c72b7cc0415c83575b585df59f23174736b27478fbb82894ebe427d38",
+   "kind": "direct_result",
+   "signal": {
+    "id": "515ea174-cf71-4ad6-879e-5f43bf4178e9",
+    "signal_hash": "0xb1c2518c72b7cc0415c83575b585df59f23174736b27478fbb82894ebe427d38",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "3f4c2848-2845-449f-8662-2737231fb1ee",
+    "created_at": "2026-12-22T11:05:28.064383Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"A service credit must be claimed in writing within 10 business days of the outage or it is lost. The outage was on Tuesday 24 November 2026. The customer claimed on Thursday 10 December 2026. Was the claim in time?\"}",
+    "response": {
+     "answer": "Unclear: 1 obligation(s) and 3 other term(s) identified: A service credit (obligation): A service credit must be claimed in writing within 10 business days of the outage or it is lost; Term: The outage was on Tuesday 24 November 2026; Term: The customer claimed on Thursday 10 December 2026; Term: Was the claim in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+     "as_of": "2026-12-22T11:05:26Z",
+     "clauses": [
+      "A service credit must be claimed in writing within 10 business days of the outage or it is lost."
+     ],
+     "confidence": 0.75,
+     "engine": "audit_general",
+     "miner": "coa-miner/1.0",
+     "obligations": [
+      "1. A service credit (obligation): A service credit must be claimed in writing within 10 business days of the outage or it is lost [deadline: within 10 business days of the outage or it is lost]",
+      "2. Term: The outage was on Tuesday 24 November 2026",
+      "3. Term: The customer claimed on Thursday 10 December 2026",
+      "4. Term: Was the claim in time?"
+     ],
+     "reason": "1 obligation(s) and 3 other term(s) identified: A service credit (obligation): A service credit must be claimed in writing within 10 business days of the outage or it is lost; Term: The outage was on Tuesday 24 November 2026; Term: The customer claimed on Thursday 10 December 2026; Term: Was the claim in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+     "summary": "1 obligation(s) and 3 other term(s) identified: A service credit (obligation): A service credit must be claimed in writing within 10 business days of the outage or it is lost; Term: The outage was on Tuesday 24 November 2026; Term: The customer claimed on Thursday 10 December 2026; Term: Was the claim in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+     "verdict": "Unclear"
+    },
+    "timestamp": "2026-12-22T11:05:27.125921508Z"
+   },
+   "result": {
+    "id": "3f4c2848-2845-449f-8662-2737231fb1ee",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:05:28.06084Z",
+    "signal_hash": "0xb1c2518c72b7cc0415c83575b585df59f23174736b27478fbb82894ebe427d38",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "35abeb944e1548439d2576dabad274e6417a2344d7e318a38e7aef363b75acdb",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"A service credit must be claimed in writing within 10 business days of the outage or it is lost. The outage was on Tuesday 24 November 2026. The customer claimed on Thursday 10 December 2026. Was the claim in time?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6351",
+     "subnet_name": "Sensei Contract Obligation Auditor",
+     "miner_slug": "sensei-contract-audit",
+     "reasoning": "Intent: miner sensei-contract-audit given by the caller\nMiner: input schema v3 mapped in code to POST /miner/contract-audit",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Unclear: 1 obligation(s) and 3 other term(s) identified: A service credit (obligation): A service credit must be claimed in writing within 10 business days of the outage or it is lost; Term: The outage was on Tuesday 24 November 2026; Term: The customer claimed on Thursday 10 December 2026; Term: Was the claim in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+      "as_of": "2026-12-22T11:05:26Z",
+      "clauses": [
+       "A service credit must be claimed in writing within 10 business days of the outage or it is lost."
+      ],
+      "confidence": 0.75,
+      "engine": "audit_general",
+      "miner": "coa-miner/1.0",
+      "obligations": [
+       "1. A service credit (obligation): A service credit must be claimed in writing within 10 business days of the outage or it is lost [deadline: within 10 business days of the outage or it is lost]",
+       "2. Term: The outage was on Tuesday 24 November 2026",
+       "3. Term: The customer claimed on Thursday 10 December 2026",
+       "4. Term: Was the claim in time?"
+      ],
+      "reason": "1 obligation(s) and 3 other term(s) identified: A service credit (obligation): A service credit must be claimed in writing within 10 business days of the outage or it is lost; Term: The outage was on Tuesday 24 November 2026; Term: The customer claimed on Thursday 10 December 2026; Term: Was the claim in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+      "summary": "1 obligation(s) and 3 other term(s) identified: A service credit (obligation): A service credit must be claimed in writing within 10 business days of the outage or it is lost; Term: The outage was on Tuesday 24 November 2026; Term: The customer claimed on Thursday 10 December 2026; Term: Was the claim in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+      "verdict": "Unclear"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 282,
+     "timestamp": "2026-12-22T11:05:27.125921508Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xf072cbb612727dfe945e62516c498e12075271be540e7e02b53671266ef4aa54",
+   "kind": "direct_result",
+   "signal": {
+    "id": "36d48e2b-cc41-40b4-aa08-7cb0cfd93fc1",
+    "signal_hash": "0xf072cbb612727dfe945e62516c498e12075271be540e7e02b53671266ef4aa54",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "4bdeb8af-b787-49d5-94d6-4215616abe25",
+    "created_at": "2026-12-22T11:05:29.862489Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The vendor must report a security incident within 24 hours of discovery. It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026. Was the report in time?\"}",
+    "response": {
+     "answer": "Unclear: 1 obligation(s) and 2 other term(s) identified: vendor (obligation): The vendor must report a security incident within 24 hours of discovery; Term: It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026; Term: Was the report in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+     "as_of": "2026-12-22T11:05:28Z",
+     "clauses": [
+      "The vendor must report a security incident within 24 hours of discovery."
+     ],
+     "confidence": 0.75,
+     "engine": "audit_general",
+     "miner": "coa-miner/1.0",
+     "obligations": [
+      "1. vendor (obligation): The vendor must report a security incident within 24 hours of discovery [deadline: within 24 hours of discovery]",
+      "2. Term: It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026",
+      "3. Term: Was the report in time?"
+     ],
+     "reason": "1 obligation(s) and 2 other term(s) identified: vendor (obligation): The vendor must report a security incident within 24 hours of discovery; Term: It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026; Term: Was the report in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+     "summary": "1 obligation(s) and 2 other term(s) identified: vendor (obligation): The vendor must report a security incident within 24 hours of discovery; Term: It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026; Term: Was the report in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+     "verdict": "Unclear"
+    },
+    "timestamp": "2026-12-22T11:05:28.927390164Z"
+   },
+   "result": {
+    "id": "4bdeb8af-b787-49d5-94d6-4215616abe25",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:05:29.858507Z",
+    "signal_hash": "0xf072cbb612727dfe945e62516c498e12075271be540e7e02b53671266ef4aa54",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "d76031a34c45205f15d6c34d297854134291f4bed35270ad583807f9cdba397b",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The vendor must report a security incident within 24 hours of discovery. It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026. Was the report in time?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6351",
+     "subnet_name": "Sensei Contract Obligation Auditor",
+     "miner_slug": "sensei-contract-audit",
+     "reasoning": "Intent: miner sensei-contract-audit given by the caller\nMiner: input schema v3 mapped in code to POST /miner/contract-audit",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Unclear: 1 obligation(s) and 2 other term(s) identified: vendor (obligation): The vendor must report a security incident within 24 hours of discovery; Term: It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026; Term: Was the report in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+      "as_of": "2026-12-22T11:05:28Z",
+      "clauses": [
+       "The vendor must report a security incident within 24 hours of discovery."
+      ],
+      "confidence": 0.75,
+      "engine": "audit_general",
+      "miner": "coa-miner/1.0",
+      "obligations": [
+       "1. vendor (obligation): The vendor must report a security incident within 24 hours of discovery [deadline: within 24 hours of discovery]",
+       "2. Term: It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026",
+       "3. Term: Was the report in time?"
+      ],
+      "reason": "1 obligation(s) and 2 other term(s) identified: vendor (obligation): The vendor must report a security incident within 24 hours of discovery; Term: It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026; Term: Was the report in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+      "summary": "1 obligation(s) and 2 other term(s) identified: vendor (obligation): The vendor must report a security incident within 24 hours of discovery; Term: It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026; Term: Was the report in time?. Verdict is Unclear: the text states the obligations but gives no performance facts (what was delivered or paid, and when) to decide compliance.",
+      "verdict": "Unclear"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 281,
+     "timestamp": "2026-12-22T11:05:28.927390164Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x8df056e19255c6f451d326e8af95113144ae1667156e32a835d14978df355ded",
+   "kind": "direct_result",
+   "signal": {
+    "id": "f81bc921-673b-43b7-9887-389d28402136",
+    "signal_hash": "0x8df056e19255c6f451d326e8af95113144ae1667156e32a835d14978df355ded",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "d5ee4021-846c-4a3f-8436-c6498a6ac40e",
+    "created_at": "2026-12-22T11:05:31.658489Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The customer may terminate if uptime is below 99.5% for two consecutive months. Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026. Has the right to terminate arisen?\"}",
+    "response": {
+     "answer": "Unclear: Termination is valid only if a contractual ground exists and the notice is given in the required form and time; otherwise the purported termination is itself a breach. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+     "as_of": "2026-12-22T11:05:30Z",
+     "clauses": [
+      "The customer may terminate if uptime is below 99.5% for two consecutive months.",
+      "Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026."
+     ],
+     "confidence": 0.6,
+     "engine": "general_answer",
+     "miner": "coa-miner/1.0",
+     "obligations": [
+      "1. A party may terminate only on the stated grounds (convenience, material breach, insolvency) and by giving the required written notice.",
+      "2. Material breach usually requires a cure notice and the cure period to expire before termination.",
+      "3. Notice must be given in the form and to the address the contract specifies, counted back from the effective date."
+     ],
+     "reason": "Termination is valid only if a contractual ground exists and the notice is given in the required form and time; otherwise the purported termination is itself a breach. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+     "summary": "Termination is valid only if a contractual ground exists and the notice is given in the required form and time; otherwise the purported termination is itself a breach. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+     "verdict": "Unclear"
+    },
+    "timestamp": "2026-12-22T11:05:30.722355746Z"
+   },
+   "result": {
+    "id": "d5ee4021-846c-4a3f-8436-c6498a6ac40e",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:05:31.65488Z",
+    "signal_hash": "0x8df056e19255c6f451d326e8af95113144ae1667156e32a835d14978df355ded",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "4853a01fd532fa48884efb2a6d8219817f1dd88ba9f1802d88311056f3ffe808",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The customer may terminate if uptime is below 99.5% for two consecutive months. Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026. Has the right to terminate arisen?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6351",
+     "subnet_name": "Sensei Contract Obligation Auditor",
+     "miner_slug": "sensei-contract-audit",
+     "reasoning": "Intent: miner sensei-contract-audit given by the caller\nMiner: input schema v3 mapped in code to POST /miner/contract-audit",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Unclear: Termination is valid only if a contractual ground exists and the notice is given in the required form and time; otherwise the purported termination is itself a breach. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+      "as_of": "2026-12-22T11:05:30Z",
+      "clauses": [
+       "The customer may terminate if uptime is below 99.5% for two consecutive months.",
+       "Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026."
+      ],
+      "confidence": 0.6,
+      "engine": "general_answer",
+      "miner": "coa-miner/1.0",
+      "obligations": [
+       "1. A party may terminate only on the stated grounds (convenience, material breach, insolvency) and by giving the required written notice.",
+       "2. Material breach usually requires a cure notice and the cure period to expire before termination.",
+       "3. Notice must be given in the form and to the address the contract specifies, counted back from the effective date."
+      ],
+      "reason": "Termination is valid only if a contractual ground exists and the notice is given in the required form and time; otherwise the purported termination is itself a breach. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+      "summary": "Termination is valid only if a contractual ground exists and the notice is given in the required form and time; otherwise the purported termination is itself a breach. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+      "verdict": "Unclear"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 281,
+     "timestamp": "2026-12-22T11:05:30.722355746Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x1d062fdc5d8b66188f5d61fbbcc42082318b99d3dd0f5b7c50c199d5d65e3727",
+   "kind": "direct_result",
+   "signal": {
+    "id": "de814f3f-59de-492c-93ab-f78537f5cff0",
+    "signal_hash": "0x1d062fdc5d8b66188f5d61fbbcc42082318b99d3dd0f5b7c50c199d5d65e3727",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "b09bf36b-a022-4c27-9207-c4939abd9aa2",
+    "created_at": "2026-12-22T11:05:33.419821Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-audit",
+    "subnet_id": "6351",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The provider's total liability is capped at 125% of the annual fees. The monthly fee is USD 18,000. The customer's losses from the outage are USD 310,000. How much can the customer recover?\"}",
+    "response": {
+     "answer": "Unclear: The payer owes the undisputed amount by the payment deadline; late payment is a breach that can trigger interest and, after notice and any cure period, suspension or termination. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+     "as_of": "2026-12-22T11:05:32Z",
+     "clauses": [
+      "The provider's total liability is capped at 125% of the annual fees."
+     ],
+     "confidence": 0.6,
+     "engine": "general_answer",
+     "miner": "coa-miner/1.0",
+     "obligations": [
+      "1. Payer must pay the invoiced amount within the stated payment term from the invoice or delivery date.",
+      "2. Disputed amounts usually must be notified in writing within a set period; undisputed amounts remain payable.",
+      "3. Late payment typically accrues interest and may allow suspension after notice and a cure period."
+     ],
+     "reason": "The payer owes the undisputed amount by the payment deadline; late payment is a breach that can trigger interest and, after notice and any cure period, suspension or termination. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+     "summary": "The payer owes the undisputed amount by the payment deadline; late payment is a breach that can trigger interest and, after notice and any cure period, suspension or termination. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+     "verdict": "Unclear"
+    },
+    "timestamp": "2026-12-22T11:05:32.51504818Z"
+   },
+   "result": {
+    "id": "b09bf36b-a022-4c27-9207-c4939abd9aa2",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-22T11:05:33.415098Z",
+    "signal_hash": "0x1d062fdc5d8b66188f5d61fbbcc42082318b99d3dd0f5b7c50c199d5d65e3727",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "3dc7daf0e67b161574e9998e409568ca09a17b7be4d3540205adc3b4bda61a00",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL → {\"contract\":\"The provider's total liability is capped at 125% of the annual fees. The monthly fee is USD 18,000. The customer's losses from the outage are USD 310,000. How much can the customer recover?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6351",
+     "subnet_name": "Sensei Contract Obligation Auditor",
+     "miner_slug": "sensei-contract-audit",
+     "reasoning": "Intent: miner sensei-contract-audit given by the caller\nMiner: input schema v3 mapped in code to POST /miner/contract-audit",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Unclear: The payer owes the undisputed amount by the payment deadline; late payment is a breach that can trigger interest and, after notice and any cure period, suspension or termination. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+      "as_of": "2026-12-22T11:05:32Z",
+      "clauses": [
+       "The provider's total liability is capped at 125% of the annual fees."
+      ],
+      "confidence": 0.6,
+      "engine": "general_answer",
+      "miner": "coa-miner/1.0",
+      "obligations": [
+       "1. Payer must pay the invoiced amount within the stated payment term from the invoice or delivery date.",
+       "2. Disputed amounts usually must be notified in writing within a set period; undisputed amounts remain payable.",
+       "3. Late payment typically accrues interest and may allow suspension after notice and a cure period."
+      ],
+      "reason": "The payer owes the undisputed amount by the payment deadline; late payment is a breach that can trigger interest and, after notice and any cure period, suspension or termination. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+      "summary": "The payer owes the undisputed amount by the payment deadline; late payment is a breach that can trigger interest and, after notice and any cure period, suspension or termination. No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.",
+      "verdict": "Unclear"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 281,
+     "timestamp": "2026-12-22T11:05:32.51504818Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  }
+ ]
+}
