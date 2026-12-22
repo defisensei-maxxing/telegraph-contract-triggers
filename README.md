@@ -25,8 +25,12 @@ Python 3 standard library only. `deploy/setup.sh <commit>` serves it over HTTPS 
 
     python3 miner/test_triggers.py
 
-161 written cases. The rules are pattern-based, so unusual wording can still come back as `Unclear`.
+186 written cases. The rules are pattern-based, so unusual wording can still come back as `Unclear`.
 Public holidays are not known: business-day counts only leave out weekends.
+
+## Use it in Cascade
+
+Inputs, outputs, examples and limits for other builders: [docs/cascade.md](docs/cascade.md).
 
 ## Reused work
 
