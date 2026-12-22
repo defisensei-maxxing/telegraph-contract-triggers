@@ -54,5 +54,29 @@ Ask the credit and the termination question separately, one request each.
 
 - Rules are matched by pattern, so unusual wording can come back `Unclear`. Short sentences work best.
 - Business days leave out weekends only. Australian public holidays are not known.
-- It works out contract deadlines. It does not hold the reporting deadlines set by Australian law.
+- The contract route works out contract deadlines only. Deadlines set by Australian law are on `/cyber-reporting`, below.
 - Tests: 186 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
+
+
+## Australian cyber reporting deadlines (`/cyber-reporting`)
+
+Works out which reports an Australian cyber incident triggers, who receives them and when they are due.
+It is a direct endpoint for now. It is not yet a registered Miner, because no Telegraph intent fits it.
+
+| Rule | Report to | Limit |
+|---|---|---|
+| SOCI Act, critical incident | ASD | 12 hours from awareness |
+| SOCI Act, other relevant impact | ASD | 72 hours from awareness |
+| Cyber Security Act 2024, ransomware payment | ASD | 72 hours from the payment |
+| APRA CPS 234, para 35 | APRA | 72 hours from awareness |
+| APRA CPS 230, para 41, outside tolerance | APRA | 24 hours from the disruption |
+| Privacy Act, assess a suspected eligible breach | Notify OAIC and people if confirmed | 30 calendar days |
+
+    curl -s https://34-153-169-35.sslip.io/cyber-reporting -H 'Content-Type: application/json' -d '{"question":
+      "A bank became aware at 9 am AEDT on 4 December 2026 that hackers stole customer data."}'
+
+Show `answer` first, then `missing`. In `deadlines`, `applies: null` means the text does not settle whether the rule applies.
+Every rule carries its official `source`. The pages were checked on 22 December 2026.
+
+Limits: written follow-up reports, CPS 230 para 32, CPS 234 control weaknesses, state privacy laws and contracts are not
+covered. Tests: 39 invented cases (`python3 miner/test_reporting.py`). This is not legal advice.
