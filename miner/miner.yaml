@@ -9,7 +9,7 @@ description: >-
   or business days, across time zones), termination rights, cure periods, notice end dates and
   liability caps. Dates and amounts are computed in code. Returns Compliant, Partially compliant,
   Non-compliant or Unclear, and names the missing fact instead of guessing.
-base_url: https://HOST_PLACEHOLDER
+base_url: https://34-153-169-35.sslip.io
 
 docs:
   repository: https://github.com/defisensei-maxxing/telegraph-contract-triggers

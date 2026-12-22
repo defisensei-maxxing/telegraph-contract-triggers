@@ -7,7 +7,7 @@ set -euo pipefail
 export PATH="$HOME/.foundry/bin:$PATH"
 REF="${1:?commit needed}"; SEND="${2:-}"
 DIAMOND=0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b; USDC=0xcc194e1a843B658526D0D5C431f670028582Ae17
-RPC=https://ethereum-sepolia-rpc.publicnode.com; HOST=https://HOST_PLACEHOLDER; MIN_PRICE=10000
+RPC=https://ethereum-sepolia-rpc.publicnode.com; HOST=https://34-153-169-35.sslip.io; MIN_PRICE=10000
 INTENT=CONTRACT_OBLIGATION_AUDIT_GENERAL; INTENTS="[\"$INTENT\"]"
 YAML_URL="https://raw.githubusercontent.com/defisensei-maxxing/telegraph-contract-triggers/$REF/miner/miner.yaml"
 TMP=$(mktemp); curl -fsSL "$YAML_URL" -o "$TMP"; YAML_HASH="0x$(sha256sum "$TMP" | cut -d' ' -f1)"; rm -f "$TMP"
