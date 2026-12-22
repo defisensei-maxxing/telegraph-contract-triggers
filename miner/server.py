@@ -1,0 +1,69 @@
+"""HTTP front for the contract trigger Miner. Standard library only.
+
+POST /contract-triggers   {"contract": "<contract terms and what happened>"}
+GET  /contract-triggers?contract=...
+GET  /health
+Each answered request is logged (time, input hash, verdict and the first 4000 characters) as
+evidence of use and for debugging.
+"""
+import hashlib, json, os, sys, time, urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from engine import audit
+
+LOG_DIR = os.environ.get("MINER_LOG", "/var/log/contract-triggers")
+VERSION = "contract-triggers/1.0"
+ROUTE, MAX_CHARS = "/contract-triggers", 20000
+
+def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+def log(rec):
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        with open(os.path.join(LOG_DIR, "requests.ndjson"), "a") as f: f.write(json.dumps(rec) + "\n")
+    except OSError:
+        pass
+
+class H(BaseHTTPRequestHandler):
+    server_version = VERSION
+    timeout = 30
+    def log_message(self, *a): pass
+    def _send(self, code, obj):
+        b = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        for k, v in (("Content-Type", "application/json"), ("Content-Length", str(len(b))), ("Access-Control-Allow-Origin", "*")): self.send_header(k, v)
+        self.end_headers(); self.wfile.write(b)
+    def do_OPTIONS(self):
+        self.send_response(204)
+        for k, v in (("Access-Control-Allow-Origin", "*"), ("Access-Control-Allow-Headers", "Content-Type"), ("Access-Control-Allow-Methods", "GET, POST, OPTIONS")): self.send_header(k, v)
+        self.end_headers()
+    def _answer(self, text):
+        if not text.strip(): return self._send(400, {"error": "missing 'contract'"})
+        if len(text) > MAX_CHARS: return self._send(413, {"error": f"contract must be at most {MAX_CHARS} characters"})
+        t0 = time.time(); base = {"t": now(), "sha256": hashlib.sha256(text.encode()).hexdigest(), "chars": len(text), "text": text[:4000], "ua": self.headers.get("User-Agent", "")[:80]}
+        try: r = audit(text)
+        except Exception as e:
+            log({**base, "error": repr(e)[:200]})
+            return self._send(500, {"error": "the text could not be read; send the clause, what happened and when in short sentences"})
+        r["as_of"] = base["t"]; r["miner"] = VERSION
+        log({**base, "verdict": r["verdict"], "engine": r.get("engine"), "ms": int(1000 * (time.time() - t0))})
+        self._send(200, r)
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query); p = u.path.rstrip("/")
+        if p == "/health": return self._send(200, {"ok": True, "miner": VERSION})
+        if p == ROUTE: return self._answer((q.get("contract") or q.get("query") or q.get("q") or [""])[0])
+        self._send(404, {"error": "not found"})
+    def do_POST(self):
+        if urllib.parse.urlparse(self.path).path.rstrip("/") != ROUTE: return self._send(404, {"error": "not found"})
+        try: n = int(self.headers.get("Content-Length") or 0)
+        except ValueError: return self._send(400, {"error": "bad Content-Length"})
+        if not 0 <= n <= 200_000: return self._send(413, {"error": "body too large (max 200000 bytes)"})
+        raw = self.rfile.read(n)
+        try: body = json.loads(raw or b"{}")
+        except ValueError: body = {"contract": raw.decode("utf-8", "replace")}
+        if not isinstance(body, dict): return self._send(400, {"error": "send a JSON object"})
+        c = next((body[k] for k in ("contract", "query", "question", "prompt", "text") if body.get(k)), "")
+        self._answer(json.dumps(c) if isinstance(c, (list, dict)) else str(c))
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("PORT", "8090"))), H).serve_forever()
