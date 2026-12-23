@@ -1,0 +1,54 @@
+[
+ {
+  "why": "Limits and balance before the run",
+  "tool": "telegraph_account"
+ },
+ {
+  "why": "SLA question: maintenance excluded",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-sla-check",
+   "question": "Our provider is CloudHost. Its SLA is 99.9% uptime a month, excluding scheduled maintenance. In November 2026 the CloudHost service was down for 70 minutes, of which 30 minutes was scheduled maintenance. Was the SLA met?"
+  }
+ },
+ {
+  "why": "SLA question: maintenance excluded",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sla-uptime-auditor",
+   "question": "Our provider is CloudHost. Its SLA is 99.9% uptime a month, excluding scheduled maintenance. In November 2026 the CloudHost service was down for 70 minutes, of which 30 minutes was scheduled maintenance. Was the SLA met?"
+  }
+ },
+ {
+  "why": "SLA question: response and resolution times",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-sla-check",
+   "question": "Our provider is DataDesk. Its SLA says critical tickets get a response within 30 minutes and are resolved within 4 hours. A critical ticket was raised at 09:10 on 3 November 2026, answered at 09:35 and resolved at 13:30 the same day. Was the DataDesk SLA met?"
+  }
+ },
+ {
+  "why": "SLA question: response and resolution times",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sla-uptime-auditor",
+   "question": "Our provider is DataDesk. Its SLA says critical tickets get a response within 30 minutes and are resolved within 4 hours. A critical ticket was raised at 09:10 on 3 November 2026, answered at 09:35 and resolved at 13:30 the same day. Was the DataDesk SLA met?"
+  }
+ },
+ {
+  "why": "SLA question: close to the limit",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-sla-check",
+   "question": "Our provider is HostCo. Its SLA is 99.95% uptime a month. In October 2026 the HostCo service was down for 20 minutes. Was the SLA met?"
+  }
+ },
+ {
+  "why": "SLA question: close to the limit",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sla-uptime-auditor",
+   "question": "Our provider is HostCo. Its SLA is 99.95% uptime a month. In October 2026 the HostCo service was down for 20 minutes. Was the SLA met?"
+  }
+ }
+]
