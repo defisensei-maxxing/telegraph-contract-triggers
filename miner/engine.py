@@ -36,7 +36,7 @@ def currencies(t):
     """'A$80,000' is AUD, and a bare '$' is AUD when the text is plainly Australian and names no other dollar."""
     for pre, code in (("AU?", "AUD"), ("US", "USD"), ("NZ", "NZD"), ("CA?", "CAD"), ("SG?", "SGD")): t = re.sub(rf"(?<![A-Za-z]){pre}\$\s?(?=\d)", code + " ", t)
     if re.search(r"\bAUD\b|\bAustralian?\b|\bA[EWC][DS]T\b|\bAPRA\b|\bNSW\b", t) and not re.search(r"\b(?:USD|NZD|CAD|SGD)\b", t): t = re.sub(r"(?<![A-Za-z])\$\s?(?=\d)", "AUD ", t)
-    return t
+    return re.sub(r"(?i)(?<![\w.,$€£₹])(?<!USD )(?<!EUR )(?<!GBP )(?<!INR )(?<!AUD )(?<!NZD )(?<!SGD )(?<!CAD )(?<!JPY )(?<!CHF )(\d[\d,]*(?:\.\d+)?(?:\s?(?:million|m|k)\b)?)\s?(USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|JPY|CHF)\b(?!\s?\d)", lambda m: f"{m.group(2).upper()} {m.group(1)}", t)  # '1,000 GBP'
 
 def money(s):
     out = []

@@ -100,15 +100,40 @@ uncovered and whether the customer can terminate. It takes one supplier as plain
 | Field | Use |
 |---|---|
 | `summary` | One sentence to show first |
+| `providers[]` | The flat result for an app: `provider`, `by_length`, `caps`, `exclusions`, `missing` (below) |
 | `totals` | For each length: `owed` by currency and `can_terminate`, a list of suppliers |
 | `suppliers[].scenarios[]` | `service_credit`, `delay_damages`, `liability_cap`, `stated_loss`, `loss_not_covered`, and `lines` with the working |
 | `missing` | What the terms do not say. Show it; the figure is incomplete without it |
 | `assumptions`, `simulated` | Show both when the disruption is hypothetical |
 | `reporting` | Regulator reports, when the text describes an Australian cyber incident |
 
+### One entry for each provider
+
+`providers[1]` for the carrier in the example above, with the 30-day row only:
+
+    {"provider": "Carrier",
+     "by_length": [{"hours": 720, "length": "30 days", "currency": "AUD", "amount_owed": 30000, "cap_reached": true, "can_terminate": true}],
+     "caps": [{"applies_to": "delay damages", "currency": "AUD", "amount": 30000}],
+     "exclusions": [], "missing": []}
+
+- `provider` is the `supplier` you sent, unchanged up to 200 characters. Add an `id` to a contract and it comes back too.
+- `amount_owed` is `null` when it cannot be worked out, and 0 when nothing is owed. `missing` says what is needed.
+- `can_terminate` is `null` when the terms say nothing about it or a fact is missing.
+- `caps[].applies_to` is `service credit`, `delay damages` or `total liability`. A credit cap given as a share of the fee has `percent_of_fee` instead of an amount.
+- `exclusions[].status` is `applied`, `assumed not to apply` (the cause was not stated) or `needs checking`. State the cause of the
+  incident in `question` to have an exclusion applied. Only the exclusion that matters most is listed for each provider.
+
+### Calling it through Telegraph
+
+The Miner declares one input, `question`. Put the whole request in it as JSON text. Call this Miner's own endpoint
+(`"method": "POST", "endpoint": "/disruption-cost"`), because that form returns the full answer, `providers` included. The shaped form
+returns only the Intent's fields. This works once #7040 is active.
+
+    "payload": {"question": "{\"contracts\": [{\"supplier\": \"Carrier\", \"terms\": \"...\"}], \"lasts_hours\": [24, 168, 720]}"}
+
 Limits: a loss is used only if the text states it, never estimated. The disruption is assumed to fall in one month.
 Maintenance windows are not applied. Contract terms are what you send, so do not present invented terms as a real company's.
-Tests: 41 invented cases (`python3 miner/test_impact.py`).
+Tests: 50 invented cases (`python3 miner/test_impact.py`).
 
 ## Do the supplier's documents match? (`/invoice-match`)
 

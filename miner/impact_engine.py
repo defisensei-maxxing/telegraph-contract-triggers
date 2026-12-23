@@ -69,7 +69,7 @@ def delay_damages(sents, h):
                 cap = cash(base.group(base.lastindex or 0))[1] * float(p.group(1)) / 100; break
             if a: cap = cash(a.group(1))[1]; break
         got = min(raw, cap) if cap is not None else raw
-        return {"currency": c, "amount": got, "working": (f"after {name(free)} of grace, " if free else "") + f"{k} {parts[2].lower()}{'' if k == 1 else 's'} x {fmt(c, each)} = {fmt(c, raw)}" + (f", held at the {fmt(c, cap)} cap" if cap is not None and raw > cap else "")}
+        return {"currency": c, "amount": got, "cap": cap, "working": (f"after {name(free)} of grace, " if free else "") + f"{k} {parts[2].lower()}{'' if k == 1 else 's'} x {fmt(c, each)} = {fmt(c, raw)}" + (f", held at the {fmt(c, cap)} cap" if cap is not None and raw > cap else "")}
     return None
 
 def exit_right(term, h):
@@ -90,18 +90,31 @@ def own_loss(sents, h):
             return c, x * h / u, f"{h / u:g} {m.group(2).lower()}{'' if h == u else 's'} x {fmt(c, x)}"
     return None
 
+def credit_cap(terms):
+    """The limit on service credits, as an amount or as a share of the monthly fee."""
+    for s in terms:
+        if not re.search(r"(?i)credit|rebate|refund", s) or re.search(r"(?i)liab", s): continue
+        a = re.search(rf"(?i)\b(?:cap(?:ped)?|max\w*|exceed|limit(?:ed)?|up to|no more than)\b[^.;%]{{0,25}}?({AMT})", s); p = re.search(r"(?i)\b(?:cap\w*(?: at)?|max\w*(?: of| credit(?: is| of)?)?|(?:not|never) exceed|up to|limit\w* to)\s*(?:a total of )?(\d+(?:\.\d+)?)\s?%", s)
+        if a: c, x = cash(a.group(1)); return {"applies_to": "service credit", "currency": c, "amount": x}
+        if p: return {"applies_to": "service credit", "percent_of_fee": float(p.group(1))}
+    return None
+
 def supplier(label, text, spans, month, context=""):
     sents = [reword(s.strip()) for _, s in S.sentences(text)]; terms = [s for s in sents if not s.endswith("?")]
     cred = " ".join(s for s in terms if re.search(r"(?i)credit|rebate|refund|\b(?:fees?|charges?)\b|uptime|availab", s) and not re.search(r"(?i)terminat|liab|claim\w* within|\bwas down|\bwere down", s))
     term = " ".join(s for s in terms if re.search(r"(?i)terminat|\bexit\b|cancel|walk away|end the (?:contract|agreement)", s) and not (re.search(r"(?i)notice", s) and not re.search(r"(?i)outage|delay|disruption|closure|down|unavailable|interruption|suspension|breach|uptime", s)))
     liab = " ".join(s for s in terms if re.search(r"(?i)liab", s)); sole = next((s for s in terms if re.search(r"(?i)\b(?:sole|only|exclusive)\b[^.;]{0,30}\bremed", s)), None)
-    days = 30; rows, miss = [], []
+    days = 30; rows, miss = [], []; caps = [x for x in [credit_cap(terms)] if x]
+    def cap(kind, c, x):
+        x = {"applies_to": kind, "currency": c, "amount": round(x, 2)}
+        if x not in caps: caps.append(x)
     def need(x):
         if x and x not in miss: miss.append(x)
     if month:
         y, mo = month; days = ((dt.date(y + mo // 12, mo % 12 + 1, 1)) - dt.date(y, mo, 1)).days
     fact = f"{dt.date(*month, 1):%B %Y}" if month else "a 30-day month"
     x = T.exclusion(sents, sents + [reword(s.strip()) for _, s in S.sentences(context)]); void = None; note = None
+    found = x
     if x:
         cred = cred.replace(x[2], ""); term = term.replace(x[2], "")
         if x[0] == "applies" and x[1] != "force majeure": void = x
@@ -122,7 +135,7 @@ def supplier(label, text, spans, month, context=""):
                 else: [need(x) for x in (a or {}).get("missing", []) or ["the service credit rate and the monthly fee"]]
         d = delay_damages(terms, h)
         if d and d.get("missing"): need(d["missing"])
-        elif d: owed["delay damages"] = (d["currency"], d["amount"]); r["delay_damages"] = {k: d[k] for k in ("currency", "amount")}; r["lines"].append(f"Delay damages: {fmt(d['currency'], d['amount'])} ({d['working']}).")
+        elif d: owed["delay damages"] = (d["currency"], d["amount"]); r["delay_damages"] = {k: d[k] for k in ("currency", "amount")}; d["cap"] is None or cap("delay damages", d["currency"], d["cap"]); r["lines"].append(f"Delay damages: {fmt(d['currency'], d['amount'])} ({d['working']}).")
         plain = exit_right(term, h) if term else None
         if plain: r["can_terminate"] = plain[0]; r["lines"].append(plain[1])
         elif term:
@@ -140,7 +153,7 @@ def supplier(label, text, spans, month, context=""):
         if liab:
             a = T.triggers(liab + " " + " ".join(s for s in terms if re.search(r"(?i)\bfees?\b", s) and s not in liab) + " What is the most the customer can recover?"); m = re.search(rf"(?:most that can be recovered is|cap is) ({AMT})", a["summary"]) if a else None
             if m:
-                c, x = cash(m.group(1)); r["liability_cap"] = {"currency": c, "amount": x}
+                c, x = cash(m.group(1)); r["liability_cap"] = {"currency": c, "amount": x}; cap("total liability", c, x)
                 if "owed" in r and r["owed"]["currency"] == c and r["owed"]["amount"] > x: r["owed"]["amount"] = x; r["lines"].append(f"The amounts owed are held at the {fmt(c, x)} liability cap.")
             else: [need(x) for x in (a or {}).get("missing", []) if "loss" not in x]
         lo = own_loss(terms, h)
@@ -152,7 +165,14 @@ def supplier(label, text, spans, month, context=""):
         rows.append(r)
     if not any("owed" in r or "can_terminate" in r or "service_credit" in r for r in rows) and not miss: need("the contract terms: service credits or delay damages, the fee and any cap")
     if not miss and not any(r["lines"] for r in rows): need("the contract terms: service credits or delay damages, the fee and any cap")
-    return {"supplier": label, "scenarios": rows, "missing": miss, "assumptions": [f"The whole disruption falls in {fact}." if month else "The whole disruption falls in one 30-day month.", "The disruption counts in full. Maintenance windows are not applied."] + ([note] if note else [])}
+    x = found; state = x and ("needs checking" if x[0] == "open" or x[0] == "applies" and x[1] == "force majeure" else "applied" if x[0] == "applies" else "assumed not to apply")
+    excl = [{"cause": x[1] or None, "status": state, "clause": x[2].strip()}] if x else []
+    return {"supplier": label, "caps": caps, "exclusions": excl, "scenarios": rows, "missing": miss, "assumptions": [f"The whole disruption falls in {fact}." if month else "The whole disruption falls in one 30-day month.", "The disruption counts in full. Maintenance windows are not applied."] + ([note] if note else [])}
+
+def provider(s, c):
+    """One supplier's result in a flat shape for an app: a row for each length, then the caps, exclusions and missing facts."""
+    rows = [{"hours": r["hours"], "length": r["length"], "currency": r.get("owed", {}).get("currency"), "amount_owed": r.get("owed", {}).get("amount"), "cap_reached": bool(r.get("owed", {}).get("amount")) and any(re.search(r"\bheld at the\b|\bcap\)|\bafter the cap\b|\bbefore the [^.]{1,30} cap\b", x) for x in r["lines"]), "can_terminate": r.get("can_terminate")} for r in s["scenarios"]]
+    return {"provider": s["supplier"], **({"id": c["id"]} if isinstance(c.get("id"), (str, int)) else {}), "by_length": rows, "caps": s["caps"], "exclusions": s["exclusions"], "missing": s["missing"]}
 
 def impact(text, contracts=None, lasts=None):
     """None when the text does not ask what a disruption of a given length costs."""
@@ -161,10 +181,10 @@ def impact(text, contracts=None, lasts=None):
     if not spans or not (contracts or re.search(r"(?i)\b(?:owe[ds]?|cost\w*|expos\w*|financial\w*|impact|consequence\w*|worth|recover|compensat\w*|how much|what (?:is|are) (?:due|payable)|scenario\w*|simulate\w*|what happens|our (?:legal |contract )?position|where do we stand)\b", text)): return None
     m = re.search(r"(?i)\b(January|February|March|April|May|June|July|August|September|October|November|December) (20\d\d)\b", text)
     month = (int(m.group(2)), dt.datetime.strptime(m.group(1).title(), "%B").month) if m else None
-    subs = [supplier(str(c.get("supplier") or f"Contract {i + 1}")[:80], T.exceptions(E.currencies(str(c.get("terms") or ""))), spans, month, text) for i, c in enumerate(contracts)] if contracts else [supplier("The supplier", text, spans, month)]
+    subs = [supplier(str(c.get("supplier") or f"Contract {i + 1}")[:200], T.exceptions(E.currencies(str(c.get("terms") or ""))), spans, month, text) for i, c in enumerate(contracts)] if contracts else [supplier("The supplier", text, spans, month)]
     need = "the contract terms: service credits or delay damages, the fee and any cap"
     if all(s["missing"] == [need] and not any(r["lines"] for r in s["scenarios"]) for s in subs):
-        return {"verdict": "Unclear", "summary": f"The cost under the contract cannot be worked out. Still needed: {need}.", "obligations": [], "totals": [], "suppliers": subs, "missing": [need], "confidence": 0.8, "clauses": []}
+        return {"verdict": "Unclear", "summary": f"The cost under the contract cannot be worked out. Still needed: {need}.", "obligations": [], "totals": [], "providers": [provider(s, c) for s, c in zip(subs, contracts or [{}])], "suppliers": subs, "missing": [need], "confidence": 0.8, "clauses": []}
     tot, parts = [], []
     for k, h in enumerate(spans):
         rs = [(s["supplier"], s["scenarios"][k]) for s in subs]; by = {}
@@ -179,7 +199,7 @@ def impact(text, contracts=None, lasts=None):
     miss = list(dict.fromkeys(x if len(subs) == 1 else f"{s['supplier']}: {x}" for s in subs for x in s["missing"]))
     owed = any(any(o["amount"] for o in t["owed"]) or t["can_terminate"] for t in tot)
     res = {"verdict": "Non-compliant" if owed and not miss else "Unclear" if miss else "Compliant", "summary": "If the disruption lasts " + "; ".join(parts) + "." + (" Still needed: " + "; ".join(miss) + "." if miss else "") + "".join(f" {a}" for a in dict.fromkeys(a for s in subs for a in s["assumptions"] if a.startswith("The exclusion"))),
-           "obligations": [f"{s['supplier'] + ', ' if len(subs) > 1 else ''}{r['length']}: {x}" for s in subs for r in s["scenarios"] for x in r["lines"]], "totals": tot, "suppliers": subs, "missing": miss,
+           "obligations": [f"{s['supplier'] + ', ' if len(subs) > 1 else ''}{r['length']}: {x}" for s in subs for r in s["scenarios"] for x in r["lines"]], "totals": tot, "providers": [provider(s, c) for s, c in zip(subs, contracts or [{}])], "suppliers": subs, "missing": miss,
            "simulated": bool(re.search(r"(?i)\b(?:if|what if|suppose|simulat\w*|scenario\w*|would|hypothetical\w*)\b", text)) or bool(lasts), "assumptions": list(dict.fromkeys(a for s in subs for a in s["assumptions"])), "confidence": 0.8 if miss else 0.9, "clauses": [x for x in sents if is_term(x) and not x.rstrip().endswith("?")][:12]}
     if re.search(r"(?i)\b(?:cyber|ransom\w*|breach of (?:personal )?data|data breach|hack\w*|malware)\b", text):
         rep = check(text)

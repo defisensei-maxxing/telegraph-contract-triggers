@@ -5,7 +5,8 @@ GET  /contract-triggers?contract=...
 POST /cyber-reporting     {"question": "<who was hit, what happened and when>"}
 GET  /cyber-reporting?question=...
 POST /disruption-cost     {"question": "<contract terms and how long the disruption lasts>"}
-                          or {"contracts": [{"supplier": "...", "terms": "..."}], "lasts_hours": [24, 168, 720]}
+                          or {"contracts": [{"supplier": "...", "terms": "..."}], "lasts_hours": [24, 168, 720]},
+                          sent as the body or as JSON text inside "question"
 POST /invoice-match       {"ledger": "<invoice, purchase order and receipt as text or JSON>"}
 GET  /health
 Each answered request is logged (time, input hash, verdict and the first 4000 characters) as
@@ -78,6 +79,11 @@ class H(BaseHTTPRequestHandler):
         try: body = json.loads(raw or b"{}")
         except ValueError: body = {"contract": raw.decode("utf-8", "replace")}
         if not isinstance(body, dict): return self._send(400, {"error": "send a JSON object"})
+        if route == "/disruption-cost" and not body.get("contracts"):  # the same request sent as JSON inside "question", which is the one field declared on Telegraph
+            q = body.get("question")
+            try: inner = json.loads(q) if isinstance(q, str) and q.lstrip().startswith("{") else q
+            except ValueError: inner = None
+            if isinstance(inner, dict) and inner.get("contracts"): body = inner
         cs, hs = body.get("contracts"), body.get("lasts_hours")
         if route == "/disruption-cost" and (cs or hs):
             if cs is not None and not (isinstance(cs, list) and 0 < len(cs) <= 20 and all(isinstance(x, dict) and isinstance(x.get("terms"), str) for x in cs)): return self._send(400, {"error": "contracts must be a list of 1 to 20 objects with supplier and terms"})

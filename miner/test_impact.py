@@ -61,5 +61,24 @@ r = impact(FEE + "We lose AUD 15,000 an hour. Credits are the sole remedy. What 
 if r["suppliers"][0]["scenarios"][0].get("loss_not_covered", {}).get("amount") != 330000: bad += 1; print("FAIL loss", r)
 r = impact("A bank was hit by ransomware and became aware at 9 am AEDT on 4 December 2026. Customer data was stolen. " + FEE + "What would a 24-hour outage cost?"); n += 1
 if "9 am" in str(r) and not any(d.get("due") == "2026-12-06T22:00:00Z" for d in r.get("reporting", {}).get("deadlines", [])): bad += 1; print("FAIL reporting", r.get("reporting"))
+t("Delay damages are 1,000 GBP per day up to 10% of the contract price of GBP 50,000. What is owed if delivery is delayed by 1 day or 30 days?", [1000, 5000])
+t("The carrier pays 2,000 AUD for every day of delay, up to 30,000 AUD in total. What is owed if the disruption lasts 24 hours or 30 days?", [2000, 30000])
+t("The monthly fee is 20,000 AUD. Credits are 10% below 99.9% uptime. What is owed if the outage lasts 24 hours?", [2000])
+# the flat result for each provider
+P = [{"id": "p1", "supplier": "Cloud host", "terms": FEE + "Credits are capped at AUD 50,000 per month. Credits do not apply to cyber attacks."},
+     {"supplier": "Carrier", "terms": D + ", capped at AUD 30,000. The customer may terminate if a delay lasts longer than 14 days. Liability is capped at AUD 25,000."},
+     {"supplier": "SaaS", "terms": "Credits are 5% of the monthly fee below 99.9% uptime, capped at 20%."}]
+def p(got, want):
+    global bad, n
+    n += 1
+    if got != want: bad += 1; print("FAIL provider\n  want", want, "\n  got ", got)
+a, b, c = impact("What is owed?", P, [24, 168, 720])["providers"]
+p((a["id"], a["provider"], [x["amount_owed"] for x in a["by_length"]], [x["cap_reached"] for x in a["by_length"]]), ("p1", "Cloud host", [30000, 50000, 50000], [False, True, True]))
+p([(x["applies_to"], x["currency"], x["amount"]) for x in a["caps"] + b["caps"]], [("service credit", "AUD", 50000), ("delay damages", "AUD", 30000), ("total liability", "AUD", 25000)])
+p([(x["cause"], x["status"]) for x in a["exclusions"]], [("a cyber attack", "assumed not to apply")])
+p([(x["amount_owed"], x["can_terminate"]) for x in b["by_length"]], [(2000, False), (14000, False), (25000, True)])
+p((c["by_length"][0]["amount_owed"], bool(c["missing"]), "id" in c), (None, True, False))
+a = impact("A cyber attack caused the outage. What is owed?", P, [24, 168])["providers"][0]
+p((a["exclusions"][0]["status"], [(x["amount_owed"], x["cap_reached"]) for x in a["by_length"]]), ("applied", [(0, False), (0, False)]))
 print(f"{n - bad}/{n} passed")
 raise SystemExit(bool(bad))
