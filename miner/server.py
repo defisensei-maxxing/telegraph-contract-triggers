@@ -33,7 +33,10 @@ from live_engine import check_uptime, check_email, check_cve
 
 def cost(text, contracts=None, lasts=None):
     """The disruption cost, or the ordinary contract audit when the text asks something else."""
-    return impact(text, contracts, lasts) or audit(text)
+    r = impact(text, contracts, lasts)
+    if contracts or r and r["verdict"] != "Unclear": return r or audit(text)
+    x = audit(text)  # a single clause the cost calculator could not price
+    return x if not r or x.get("engine", "").startswith("clause_") and x["verdict"] != "Unclear" else r
 
 LOG_DIR = os.environ.get("MINER_LOG", "/var/log/contract-triggers")
 VERSION = "contract-triggers/1.0"
@@ -41,8 +44,11 @@ MAX_CHARS = 20000
 ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", cost), "/invoice-match": ("ledger", reconcile),
           "/return-policy": ("question", check_return), "/delivery-window": ("question", check_delivery), "/fare-rules": ("question", check_fare),
           "/server-uptime": ("question", check_uptime), "/email-security": ("question", check_email), "/cve-lookup": ("question", check_cve)}
+if not os.environ.get("MORE_MINERS"):  # built and tested, switched on once they are registered
+    for r in ("/return-policy", "/delivery-window", "/fare-rules", "/server-uptime", "/email-security", "/cve-lookup"): del ROUTES[r]
 # Other fields Telegraph may fill for these Intents. They are added to the question when it does not already contain them.
 EXTRA = {"/return-policy": ("retailer", "policy"), "/delivery-window": ("carrier", "route"), "/fare-rules": ("fare",), "/server-uptime": ("url", "host"), "/email-security": ("domain", "record_type"), "/cve-lookup": ("cve", "cve_id")}
+EXTRA = {r: f for r, f in EXTRA.items() if r in ROUTES}
 VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0", "/invoice-match": "invoice-match/1.0", **{r: r[1:] + "/1.0" for r in EXTRA}}
 
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

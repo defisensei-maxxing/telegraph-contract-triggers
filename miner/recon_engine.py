@@ -38,7 +38,36 @@ def same(a, b):
     return not a or not b or a <= b or b <= a
 
 # ------------------------------------------------------------------ text -> documents
+def packs(t):
+    """'20 boxes of 12 pens' and '240 pens' are the same goods: the pack size moves into the name and the count into packs."""
+    for m in list(re.finditer(r"(?i)\b(\d+) (boxes|packs|cartons|cases|crates|bags) of (\d+) ([a-z]+)", t)):
+        n, kind, size, noun = int(m.group(1)), m.group(2), int(m.group(3)), m.group(4)
+        if not size: continue
+        t = re.sub(rf"(?i)\b(\d+) {kind} of {size} {noun}\b", rf"\1 {kind} of {noun}", t)
+        t = re.sub(rf"(?i)(?<![\d,.$€£])\b(\d[\d,]*) (?:individual |single |loose )?{noun}\b", lambda x: f"{int(x.group(1).replace(',', '')) // size} {kind} of {noun}" if int(x.group(1).replace(",", "")) % size == 0 else x.group(0), t)
+    return t
+
+def wide(t):
+    """One table with a column for each document becomes one line for each document."""
+    rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in t.split("\n") if l.count("|") > 2]
+    rows = [r for r in rows if not all(re.fullmatch(r":?-*:?", c) for c in r)]
+    if len(rows) < 2 or len({len(r) for r in rows}) != 1: return t
+    head = [c.lower() for c in rows[0]]; kind = lambda c: "po" if re.search(r"\bpo\b|order", c) else "receipt" if re.search(r"receiv|receipt|grn|deliver", c) else "invoice" if re.search(r"invoic|bill", c) else None
+    cols = {(kind(c), "price" if re.search(r"price|cost|rate|@", c) else "qty"): i for i, c in enumerate(head) if kind(c) and not re.search(r"total|amount|value|no\b|number", c)}
+    if len({k for k, w in cols if w == "qty"}) < 2: return t
+    out = []
+    for k, w in (("po", "Purchase order"), ("receipt", "Goods receipt"), ("invoice", "Invoice")):
+        q, p = cols.get((k, "qty")), cols.get((k, "price"))
+        if q is not None: out.append(f"{w}: " + ", ".join(f"{r[q]} x {r[0]}" + (f" at {r[p]}" if p is not None else "") for r in rows[1:]) + ".")
+    rest = "\n".join(l for l in t.split("\n") if l.count("|") <= 2)
+    return "\n".join(out) + "\n" + rest
+
 def clean(t):
+    t = wide(t); t = re.sub(rf"(?i)\b(ordered [^.;]{{3,80}}?),? and (?:got|have|had|took in) ({NUM})\b", r"\1. Received \2", t)
+    t = packs(t); seen = set()
+    def twice(m):  # the same invoice number and amount given a second time
+        k = (m.group(1).upper(), dec(m.group(2))); again = k in seen; seen.add(k); return m.group(0) + (" (listed twice)" if again else "")
+    t = re.sub(rf"(?i)\binvoice\s+(?:no\.? |number |#)?({ID})\s+(?:for|of)\s+({MUST})", twice, t)
     t = t.replace("\u2013", "-").replace("\u2014", " - ").replace("\u2019", "'").replace("\u00d7", "x").replace("\u00a0", " ").replace("**", "")
     t = re.sub(r"(?i)\b(" + "|".join(WORDN) + r")\b(?= (?!way|invoices?|deliver\w+|documents?|purchase|orders?|POs?\b|receipts?|lines?|days?|weeks?|months?|of\b|is\b|in\b)[a-z])", lambda m: str(WORDN[m.group(1).lower()]), t)
     t = re.sub(rf"(?i)\b({NUM}) (?:out )?of (?:the |our )?({NUM}) ((?:[\w-]+ ){{1,4}})(?=(?:that were |we )?ordered\b)", r"\1 \3; \2 \3", t)
@@ -281,7 +310,9 @@ def reconcile(text):
         if base is not None and "rate" in v:
             n = base - v.get("discount", D(0)); w = {r2(n * v["rate"] / 100), r2((n + v.get("freight", D(0))) * v["rate"] / 100), r2(base * v["rate"] / 100)}
             if "tax" in v and all(abs(x - v["tax"]) > D("0.01") for x in w): x = r2(n * v["rate"] / 100); flag(f"{cap(d.label())}: {q(v['rate'])}% tax on {M(n)} is {M(x)}, but {M(v['tax'])} is charged.", v["tax"] - x, "tax")
-            elif "tax" not in v: v["tax_calc"] = r2(n * v["rate"] / 100)
+            elif "tax" not in v:  # tax on the goods, or on goods and freight when only that gives the stated total
+                v["tax_calc"] = r2(n * v["rate"] / 100); f = v.get("freight", D(0)); on_all = r2((n + f) * v["rate"] / 100)
+                if f and "total" in v and abs(n + f + on_all - v["total"]) <= D("0.01"): v["tax_calc"] = on_all
         if base is not None and "total" in v:
             x = base - v.get("discount", D(0)) + v.get("freight", D(0)); y = x + v.get("tax", v.get("tax_calc", D(0)))
             if abs(y - v["total"]) > D("0.01") and not ("tax" not in v and abs(x - v["total"]) <= D("0.01")):
@@ -292,7 +323,7 @@ def reconcile(text):
         seen = {}
         for it in d.items if d.kind == "invoice" else []:
             k = (key(it["name"]), it["qty"], it["price"])
-            if k in seen and k[0]: flag(f"{cap(d.label())} lists {it['name']} ({q(it['qty'])}) twice.", (it["qty"] or 0) * (it["price"] or 0), "duplicate_line")
+            if k in seen and k[0] and it["qty"] is not None: flag(f"{cap(d.label())} lists {it['name']} ({q(it['qty'])}) twice.", (it["qty"] or 0) * (it["price"] or 0), "duplicate_line")
             seen[k] = 1
     # line by line
     def merge(ds):
@@ -372,6 +403,7 @@ def reconcile(text):
         for d in (x for x in docs if x.kind == k and "total" in x.v and not x.entries):
             a = sum((x.v["total"] for x in inv), D(0)) if inv and all("total" in x.v for x in inv) else sum((x.sum for x in inv), D(0)) if inv and all(getattr(x, "sum", None) is not None for x in inv) and not any("rate" in x.v or "tax" in x.v for x in inv) else None
             if a is None: miss.append(f"the invoice total to compare with the {NAME[k]}")
+            elif (cr := sum((x.v.get("credit", D(0)) for x in inv), D(0))) and abs(a - cr - d.v["total"]) <= D("0.01"): ok.append(f"The {NAME[k]} amount of {M(d.v['total'])} matches the invoice of {M(a)} less the credit note of {M(cr)}.")
             elif abs(a - d.v["total"]) > max(D("0.01"), notes.get("tol_amt", D(0))): flag(f"The {NAME[k]} shows {M(d.v['total'])} against an invoice total of {M(a)}, a difference of {M(abs(a - d.v['total']))}.", d.v["total"] - a, f"{k}_amount")
             else: ok.append(f"The {NAME[k]} amount of {M(d.v['total'])} matches the invoice.")
     # what could not be used

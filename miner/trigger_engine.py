@@ -102,6 +102,7 @@ def fee_of(t):
     elif m2: c, x = E.money(m2.group(1))[0]; u = m2.group(2).lower()
     else:
         m3 = re.search(rf"(?i)\b(?:fees?|charges?)\b[^.;]{{0,30}}?\b(?:for (?:the|that) month|in \w+|that month)\b[^.;]{{0,12}}?((?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?)", t)
+        m3 = m3 or re.search(rf"(?i)(?:^|[.;,]\s)(?:the |our |its )?(?:service )?(?:fees?|charges?|price)\s*(?:is|are|was|of|:|=|at)?\s*((?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?)", t) if re.search(r"(?i)\bper month|monthly|in (?:january|february|march|april|may|june|july|august|september|october|november|december)\b|(?:january|february|march|april|may|june|july|august|september|october|november|december) 20\d\d", t) else m3
         if not m3: return None
         c, x = E.money(m3.group(1))[0]; u = "month"
     k = 12 if u.startswith(("mon",)) else 4 if u.startswith("q") else 1
@@ -167,15 +168,17 @@ CAUSES = [  # (name, in the clause, stated as the cause in the facts)
     ("a cyber attack", r"cyber|hack\w*|malicious|ransom\w*|malware|security (?:incident|breach|attack)", r"cyber|hack\w*|ransom\w*|malware|security (?:incident|breach|attack)"),
     ("a strike", r"strikes?\b|industrial action", r"strikes?\b|industrial action"),
     ("force majeure", r"force majeure|natural disaster|act of god|beyond [\w' ]{0,30}control", r"force majeure|flood\w*|storm\w*|cyclone|bush ?fires?|earthquake|lightning|strikes?\b|war\b|pandemic"),
+    ("the customer's own systems", r"(?:customer|client|user)(?:'s|s')? own (?:\w+ )?(?:systems?|sites?|premises|equipment|network|infrastructure|facilit\w+|buildings?)", r"(?:warehouse|site|system|network|server|equipment|building|facility|premises|plant)s? (?:is|are|was|were|belongs? to) (?:ours|us|the customer(?:'s)?|the client(?:'s)?)\b|\b(?:our|the customer's|the client's) own (?:\w+ )?(?:warehouse|site|system|network|server|equipment|building|facility|premises|plant)"),
     ("the customer's own actions", r"(?:customer|client|user)s?(?:'s|')? (?:own |has |have )?(?:caus\w+|fault|act\w*|error|equipment|misuse|negligen\w+)|caused by (?:the |a )?(?:customer|client|user)", r"(?:customer|client|user|we)(?:'s|')? (?:own |had |itself |did not |didn't |has not |hasn't )?(?:caus\w+|fault|error|equipment|hardware|misuse|negligen\w+)|caused by (?:the |a |our )?(?:customer|client|user|own)"),
     ("a third party", r"third[- ]part\w+|upstream|subcontractor|(?:internet|telecom\w*|network|power|cloud) (?:provider|supplier|carrier)", r"third[- ]part\w+|upstream|subcontractor|(?:internet|telecom\w*|network|power|cloud) (?:provider|supplier|carrier)"),
     ("the customer's unpaid invoices", r"arrears|overdue|unpaid|not paid|late (?:in )?pay\w*", r"arrears|overdue|unpaid|owes|behind (?:on|with)"),
     ("maintenance", r"mainten\w+|planned|scheduled|upgrade", r"mainten\w+|planned|scheduled|upgrade"),
 ]
-EXCL = r"(?i)\b(?:not|never|n't) (?:be )?(?:owe|pay|give|liable|responsible)\b[^.;]{0,30}\b(?:credits?|rebates?|damages|outages?|downtime|delays?|interruptions?)\b|\b(?:credits?|rebates?|compensation|(?:delay |liquidated )?damages)\b[^.;]{0,50}\b(?:not (?:be )?(?:appl\w+|payable|due|owed|given|available|accrue|earned)|excluded)|\bno (?:service )?(?:credits?|rebates?|compensation|(?:delay |liquidated )?damages)\b[^.;]{0,20}\b(?:is|are|will be|shall be|apply|applies|due|payable|for)\b|\b(?:outages?|downtime|hours?|minutes?|time|periods?|delays?|closures?|interruptions?|events?)\b[^.;]{0,60}\b(?:(?:is|are|be) (?:excluded|disregarded|ignored|exempt)|(?:do|does|will|shall)(?: not|n't) count)|\bexclud(?:es|ing)\b[^.;]{0,40}\b(?:outages?|downtime|delays?|time)"
+EXCL = r"(?i)\b(?:not|never|n't) (?:be )?(?:owe|pay|give|liable|responsible)\b[^.;]{0,30}\b(?:credits?|rebates?|damages|outages?|downtime|delays?|interruptions?)\b|\b(?:credits?|rebates?|compensation|(?:delay |liquidated )?damages)\b[^.;]{0,50}\b(?:not (?:be )?(?:appl\w+|payable|due|owed|given|available|accrue|earned)|excluded)|\bno (?:service )?(?:credits?|rebates?|compensation|(?:delay |liquidated )?damages)\b[^.;]{0,20}\b(?:is|are|will be|shall be|apply|applies|due|payable|for)\b|\b(?:outages?|downtime|hours?|minutes?|time|periods?|delays?|closures?|interruptions?|events?)\b[^.;]{0,60}\b(?:(?:is|are|be) (?:excluded|disregarded|ignored|exempt)|(?:do|does|will|shall)(?: not|n't) count)|\bexclud(?:es|ing)\b[^.;]{0,40}\b(?:outages?|downtime|delays?|time)|\bexcludes?\b[^.;]{0,50}\bown (?:\w+ )?(?:systems?|sites?|premises|equipment|network|infrastructure|facilit\w+|buildings?)"
 
 def exceptions(t):
     """An exception inside the credit clause ('..., except where a cyber attack causes it') becomes a sentence of its own."""
+    t = re.sub(r"(?i)\b(credits? [^.;]{4,200}?),? but (excludes? [^.;]+)", r"\1. It \2", t)
     known = lambda y: not re.search(r"\d", y) and any(re.search(rf"(?i)\b(?:{c})", y) for _, c, _ in CAUSES)
     out = []
     for _, s in S.sentences(t):

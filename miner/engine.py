@@ -359,7 +359,7 @@ def audit_general(text):
     asof = as_of(status, text) if status else None
     if not status or not asof and not re.search(r"(?i)delivered|paid|submitted|provided|outstanding|not yet", status):
         return clause_audit(terms, obs, eff)
-    lines, counts, over = [], {"met": 0, "met late": 0, "overdue": 0, "pending": 0, "not met": 0}, []
+    lines, counts, over = [], {"met": 0, "met late": 0, "overdue": 0, "pending": 0, "not met": 0}, []; tardy = []
     for i, ob in enumerate(obs, 1):
         due, basis = due_of(ob, status, eff)
         if due is None and basis and "anchor date not stated" in basis:
@@ -388,6 +388,7 @@ def audit_general(text):
         amt = money(ob["text"]); amt_s = f" [{fmt_money(*amt[0])}]" if amt else ""
         if done and done != "undated" and due:
             late = (done - due).days
+            if late > 0: tardy.append(f"\"{ob['raw'].strip().rstrip('.')}\" was done {late} day{'' if late == 1 else 's'} late, on {done.isoformat()} against {due.isoformat()}")
             tag = "MET" if late <= 0 else f"MET LATE ({late}d)"; counts["met" if late <= 0 else "met late"] += 1
         elif done:
             tag = "MET"; counts["met"] += 1
@@ -407,6 +408,7 @@ def audit_general(text):
         s = f"{len(over)} of {len(obs)} obligations OVERDUE as of {asof.isoformat()}: " + "; ".join(f"OB-{i} ({ob['raw']}, due {due.isoformat()}, {d} days late)" for i, ob, due, d in over) + "."
     else:
         s = f"No overdue obligations as of {asof.isoformat() if asof else 'the status date'} ({counts['met']} met, {counts['met late']} met late, {counts['pending']} pending, {counts['not met']} not met)."
+        if tardy: s = "; ".join(tardy) + ". " + s
     pays = [money(ob["text"])[0] for ob in obs if money(ob["text"])]
     if pays and len({c for c, _ in pays}) == 1: s += f" Payment total: {fmt_money(pays[0][0], sum(x for _, x in pays))}."
     return dict(verdict=v, obligations=lines, summary=s, confidence=0.85)
@@ -505,6 +507,15 @@ def general_answer(text):
     return dict(verdict="Unclear", obligations=obligations, summary=summary, confidence=0.6)
 
 def audit(contract: str) -> dict:
+    """The audit, with the everyday clauses in clause_engine tried before the generic answers."""
+    r = _audit(contract)
+    if r.get("engine") in ("general_answer", "audit_general", "calc_notice"):  # the generic readers: a clause read exactly wins
+        from clause_engine import clauses
+        text = currencies((contract or "").strip()); x = clauses(text)
+        if x and (x["verdict"] != "Unclear" or r["verdict"] == "Unclear"): return {**x, "clauses": r["clauses"], "reason": x["summary"], "answer": f"{x['verdict']}: {x['summary']}"}
+    return r
+
+def _audit(contract):
     text = currencies((contract or "").strip())
     if not text:
         return {"verdict": "Unclear", "obligations": [], "clauses": [], "summary": "No contract text supplied.", "confidence": 0.0, "reason": "empty input"}
