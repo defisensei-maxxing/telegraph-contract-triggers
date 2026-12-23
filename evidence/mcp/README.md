@@ -47,6 +47,10 @@ Two questions went to it and to `sla-uptime-auditor`: 4 answers, 0.04 test USDC.
 | 99.9% target, 70 minutes down in November, 30 of them excluded maintenance | Met, 99.9074% | Met, 99.907407% [0x40ef1fc2](https://devnode.telegraphprotocol.com/engine/v1/signal/0x40ef1fc2fbd7b55a7f5e1379db70d75d4e554012ebbb7ddc74594cebe5d0cb53) | Met, but gives 99.925% [0xa0a25ba5](https://devnode.telegraphprotocol.com/engine/v1/signal/0xa0a25ba5be87838a89a68b6025eb2daabb2ad8bd09a16083d85175211213e488) |
 | 99.95% target, 20 minutes down in October | Met, 99.9552% | Met, 99.955197% [0x7818a2ae](https://devnode.telegraphprotocol.com/engine/v1/signal/0x7818a2ae24acceda66a4e6f4f638c2de7410ef2da75d92d5b006bb15528a4371) | Met, 99.9552% [0x9be7aa30](https://devnode.telegraphprotocol.com/engine/v1/signal/0x9be7aa30dd837be3d7762c9e8ed7e5ffeff859069257dac0fd8452b906494119) |
 
+The written answers differ more than the fields do. Both answers from `sla-uptime-auditor` open with "The SLA was breached",
+although its `compliant` field is true and the SLA was met both times. An app that shows the text would tell the customer the
+opposite of the result. Ours states the same result in the text and in the field.
+
 A third question, on response and resolution times, was refused for both Miners before it reached them:
 `period is required (string)`. Sending `service`, `period` and `question` as params was refused too, because
 this Intent takes only `service` and `period`. So an SLA question sent this way must name the service and the
