@@ -8,6 +8,13 @@ POST /disruption-cost     {"question": "<contract terms and how long the disrupt
                           or {"contracts": [{"supplier": "...", "terms": "..."}], "lasts_hours": [24, 168, 720]},
                           sent as the body or as JSON text inside "question"
 POST /invoice-match       {"ledger": "<invoice, purchase order and receipt as text or JSON>"}
+POST /return-policy       {"question": "<the shop or its policy, and what was bought and when>"}
+POST /delivery-window     {"question": "<the promise or the carrier service, and what happened>"}
+POST /fare-rules          {"question": "<the fare rules or the airline and fare, and the question>"}
+POST /server-uptime       {"question": "<a website or host>"}
+POST /email-security      {"question": "<a domain>"}
+POST /cve-lookup          {"question": "<a CVE number>"}
+GET  works for each of these with ?question=...
 GET  /health
 Each answered request is logged (time, input hash, verdict and the first 4000 characters) as
 evidence of use and for debugging.
@@ -19,6 +26,10 @@ from engine import audit
 from impact_engine import impact
 from reporting_engine import check
 from recon_engine import reconcile
+from returns_engine import check_return
+from delivery_engine import check_delivery
+from fare_engine import check_fare
+from live_engine import check_uptime, check_email, check_cve
 
 def cost(text, contracts=None, lasts=None):
     """The disruption cost, or the ordinary contract audit when the text asks something else."""
@@ -27,8 +38,12 @@ def cost(text, contracts=None, lasts=None):
 LOG_DIR = os.environ.get("MINER_LOG", "/var/log/contract-triggers")
 VERSION = "contract-triggers/1.0"
 MAX_CHARS = 20000
-ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", cost), "/invoice-match": ("ledger", reconcile)}
-VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0", "/invoice-match": "invoice-match/1.0"}
+ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", cost), "/invoice-match": ("ledger", reconcile),
+          "/return-policy": ("question", check_return), "/delivery-window": ("question", check_delivery), "/fare-rules": ("question", check_fare),
+          "/server-uptime": ("question", check_uptime), "/email-security": ("question", check_email), "/cve-lookup": ("question", check_cve)}
+# Other fields Telegraph may fill for these Intents. They are added to the question when it does not already contain them.
+EXTRA = {"/return-policy": ("retailer", "policy"), "/delivery-window": ("carrier", "route"), "/fare-rules": ("fare",), "/server-uptime": ("url", "host"), "/email-security": ("domain", "record_type"), "/cve-lookup": ("cve", "cve_id")}
+VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0", "/invoice-match": "invoice-match/1.0", **{r: r[1:] + "/1.0" for r in EXTRA}}
 
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -67,6 +82,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query); p = u.path.rstrip("/")
         if p == "/health": return self._send(200, {"ok": True, "miner": VERSION})
+        if p in EXTRA and not (q.get("question") or q.get("query") or q.get("q")): return self._answer(p, "\n".join(f"{k.replace('_', ' ')}: {q[k][0]}" for k in EXTRA[p] if q.get(k)))
         if p in ROUTES: return self._answer(p, (q.get("contract") or q.get("ledger") or q.get("question") or q.get("query") or q.get("q") or [""])[0])
         self._send(404, {"error": "not found"})
     def do_POST(self):
@@ -92,6 +108,10 @@ class H(BaseHTTPRequestHandler):
             if len(q) + sum(len(x["terms"]) for x in cs or []) > MAX_CHARS: return self._send(413, {"error": f"the terms must be at most {MAX_CHARS} characters in all"})
             return self._answer(route, q, contracts=cs, lasts=hs)
         c = next((body[k] for k in ("contract", "ledger", "query", "question", "prompt", "text") if body.get(k)), "")
+        if route in EXTRA:
+            c = c if isinstance(c, str) else json.dumps(c)
+            more = [f"{k.replace('_', ' ')}: {body[k]}" for k in EXTRA[route] if isinstance(body.get(k), (str, int)) and str(body[k]).strip() and str(body[k]).lower() not in c.lower()]
+            c = "\n".join([c] * bool(c) + more)
         if route == "/invoice-match" and not c: c = body or ""  # the documents sent as JSON fields
         self._answer(route, json.dumps(c) if isinstance(c, (list, dict)) else str(c))
 

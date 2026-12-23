@@ -32,6 +32,12 @@ Public holidays are not known: business-day counts only leave out weekends.
 
 Inputs, outputs, examples and limits for other builders: [docs/cascade.md](docs/cascade.md).
 
+## Other Miners on this server
+
+Cyber reporting deadlines, disruption cost and invoice matching are described in [docs/cascade.md](docs/cascade.md).
+Return policy, delivery windows, airline fare rules, server uptime, email security and CVE lookup are in
+[docs/more-miners.md](docs/more-miners.md).
+
 ## Reused work
 
 - `miner/engine.py` comes from the author's Part 1 Miner

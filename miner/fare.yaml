@@ -1,0 +1,107 @@
+version: "1"
+kind: miner
+slug: sensei-fare-rules
+protocol: generic
+name: Sensei Airline Fare Rules
+description: >-
+  Is this air ticket refundable, and what does a change or cancellation cost? Reads fare rules in the
+  request, or 15 published fares from American, Delta, Southwest, Virgin Australia, Jetstar, easyJet and
+  Qantas. Applies the US 24-hour rule and US refund rules for cancelled and delayed flights, and works
+  out the fee, fare difference and refund in code. It does not look up live fares or bookings.
+base_url: https://34-153-169-35.sslip.io
+
+docs:
+  repository: https://github.com/defisensei-maxxing/telegraph-contract-triggers
+  twitter: https://x.com/defisensei7
+
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: question must be at most 20000 characters
+    param: question
+    property: length
+    value_num: 20000
+    operator: lte
+
+endpoints:
+  - path: /fare-rules
+    external_path: /fare-rules
+    method: POST
+    content_type: application/json
+    description: >-
+      Is this air ticket refundable, and what does a change or cancellation cost? Reads fare rules in
+      the request, or 15 published fares from American, Delta, Southwest, Virgin Australia, Jetstar,
+      easyJet and Qantas. Applies the US 24-hour rule and US refund rules for cancelled and delayed
+      flights, and works out the fee, fare difference and refund in code. It does not look up live fares
+      or bookings.
+    intents: [FARE_RULE_VERIFY_GENERAL]
+    params:
+      body:
+        required:
+          - name: fare
+            type: string
+            intents: ["*"]
+            description: >-
+              Fare, fare basis or ticket, with the airline, and any rules quoted.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The user's complete request, copied word for word, with every date, time, price, rule and
+              fact it contains. Up to 20000 characters.
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+    - FARE_RULE_VERIFY_GENERAL
+
+input_schema:
+  type: object
+  required: [fare]
+  properties:
+    fare:
+      type: string
+      description: >-
+        Fare, fare basis or ticket, with the airline, and any rules quoted.
+    question:
+      type: string
+      description: >-
+        The user's complete request, copied word for word, with every date, time, price, rule and fact
+        it contains. Up to 20000 characters.
+
+output_schema:
+  type: object
+  properties:
+    fare: {type: [string, "null"], description: "The fare checked."}
+    refundable: {type: [boolean, "null"], description: "Whether the ticket is refundable on these facts."}
+    change_fee: {type: [number, "null"], description: "Fee to change, or null when not stated."}
+    rules: {type: array, items: {type: string}, description: "The rules that apply."}
+    refund: {type: [object, "null"], description: "Currency and amount returned, when it can be worked out."}
+    verdict: {type: string, enum: [Refundable, Not refundable, Unclear]}
+    answer: {type: string, description: "The result in sentences, with the figures behind it."}
+    confidence: {type: number}
+    missing: {type: array, items: {type: string}, description: "Facts still needed for a full answer."}
+
+intent_mapping:
+  FARE_RULE_VERIFY_GENERAL:
+    endpoint: /fare-rules
+    input:
+      fare:
+        from: fare
+        how: "The airline and fare name, or the fare rules quoted in the request."
+      question:
+        from: question
+        how: "Copy the user's complete request word for word, with every date, time, price and rule. Do not shorten it or work anything out."
+    output:
+      fare: {path: fare}
+      refundable: {path: refundable}
+      change_fee: {path: change_fee}
+      rules: {path: rules}

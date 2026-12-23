@@ -1,0 +1,122 @@
+version: "1"
+kind: miner
+slug: sensei-delivery-window
+protocol: generic
+name: Sensei Delivery Window Check
+description: >-
+  How long should delivery take, when was it due, and was it late? Reads a promised transit time, a due
+  date or an appointment slot from the request, or the published times of named USPS, UPS, FedEx, Royal
+  Mail, Australia Post, Canada Post and DHL eCommerce services. Counts business days in code, without
+  public holidays. It does not track parcels.
+base_url: https://34-153-169-35.sslip.io
+
+docs:
+  repository: https://github.com/defisensei-maxxing/telegraph-contract-triggers
+  twitter: https://x.com/defisensei7
+
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: question must be at most 20000 characters
+    param: question
+    property: length
+    value_num: 20000
+    operator: lte
+
+endpoints:
+  - path: /delivery-window
+    external_path: /delivery-window
+    method: POST
+    content_type: application/json
+    description: >-
+      How long should delivery take, when was it due, and was it late? Reads a promised transit time, a
+      due date or an appointment slot from the request, or the published times of named USPS, UPS,
+      FedEx, Royal Mail, Australia Post, Canada Post and DHL eCommerce services. Counts business days in
+      code, without public holidays. It does not track parcels.
+    intents: [DELIVERY_WINDOW_VERIFY_GENERAL]
+    params:
+      body:
+        required:
+          - name: carrier
+            type: string
+            intents: ["*"]
+            description: >-
+              Carrier and service, for example USPS Priority Mail.
+          - name: route
+            type: string
+            intents: ["*"]
+            description: >-
+              Origin to destination, for example Denver to Miami.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The user's complete request, copied word for word, with every date, time, price, rule and
+              fact it contains. Up to 20000 characters.
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+    - DELIVERY_WINDOW_VERIFY_GENERAL
+
+input_schema:
+  type: object
+  required: [carrier, route]
+  properties:
+    carrier:
+      type: string
+      description: >-
+        Carrier and service, for example USPS Priority Mail.
+    route:
+      type: string
+      description: >-
+        Origin to destination, for example Denver to Miami.
+    question:
+      type: string
+      description: >-
+        The user's complete request, copied word for word, with every date, time, price, rule and fact
+        it contains. Up to 20000 characters.
+
+output_schema:
+  type: object
+  properties:
+    carrier: {type: [string, "null"], description: "Carrier and service."}
+    transit_days_max: {type: [number, "null"], description: "Most days in transit."}
+    transit_days_min: {type: [number, "null"], description: "Fewest days in transit."}
+    route: {type: [string, "null"], description: "Origin to destination."}
+    is_estimate: {type: [boolean, "null"], description: "True when the time is an estimate or aim, false when promised or guaranteed."}
+    deliver_by: {type: [string, "null"], description: "Last day it was due, YYYY-MM-DD."}
+    on_time: {type: [boolean, "null"], description: "Whether it arrived in time."}
+    signature_required: {type: [boolean, "null"], description: "Whether a signature is needed, when stated."}
+    verdict: {type: string, enum: [On time, Late, Early, Window found, Unclear]}
+    answer: {type: string, description: "The result in sentences, with the figures behind it."}
+    confidence: {type: number}
+    missing: {type: array, items: {type: string}, description: "Facts still needed for a full answer."}
+
+intent_mapping:
+  DELIVERY_WINDOW_VERIFY_GENERAL:
+    endpoint: /delivery-window
+    input:
+      carrier:
+        from: carrier
+        how: "The carrier and the service level named in the request. If none is named, use the word carrier."
+      route:
+        from: route
+        how: "The origin and destination as Origin to Destination. If none is given, use the word unspecified."
+      question:
+        from: question
+        how: "Copy the user's complete request word for word, with every date, time, price and rule. Do not shorten it or work anything out."
+    output:
+      carrier: {path: carrier}
+      transit_days_max: {path: transit_days_max}
+      transit_days_min: {path: transit_days_min}
+      route: {path: route}
+      is_estimate: {path: is_estimate}

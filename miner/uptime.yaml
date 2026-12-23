@@ -1,0 +1,96 @@
+version: "1"
+kind: miner
+slug: sensei-server-uptime
+protocol: generic
+name: Sensei Server Uptime Check
+description: >-
+  Is this website or server up right now? Sends three live requests from London and returns the HTTP
+  status, median response time, DNS, connect and TLS timings and days left on the certificate, or the
+  exact reason it failed. It checks public addresses on ports 80 and 443 only, and gives one moment, not
+  a history.
+base_url: https://34-153-169-35.sslip.io
+
+docs:
+  repository: https://github.com/defisensei-maxxing/telegraph-contract-triggers
+  twitter: https://x.com/defisensei7
+
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: question must be at most 20000 characters
+    param: question
+    property: length
+    value_num: 20000
+    operator: lte
+
+endpoints:
+  - path: /server-uptime
+    external_path: /server-uptime
+    method: POST
+    content_type: application/json
+    description: >-
+      Is this website or server up right now? Sends three live requests from London and returns the HTTP
+      status, median response time, DNS, connect and TLS timings and days left on the certificate, or
+      the exact reason it failed. It checks public addresses on ports 80 and 443 only, and gives one
+      moment, not a history.
+    intents: [SERVER_UPTIME_MONITOR_GENERAL]
+    params:
+      body:
+        required:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The user's complete request, copied word for word, with every date, time, price, rule and
+              fact it contains. Up to 20000 characters.
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+    - SERVER_UPTIME_MONITOR_GENERAL
+
+input_schema:
+  type: object
+  required: [question]
+  properties:
+    question:
+      type: string
+      description: >-
+        The user's complete request, copied word for word, with every date, time, price, rule and fact
+        it contains. Up to 20000 characters.
+
+output_schema:
+  type: object
+  properties:
+    is_up: {type: [boolean, "null"], description: "True when at least one request was answered with a status below 500."}
+    url: {type: [string, "null"], description: "The address checked."}
+    status_code: {type: [integer, "null"], description: "HTTP status."}
+    response_ms: {type: [integer, "null"], description: "Median total time in milliseconds."}
+    certificate_days_left: {type: [integer, "null"], description: "Days until the TLS certificate expires."}
+    error: {type: [string, "null"], description: "Why it failed."}
+    checked_at: {type: [string, "null"], description: "UTC time of the check."}
+    verdict: {type: string, enum: [Up, Down, Unclear]}
+    answer: {type: string, description: "The result in sentences, with the figures behind it."}
+    confidence: {type: number}
+    missing: {type: array, items: {type: string}, description: "Facts still needed for a full answer."}
+
+intent_mapping:
+  SERVER_UPTIME_MONITOR_GENERAL:
+    endpoint: /server-uptime
+    input:
+      question:
+        from: question
+        how: "Copy the user's complete request word for word, including the full web address or host name."
+    output:
+      is_up: {path: is_up}
+      url: {path: url}
+      status_code: {path: status_code}
+      response_ms: {path: response_ms}
+      error: {path: error}

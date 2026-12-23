@@ -1,0 +1,91 @@
+version: "1"
+kind: miner
+slug: sensei-cve-lookup
+protocol: generic
+name: Sensei CVE Lookup
+description: >-
+  How serious is this CVE, and is it being exploited? Returns the CVSS v3 base score and vector from
+  NVD, or from the CVE Program record when NVD has none, with CISA known-exploited status and the EPSS
+  chance of exploitation. Several CVEs are ranked by what to patch first. Older CVSS versions are never
+  passed off as v3.
+base_url: https://34-153-169-35.sslip.io
+
+docs:
+  repository: https://github.com/defisensei-maxxing/telegraph-contract-triggers
+  twitter: https://x.com/defisensei7
+
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: question must be at most 20000 characters
+    param: question
+    property: length
+    value_num: 20000
+    operator: lte
+
+endpoints:
+  - path: /cve-lookup
+    external_path: /cve-lookup
+    method: POST
+    content_type: application/json
+    description: >-
+      How serious is this CVE, and is it being exploited? Returns the CVSS v3 base score and vector from
+      NVD, or from the CVE Program record when NVD has none, with CISA known-exploited status and the
+      EPSS chance of exploitation. Several CVEs are ranked by what to patch first. Older CVSS versions
+      are never passed off as v3.
+    intents: [CVE_LOOKUP_CVSS]
+    params:
+      body:
+        required:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The user's complete request, copied word for word, with every date, time, price, rule and
+              fact it contains. Up to 20000 characters.
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+    - CVE_LOOKUP_CVSS
+
+input_schema:
+  type: object
+  required: [question]
+  properties:
+    question:
+      type: string
+      description: >-
+        The user's complete request, copied word for word, with every date, time, price, rule and fact
+        it contains. Up to 20000 characters.
+
+output_schema:
+  type: object
+  properties:
+    cvss_score: {type: [number, "null"], description: "CVSS v3 base score, 0 to 10."}
+    cvss_version: {type: [string, "null"], description: "3.1 or 3.0."}
+    severity: {type: [string, "null"], description: "None, Low, Medium, High or Critical."}
+    vector: {type: [string, "null"], description: "CVSS vector."}
+    known_exploited: {type: [boolean, "null"], description: "Whether it is on CISA's known exploited list."}
+    epss: {type: [number, "null"], description: "Chance of exploitation in the next 30 days, 0 to 1."}
+    verdict: {type: string, enum: [Critical, High, Medium, Low, None, Rejected, Unclear]}
+    answer: {type: string, description: "The result in sentences, with the figures behind it."}
+    confidence: {type: number}
+    missing: {type: array, items: {type: string}, description: "Facts still needed for a full answer."}
+
+intent_mapping:
+  CVE_LOOKUP_CVSS:
+    endpoint: /cve-lookup
+    input:
+      question:
+        from: question
+        how: "Copy the user's complete request word for word, including every CVE number."
+    output:
+      cvss_score: {path: cvss_score}

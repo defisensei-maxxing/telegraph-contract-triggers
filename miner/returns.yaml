@@ -1,0 +1,110 @@
+version: "1"
+kind: miner
+slug: sensei-return-policy
+protocol: generic
+name: Sensei Return Policy Check
+description: >-
+  Can this still be returned, by when and at what fee? Uses the policy in the request, or the published
+  policy of 18 large US, UK and Australian retailers, each with its page and the date it was read. Works
+  out the last return day, days left or late, holiday extensions, opened-item and category exceptions
+  and restocking fees in code. An unknown shop gets Unclear, not a guess.
+base_url: https://34-153-169-35.sslip.io
+
+docs:
+  repository: https://github.com/defisensei-maxxing/telegraph-contract-triggers
+  twitter: https://x.com/defisensei7
+
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: question must be at most 20000 characters
+    param: question
+    property: length
+    value_num: 20000
+    operator: lte
+
+endpoints:
+  - path: /return-policy
+    external_path: /return-policy
+    method: POST
+    content_type: application/json
+    description: >-
+      Can this still be returned, by when and at what fee? Uses the policy in the request, or the
+      published policy of 18 large US, UK and Australian retailers, each with its page and the date it
+      was read. Works out the last return day, days left or late, holiday extensions, opened-item and
+      category exceptions and restocking fees in code. An unknown shop gets Unclear, not a guess.
+    intents: [RETURN_POLICY_VERIFY_GENERAL]
+    params:
+      body:
+        required:
+          - name: retailer
+            type: string
+            intents: ["*"]
+            description: >-
+              The store whose return policy is asked about.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The user's complete request, copied word for word, with every date, time, price, rule and
+              fact it contains. Up to 20000 characters.
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+    - RETURN_POLICY_VERIFY_GENERAL
+
+input_schema:
+  type: object
+  required: [retailer]
+  properties:
+    retailer:
+      type: string
+      description: >-
+        The store whose return policy is asked about.
+    question:
+      type: string
+      description: >-
+        The user's complete request, copied word for word, with every date, time, price, rule and fact
+        it contains. Up to 20000 characters.
+
+output_schema:
+  type: object
+  properties:
+    retailer: {type: [string, "null"], description: "The store checked."}
+    return_window_days: {type: [number, "null"], description: "Days allowed for a return, or null."}
+    conditions: {type: array, items: {type: string}, description: "Conditions on the return."}
+    verified: {type: [boolean, "null"], description: "True when the window comes from the request or a policy page we read."}
+    sources: {type: array, items: {type: string}, description: "Where the policy comes from."}
+    returnable: {type: [boolean, "null"], description: "Whether it can still be returned."}
+    return_by: {type: [string, "null"], description: "Last day to return it, YYYY-MM-DD."}
+    restocking_fee: {type: [object, "null"], description: "Currency and amount of any fee."}
+    verdict: {type: string, enum: [Returnable, Not returnable, Policy found, Unclear]}
+    answer: {type: string, description: "The result in sentences, with the figures behind it."}
+    confidence: {type: number}
+    missing: {type: array, items: {type: string}, description: "Facts still needed for a full answer."}
+
+intent_mapping:
+  RETURN_POLICY_VERIFY_GENERAL:
+    endpoint: /return-policy
+    input:
+      retailer:
+        from: retailer
+        how: "The store name from the request. If only a policy text is given, use the word shop."
+      question:
+        from: question
+        how: "Copy the user's complete request word for word, with every date, time, price and rule. Do not shorten it or work anything out."
+    output:
+      retailer: {path: retailer}
+      return_window_days: {path: return_window_days}
+      conditions: {path: conditions}
+      verified: {path: verified}
+      sources: {path: sources}
