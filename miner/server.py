@@ -17,15 +17,15 @@ from engine import audit
 from impact_engine import impact
 from reporting_engine import check
 
+def cost(text, contracts=None, lasts=None):
+    """The disruption cost, or the ordinary contract audit when the text asks something else."""
+    return impact(text, contracts, lasts) or audit(text)
+
 LOG_DIR = os.environ.get("MINER_LOG", "/var/log/contract-triggers")
 VERSION = "contract-triggers/1.0"
 MAX_CHARS = 20000
 ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", cost)}
 VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0"}
-
-def cost(text, contracts=None, lasts=None):
-    """The disruption cost, or the ordinary contract audit when the text asks something else."""
-    return impact(text, contracts, lasts) or audit(text)
 
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
