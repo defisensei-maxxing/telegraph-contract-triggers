@@ -29,7 +29,7 @@ Python 3 standard library only. `deploy/setup.sh <commit>` serves it over HTTPS 
     python3 miner/test_triggers.py    # 232 cases
     python3 miner/test_clauses.py     # 62 cases: everyday clauses, delay costs and invoices
 
-All are written cases with answers worked out by hand. The rules are pattern-based, so unusual wording can still come back as `Unclear`.
+All are written cases. The rules are pattern-based, so unusual wording can still come back as `Unclear`.
 Public holidays are not known: business-day counts only leave out weekends.
 
 ## Use it in Cascade
