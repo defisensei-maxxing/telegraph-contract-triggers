@@ -109,3 +109,16 @@ uncovered and whether the customer can terminate. It takes one supplier as plain
 Limits: a loss is used only if the text states it, never estimated. The disruption is assumed to fall in one month.
 Maintenance windows are not applied. Contract terms are what you send, so do not present invented terms as a real company's.
 Tests: 41 invented cases (`python3 miner/test_impact.py`).
+
+## Do the supplier's documents match? (`/invoice-match`)
+
+Send the invoice, purchase order and receipt, or an invoice list and a ledger. Text, tables and JSON work.
+
+    curl -s https://34-153-169-35.sslip.io/invoice-match -H 'Content-Type: application/json' -d '{"ledger":
+      "PO: 30 drums of solvent at AUD 145. Goods receipt: 28 drums of solvent. Invoice: 30 drums of solvent at AUD 145, total AUD 4,350."}'
+
+> The documents do not reconcile. 1 mismatch: Solvent: 30 invoiced against 28 received. Overbilled before tax: AUD 290.00.
+
+`reconciled` is true, false or null. `discrepancies` lists each mismatch with its type and amount. A figure it cannot place is
+named in `missing`, and the set is then not called reconciled. It works only from the documents sent: it cannot look one up.
+Tests: 103 invented cases (`python3 miner/test_recon.py`).

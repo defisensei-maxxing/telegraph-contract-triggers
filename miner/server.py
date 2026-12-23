@@ -6,6 +6,7 @@ POST /cyber-reporting     {"question": "<who was hit, what happened and when>"}
 GET  /cyber-reporting?question=...
 POST /disruption-cost     {"question": "<contract terms and how long the disruption lasts>"}
                           or {"contracts": [{"supplier": "...", "terms": "..."}], "lasts_hours": [24, 168, 720]}
+POST /invoice-match       {"ledger": "<invoice, purchase order and receipt as text or JSON>"}
 GET  /health
 Each answered request is logged (time, input hash, verdict and the first 4000 characters) as
 evidence of use and for debugging.
@@ -16,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from engine import audit
 from impact_engine import impact
 from reporting_engine import check
+from recon_engine import reconcile
 
 def cost(text, contracts=None, lasts=None):
     """The disruption cost, or the ordinary contract audit when the text asks something else."""
@@ -24,8 +26,8 @@ def cost(text, contracts=None, lasts=None):
 LOG_DIR = os.environ.get("MINER_LOG", "/var/log/contract-triggers")
 VERSION = "contract-triggers/1.0"
 MAX_CHARS = 20000
-ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", cost)}
-VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0"}
+ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", cost), "/invoice-match": ("ledger", reconcile)}
+VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0", "/invoice-match": "invoice-match/1.0"}
 
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -64,7 +66,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query); p = u.path.rstrip("/")
         if p == "/health": return self._send(200, {"ok": True, "miner": VERSION})
-        if p in ROUTES: return self._answer(p, (q.get("contract") or q.get("question") or q.get("query") or q.get("q") or [""])[0])
+        if p in ROUTES: return self._answer(p, (q.get("contract") or q.get("ledger") or q.get("question") or q.get("query") or q.get("q") or [""])[0])
         self._send(404, {"error": "not found"})
     def do_POST(self):
         route = urllib.parse.urlparse(self.path).path.rstrip("/")
@@ -83,7 +85,8 @@ class H(BaseHTTPRequestHandler):
             q = str(body.get("question") or "What does the disruption cost?")
             if len(q) + sum(len(x["terms"]) for x in cs or []) > MAX_CHARS: return self._send(413, {"error": f"the terms must be at most {MAX_CHARS} characters in all"})
             return self._answer(route, q, contracts=cs, lasts=hs)
-        c = next((body[k] for k in ("contract", "query", "question", "prompt", "text") if body.get(k)), "")
+        c = next((body[k] for k in ("contract", "ledger", "query", "question", "prompt", "text") if body.get(k)), "")
+        if route == "/invoice-match" and not c: c = body or ""  # the documents sent as JSON fields
         self._answer(route, json.dumps(c) if isinstance(c, (list, dict)) else str(c))
 
 if __name__ == "__main__":

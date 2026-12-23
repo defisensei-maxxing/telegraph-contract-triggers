@@ -1,0 +1,88 @@
+version: "1"
+kind: miner
+slug: sensei-invoice-match
+protocol: generic
+name: Sensei Invoice Match
+description: >-
+  Three-way match of invoices, purchase orders and goods receipts, and invoice lists against a ledger or
+  bank list. Checks each line's quantity and unit price, line totals, subtotal, tax, freight, discount and
+  total, duplicate invoices, and items never ordered or received, and gives the overbilled amount. Reads
+  plain text, tables or JSON. All arithmetic is computed in code. It names a missing document or a figure
+  it cannot place, and does not call the set reconciled.
+base_url: https://34-153-169-35.sslip.io
+
+docs:
+  repository: https://github.com/defisensei-maxxing/telegraph-contract-triggers
+  twitter: https://x.com/defisensei7
+
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: ledger must be at most 20000 characters
+    param: ledger
+    property: length
+    value_num: 20000
+    operator: lte
+
+endpoints:
+  - path: /invoice-match
+    external_path: /invoice-match
+    method: POST
+    content_type: application/json
+    description: >-
+      Give the invoice, purchase order and receipt, or the lists to compare, with their figures. Returns
+      whether they reconcile, each mismatch with its amount, and what is missing.
+    intents: [INVOICE_LEDGER_RECONCILE_GENERAL]
+    params:
+      body:
+        required:
+          - name: ledger
+            type: string
+            intents: ["*"]
+            description: >-
+              Every document with its line items, quantities, unit prices, tax and totals, and the question,
+              copied word for word. Plain text, a table or JSON. Up to 20000 characters.
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    confidence_field: confidence
+    reason_field: explanation
+  supported_intents:
+    - INVOICE_LEDGER_RECONCILE_GENERAL
+
+input_schema:
+  type: object
+  required: [ledger]
+  properties:
+    ledger:
+      type: string
+      description: "The complete request, word for word: every document and figure, and the question. Up to 20000 characters."
+
+output_schema:
+  type: object
+  properties:
+    reconciled: {type: [boolean, "null"], description: "True, false, or null when something needed is missing."}
+    discrepancy: {type: string, description: "Every mismatch, or None found."}
+    explanation: {type: string, description: "The result in sentences, with the figures compared."}
+    discrepancies: {type: array, items: {type: object}, description: "One object per mismatch: type, detail, item and amount."}
+    overbilled: {type: [number, "null"], description: "Amount billed above what was ordered and received, before tax."}
+    verdict: {type: string, enum: [Reconciled, Not reconciled, Unclear]}
+    confidence: {type: number}
+    missing: {type: array, items: {type: string}}
+
+intent_mapping:
+  INVOICE_LEDGER_RECONCILE_GENERAL:
+    endpoint: /invoice-match
+    input:
+      ledger:
+        from: ledger
+        how: "Copy the user's complete request word for word: every document, line item, quantity, price, tax and total, and the question asked. Do not shorten it or work anything out."
+    output:
+      reconciled: {path: reconciled}
+      discrepancy: {path: discrepancy}
+      explanation: {path: explanation}

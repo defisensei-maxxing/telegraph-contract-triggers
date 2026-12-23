@@ -10,6 +10,7 @@ curl -fsSL "https://codeload.github.com/defisensei-maxxing/telegraph-contract-tr
 python3 "$TMP/miner/test_triggers.py"
 python3 "$TMP/miner/test_reporting.py"
 python3 "$TMP/miner/test_impact.py"
+python3 "$TMP/miner/test_recon.py"
 mkdir -p $D; cp "$TMP"/miner/*.py $D/
 id miner >/dev/null 2>&1 || useradd --system --no-create-home miner
 install -d -o miner /var/log/contract-triggers
