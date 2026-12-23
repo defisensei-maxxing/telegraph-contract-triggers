@@ -53,3 +53,7 @@ Return policy, delivery windows, airline fare rules, server uptime, email securi
 ## Data
 
 The server logs each request's time, hash, verdict and first 4,000 characters. Do not send confidential contracts.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
