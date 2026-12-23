@@ -63,7 +63,7 @@ Ask the credit and the termination question separately, one request each.
   apply. Whether an event is force majeure, and exclusions such as "the first 4 hours", come back `Unclear`, with the amount before the exclusion.
 - Business days leave out weekends only. Australian public holidays are not known.
 - The contract route works out contract deadlines only. Deadlines set by Australian law are on `/cyber-reporting`, below.
-- Tests: 222 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
+- Tests: 232 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
 
 
 ## Australian cyber reporting deadlines (`/cyber-reporting`)

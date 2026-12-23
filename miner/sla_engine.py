@@ -291,8 +291,19 @@ def service_name(t, given):
     return m.group(1) if m else "the service"
 
 # ------------------------------------------------------------------------------ main
+EXIT = re.compile(r"(?i)\bterminat\w*|\b(?:exit|end|leave|cancel|quit) (?:the |this |our |its )?(?:contract|agreement|service)|walk away|\b(?:may|can|could) (?:leave|cancel|exit)\b")
+EXIT_LEN = re.compile(r"(?i)\b((?:longer than|more than|exceed(?:s|ing)?|over|beyond|past|at least|after|lasts?(?: for)?|(?:outage|downtime|disruption|interruption) of|for)\s+(?:an? (?:outage|disruption|interruption) of\s+|a period of\s+)?)\d+(?:\.\d+)?(?:[ -](?:consecutive|continuous|straight))?[ -]?(?:hours?|hrs?|h|days?|weeks?|minutes?|mins?)\b(?: or (?:more|longer))?")
+WAS = re.compile(r"(?i)\b(?:was|were|had been|has been|lasted|ran|went|continued)\b[^,;]*$")
+
+def without_exit_limits(t):
+    """'May terminate if an outage lasts longer than 72 hours' states a limit, so its 72 hours must not be added to the measured downtime."""
+    def fix(m):
+        s = m.group(0)
+        return EXIT_LEN.sub(lambda x: x.group(0) if WAS.search(s[:x.start()]) else x.group(1) + "the exit limit", s) if EXIT.search(s) else s
+    return re.sub(r"(?:[^.;\n?!]|\.(?=\d))+", fix, t)
+
 def check(question, service="", period_hint=""):
-    t = normalise(str(question)); S = sentences(t); bh = biz_hours(t)
+    t = without_exit_limits(normalise(str(question))); S = sentences(t); bh = biz_hours(t)
     checks, missing, notes = [], [], []
     svc = service_name(t, service); plabel, pdays = period(t, period_hint)
 

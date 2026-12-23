@@ -325,7 +325,7 @@ def _credits(t, terms, facts):
     if per and not tiers and not S.PCT_RE.search(rest):
         own = [m.group(1) for m in S.PCT_RE.finditer(line) if float(m.group(1)) >= 80]; stated = bool(own)
         rest = f"The SLA is {own[0] if own else 99.9}% uptime. " + rest
-    r = S.check(rest); up = [c for c in r["checks"] if c["metric"] == "uptime"]
+    r = S.check(rest, period_hint=line); up = [c for c in r["checks"] if c["metric"] == "uptime"]
     if not up: return result("Unclear", ["Service credit clause found: " + line.strip()], "The service credit cannot be worked out. Still needed: " + "; ".join(r["missing"] or ["the measured uptime or downtime"]) + ".", 0.8, r["missing"])
     if len(up) > 1: return None
     u = up[0]["measured_pct"]; work = up[0]["working"]; money = ""
