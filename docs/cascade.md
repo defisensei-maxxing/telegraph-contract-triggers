@@ -55,6 +55,22 @@ Ask the credit and the termination question separately, one request each.
 - A result depends on the terms sent. Do not present an invented contract as a real company's contract.
 - This is a calculation, not legal advice.
 
+## Everyday clauses (`/contract-triggers`)
+
+It also reads payment terms and late interest, renewal notices, delay damages, purchase shortfalls, support times,
+price-rise limits, warranties and other "within N days" deadlines, part deliveries, milestones, royalties and lapsed certificates.
+
+    curl -s https://34-153-169-35.sslip.io/contract-triggers -H 'Content-Type: application/json' -d '{"contract":
+      "The agreement renews automatically unless notice is given at least 60 days before the end of the term. The term ends on 31 January 2027. Notice was sent on 5 December 2026. Does it renew?"}'
+
+> Notice was 3 days too late, so the agreement renews: it was given on 5 December 2026 and the last day was 2 December 2026.
+
+Interest is simple. A month counts as 30 days and a year as 365, and the answer says so.
+
+## Reliability
+
+`GET https://34-153-169-35.sslip.io/status` shows requests, failures and response times for each service, from the server's own log.
+
 ## Known limits
 
 - Rules are matched by pattern, so unusual wording can come back `Unclear`. Short sentences work best.

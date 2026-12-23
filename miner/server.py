@@ -16,6 +16,7 @@ POST /email-security      {"question": "<a domain>"}
 POST /cve-lookup          {"question": "<a CVE number>"}
 GET  works for each of these with ?question=...
 GET  /health
+GET  /status             requests, errors and response times since logging began, from the server's own log
 Each answered request is logged (time, input hash, verdict and the first 4000 characters) as
 evidence of use and for debugging.
 """
@@ -60,6 +61,28 @@ def log(rec):
     except OSError:
         pass
 
+_status = (0.0, None)
+def status():
+    """Counts from the request log. It holds no request text, and is worked out at most once a minute."""
+    global _status
+    if time.time() - _status[0] < 60 and _status[1]: return _status[1]
+    by, days, first = {}, {}, None
+    try:
+        with open(os.path.join(LOG_DIR, "requests.ndjson")) as f:
+            for line in f:
+                try: r = json.loads(line)
+                except ValueError: continue
+                first = first or r["t"]; b = by.setdefault(r["route"], {"ms": [], "errors": 0, "requests": 0}); b["requests"] += 1; days[r["t"][:10]] = days.get(r["t"][:10], 0) + 1
+                if "error" in r: b["errors"] += 1
+                else: b["ms"].append(r.get("ms", 0))
+    except OSError: pass
+    def row(b):
+        m = sorted(b["ms"]); at = lambda q: m[min(len(m) - 1, int(q * len(m)))] if m else None
+        return {"requests": b["requests"], "failed": b["errors"], "median_ms": at(0.5), "p95_ms": at(0.95), "slowest_ms": m[-1] if m else None}
+    out = {"since": first, "as_of": now(), "services": {k: row(b) for k, b in sorted(by.items())}, "requests_by_day": days,
+           "note": "Every answered or failed request, our own tests included. Times are the server's own working time, without the network. Requests refused for bad input are not counted."}
+    _status = (time.time(), out); return out
+
 class H(BaseHTTPRequestHandler):
     server_version = VERSION
     timeout = 30
@@ -88,6 +111,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query); p = u.path.rstrip("/")
         if p == "/health": return self._send(200, {"ok": True, "miner": VERSION})
+        if p == "/status": return self._send(200, status())
         if p in EXTRA and not (q.get("question") or q.get("query") or q.get("q")): return self._answer(p, "\n".join(f"{k.replace('_', ' ')}: {q[k][0]}" for k in EXTRA[p] if q.get(k)))
         if p in ROUTES: return self._answer(p, (q.get("contract") or q.get("ledger") or q.get("question") or q.get("query") or q.get("q") or [""])[0])
         self._send(404, {"error": "not found"})
@@ -121,5 +145,9 @@ class H(BaseHTTPRequestHandler):
         if route == "/invoice-match" and not c: c = body or ""  # the documents sent as JSON fields
         self._answer(route, json.dumps(c) if isinstance(c, (list, dict)) else str(c))
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128  # the default of 5 made bursts wait more than a second
+
 if __name__ == "__main__":
-    ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("PORT", "8090"))), H).serve_forever()
+    Server(("127.0.0.1", int(os.environ.get("PORT", "8090"))), H).serve_forever()
