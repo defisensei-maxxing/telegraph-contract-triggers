@@ -80,5 +80,10 @@ p([(x["amount_owed"], x["can_terminate"]) for x in b["by_length"]], [(2000, Fals
 p((c["by_length"][0]["amount_owed"], bool(c["missing"]), "id" in c), (None, True, False))
 a = impact("A cyber attack caused the outage. What is owed?", P, [24, 168])["providers"][0]
 p((a["exclusions"][0]["status"], [(x["amount_owed"], x["cap_reached"]) for x in a["by_length"]]), ("applied", [(0, False), (0, False)]))
+L = [{"supplier": "Logistics", "terms": "Monthly fee is $100,000. Outage exceeds 48 hours triggers 10% monthly fee credit capped at 30%; continuous disruption over 7 days grants termination for cause unless cyber force majeure applies."}]
+a = impact("What is owed?", L, [24, 168, 720])["providers"][0]
+p(([x["amount_owed"] for x in a["by_length"]], [x["can_terminate"] for x in a["by_length"]], a["exclusions"][0]["status"]), ([0, 10000, 10000], [False, False, True], "assumed not to apply"))
+a = impact("A cyber attack caused the outage. What is owed?", L, [720])["providers"][0]
+p((a["by_length"][0]["can_terminate"], a["exclusions"][0]["status"], len(a["missing"])), (None, "needs checking", 1))
 print(f"{n - bad}/{n} passed")
 raise SystemExit(bool(bad))

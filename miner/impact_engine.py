@@ -113,7 +113,7 @@ def supplier(label, text, spans, month, context=""):
     if month:
         y, mo = month; days = ((dt.date(y + mo // 12, mo % 12 + 1, 1)) - dt.date(y, mo, 1)).days
     fact = f"{dt.date(*month, 1):%B %Y}" if month else "a 30-day month"
-    x = T.exclusion(sents, sents + [reword(s.strip()) for _, s in S.sentences(context)]); void = None; note = None
+    x = T.exclusion(sents, sents + [reword(s.strip()) for _, s in S.sentences(context)]); void = None; note = None; gate = None
     found = x
     if x:
         cred = cred.replace(x[2], ""); term = term.replace(x[2], "")
@@ -131,7 +131,9 @@ def supplier(label, text, spans, month, context=""):
                 a = T.triggers(f"{cred} In {dt.date(*(month or (2026, 11)), 1):%B %Y} the service was down for {h:g} hours. What service credit is due?")
                 m = re.search(rf"(?:which is|service credit is) ({AMT})", a["summary"]) if a else None
                 if m: c, x = cash(m.group(1)); owed["service credit"] = (c, x); r["service_credit"] = {"currency": c, "amount": x}; r["lines"].append("Service credit: " + a["summary"].split("which is ")[-1] if "which is " in a["summary"] else a["summary"])
-                elif a and "No service credit" in a["summary"]: r["service_credit"] = {"amount": 0}; r["lines"].append("No service credit is due.")
+                elif a and "No service credit" in a["summary"]:
+                    r["service_credit"] = {"amount": 0}; r["lines"].append("No service credit is due."); f = T.fee_of(cred)
+                    if f: owed["service credit"] = (f[0], 0.0)
                 else: [need(x) for x in (a or {}).get("missing", []) or ["the service credit rate and the monthly fee"]]
         d = delay_damages(terms, h)
         if d and d.get("missing"): need(d["missing"])
@@ -142,6 +144,12 @@ def supplier(label, text, spans, month, context=""):
             a = T.triggers(f"{term} In {dt.date(*(month or (2026, 11)), 1):%B %Y} a single outage lasted {h:g} hours. Can the customer terminate?")
             if a and "has arisen" in a["summary"]: r["can_terminate"] = True; r["lines"].append(a["summary"])
             elif a and "has not arisen" in a["summary"]: r["can_terminate"] = False; r["lines"].append(a["summary"])
+            but = a and re.search(r"This assumes the exception \(([^)]+)\) does not apply", a["summary"])
+            if but:  # termination clause with an 'unless': decided only if the text does not name that cause
+                stated = any(re.search(rf"(?i)\b(?:{c})", but.group(1)) and re.search(rf"(?i)\b(?:{f})", context if context else text.replace(term, "")) for _, c, f in T.CAUSES)
+                if stated: r["can_terminate"] = None; need(f"whether this event falls under the exception to the right to terminate ({but.group(1)})")
+                gate = (but.group(1), "needs checking" if stated else "assumed not to apply", term.strip())
+            elif a and ("has arisen" in a["summary"] or "has not arisen" in a["summary"]): pass
             else: r["can_terminate"] = None; [need(x) for x in (a or {}).get("missing", []) or ["what gives the customer the right to terminate"]]
         if void and owed:
             r["before_exclusion"] = [{"for": k, "currency": c, "amount": round(v, 2)} for k, (c, v) in owed.items()]; owed = {k: (c, 0.0) for k, (c, v) in owed.items()}
@@ -167,6 +175,8 @@ def supplier(label, text, spans, month, context=""):
     if not miss and not any(r["lines"] for r in rows): need("the contract terms: service credits or delay damages, the fee and any cap")
     x = found; state = x and ("needs checking" if x[0] == "open" or x[0] == "applies" and x[1] == "force majeure" else "applied" if x[0] == "applies" else "assumed not to apply")
     excl = [{"cause": x[1] or None, "status": state, "clause": x[2].strip()}] if x else []
+    if gate: excl.append({"cause": gate[0], "status": gate[1], "clause": gate[2]})
+    if gate and gate[1] != "needs checking" and not note: note = f"The exclusion on termination ({gate[0]}) is assumed not to apply."
     return {"supplier": label, "caps": caps, "exclusions": excl, "scenarios": rows, "missing": miss, "assumptions": [f"The whole disruption falls in {fact}." if month else "The whole disruption falls in one 30-day month.", "The disruption counts in full. Maintenance windows are not applied."] + ([note] if note else [])}
 
 def provider(s, c):

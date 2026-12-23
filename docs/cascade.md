@@ -1,6 +1,6 @@
 # Using these Miners in Telegraph Cascade
 
-An outage or cyber incident hits a supplier. These two Miners work out what the customer's contract
+An outage or cyber incident hits a supplier. The first two Miners below work out what the customer's contract
 does next: what is owed, what must be reported and by when, whether the customer can leave, and how much
 of the loss can be recovered. That covers part of Cascade's financial consequences (4.5), enterprise
 exposure (4.10) and duration scenarios (4.4 and Detonate).
@@ -13,11 +13,16 @@ instead of guessing.
 |---|---|---|
 | Registration | #6893, `sensei-contract-triggers` | #6830, `sensei-sla-check` |
 | Intent | `CONTRACT_OBLIGATION_AUDIT_GENERAL` | `SLA_COMPLIANCE_GENERAL` |
-| Status on 22 December 2026 | Registered, waiting for Telegraph's validation | Registered, waiting for Telegraph's validation |
+| Status on 23 December 2026 | Registered, queued for Telegraph's validation | Active |
 | Current status | [6893](https://devnode.telegraphprotocol.com/api/miners/6893/validation) | [6830](https://devnode.telegraphprotocol.com/api/miners/6830/validation) |
 | Direct endpoint | `POST https://34-153-169-35.sslip.io/contract-triggers` | `POST https://34-39-1-153.sslip.io/miner/sla-compliance` |
 | Input | `{"contract": "<terms and what happened>"}` | `{"service": "...", "period": "...", "question": "<terms and what was measured>"}` |
 | Main output | `verdict`, `summary`, `obligations`, `missing` | `compliant`, `uptime_pct`, `sla_target_pct`, `answer`, `missing` |
+
+Two more Miners run beside them, both queued for validation on 23 December 2026:
+
+- #7040 `sensei-disruption-cost`, `POST https://34-153-169-35.sslip.io/disruption-cost`: what each supplier owes for each outage length.
+- #7044 `sensei-invoice-match`, `POST https://34-153-169-35.sslip.io/invoice-match`: purchase order, invoice and receipt matched line by line.
 
 No key is needed for the direct endpoints. Once a Miner is approved, call it through Telegraph with
 `telegraph_ask_miner` and its slug. Requests are logged, so do not send confidential contracts.
@@ -58,7 +63,7 @@ Ask the credit and the termination question separately, one request each.
   apply. Whether an event is force majeure, and exclusions such as "the first 4 hours", come back `Unclear`, with the amount before the exclusion.
 - Business days leave out weekends only. Australian public holidays are not known.
 - The contract route works out contract deadlines only. Deadlines set by Australian law are on `/cyber-reporting`, below.
-- Tests: 210 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
+- Tests: 222 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
 
 
 ## Australian cyber reporting deadlines (`/cyber-reporting`)
