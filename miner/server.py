@@ -45,7 +45,7 @@ MAX_CHARS = 20000
 ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", cost), "/invoice-match": ("ledger", reconcile),
           "/return-policy": ("question", check_return), "/delivery-window": ("question", check_delivery), "/fare-rules": ("question", check_fare),
           "/server-uptime": ("question", check_uptime), "/email-security": ("question", check_email), "/cve-lookup": ("question", check_cve)}
-if not os.environ.get("MORE_MINERS"):  # built and tested, switched on once they are registered
+if not os.environ.get("MORE_MINERS"):  # deploy/setup.sh sets it
     for r in ("/return-policy", "/delivery-window", "/fare-rules", "/server-uptime", "/email-security", "/cve-lookup"): del ROUTES[r]
 # Other fields Telegraph may fill for these Intents. They are added to the question when it does not already contain them.
 EXTRA = {"/return-policy": ("retailer", "policy"), "/delivery-window": ("carrier", "route"), "/fare-rules": ("fare",), "/server-uptime": ("url", "host"), "/email-security": ("domain", "record_type"), "/cve-lookup": ("cve", "cve_id")}

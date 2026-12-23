@@ -1,6 +1,6 @@
 # Six everyday checks
 
-Built and tested, not live yet: the server serves these routes only when it is started with `MORE_MINERS=1`.
+The server serves these routes when it is started with `MORE_MINERS=1`, which `deploy/setup.sh` does.
 
 Each is its own Miner with its own engine and Intent, on the same server. All take `POST` with `{"question": "..."}`
 or `GET ?question=...`, need no key, and return `verdict`, `answer`, `confidence` and `missing`. No language model is used.

@@ -40,7 +40,7 @@ Inputs, outputs, examples and limits for other builders: [docs/cascade.md](docs/
 
 Cyber reporting deadlines, disruption cost and invoice matching are described in [docs/cascade.md](docs/cascade.md).
 Return policy, delivery windows, airline fare rules, server uptime, email security and CVE lookup are in
-[docs/more-miners.md](docs/more-miners.md), built but not switched on yet.
+[docs/more-miners.md](docs/more-miners.md).
 
 ## Reused work
 

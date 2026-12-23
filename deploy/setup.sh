@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run as root on a fresh Ubuntu VM: bash setup.sh <commit>
-# MORE_MINERS=1 also serves the six checks in docs/more-miners.md.
+# Also serves the six checks in docs/more-miners.md; run with MORE_MINERS= (empty) to leave them out.
 # Serves the Miner at https://<ip-with-dashes>.sslip.io/contract-triggers
 set -euo pipefail
 REF="${1:?commit needed}"
@@ -24,7 +24,7 @@ After=network.target
 [Service]
 User=miner
 Environment=PORT=8090
-Environment=MORE_MINERS=${MORE_MINERS:-}
+Environment=MORE_MINERS=${MORE_MINERS-1}
 ExecStart=/usr/bin/python3 $D/server.py
 Restart=always
 RestartSec=3
