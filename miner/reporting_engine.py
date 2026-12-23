@@ -60,6 +60,7 @@ def when(t):
         s = max(t.rfind(". ", 0, m["i"]), t.rfind("; ", 0, m["i"])) + 1; e = min([i for i in (t.find(c, m["j"]) for c in (". ", "; ", "? ")) if i >= 0] or [len(t)])
         best = None
         for k, rx in ROLE.items():
+            if k == "paid" and re.search(rf"(?i)\b(?:{ROLE['report']})\b", t[s:e]): rx = r"paid|payment (?:was )?made|made the payment|transferred"  # "reported the payment" is a report
             for v in re.finditer(rf"(?i)\b(?:{rx})\b", t[s:e]):
                 a, b = s + v.start(), s + v.end(); d = m["i"] - b if b <= m["i"] else a - m["j"] + 30
                 between = t[b:m["i"]] if b <= m["i"] else t[m["j"]:a]
@@ -90,8 +91,8 @@ def check(text, **f):
     pii = f.get("personal_information"); pii = said(t, r"personal (?:information|data|details)|(?:customer|patient|employee|staff|member|client|passenger|donor|citizen|subscriber)s?'? (?:records|data|details|information|accounts)|(?:passport|licence|medicare|tax file) numbers?|identity documents?") if pii is None else pii
     avail = f.get("availability_impact")
     if avail is None:
-        avail = said(t, r"(?:without|no) (?:any )?(?:disruption|interruption|outage)|(?:locked|encrypted) (?:\w+ ){0,4}(?:systems?|servers?|network)|(?:services?|systems?|operations?|supply|production|deliver\w+|ordering|payments?|network|site|platform)[^.;]{0,40}\b(?:down|offline|unavailable|disrupted|stopped|halted|shut)|materially disrupted|significant impact on (?:the )?availability|(?:shut|knocked|took|taken) (?:down|out|offline)|outage")
-    big = f.get("turnover_aud"); tm = re.search(r"(?i)(?:turnover|revenue)[^.;]{0,40}?(?:AUD|A\$|\$)\s?([\d,.]+)\s?(billion|million|bn|m|k)?\b|(?:AUD|A\$|\$)\s?([\d,.]+)\s?(billion|million|bn|m|k)?\b[^.;]{0,25}(?:turnover|revenue)", t)
+        avail = said(t, r"(?:without|no) (?:any )?(?:disruption|interruption|outage)|(?:locked|encrypted) (?:\w+ ){0,4}(?:systems?|servers?|network)|(?:services?|systems?|operations?|supply|production|deliver\w+|ordering|payments?|network|site|platform)[^.;]{0,40}\b(?:down|offline|unavailable|disrupted|stopped|halted|shut)|(?:materially|significantly|seriously|severely) disrupted|significant impact on (?:the )?availability|(?:shut|knocked|took|taken) (?:down|out|offline)|outage")
+    big = f.get("turnover_aud"); tm = re.search(r"(?i)(?:turnover|turns? over|turned over|revenue)[^.;]{0,40}?(?:AUD|A\$|\$)\s?([\d,.]+)\s?(billion|million|bn|m|k)?\b|(?:AUD|A\$|\$)\s?([\d,.]+)\s?(billion|million|bn|m|k)?\b[^.;]{0,25}(?:turnover|revenue)", t)
     if big is None and tm:
         n, u = (tm.group(1), tm.group(2)) if tm.group(1) else (tm.group(3), tm.group(4)); big = float(n.rstrip(".").replace(",", "")) * {"b": 1e9, "m": 1e6, "k": 1e3}.get((u or " ")[0].lower(), 1)
     over = None if big is None else big > 3e6

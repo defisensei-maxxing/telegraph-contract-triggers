@@ -47,6 +47,13 @@ t("Force majeure events do not give rise to credits. The monthly fee is AUD 10,0
 t("Our revenue loss is AUD 1 million per day. The contract excludes all liability for loss of revenue. Liability is capped at AUD 500,000. What is our exposure if the outage lasts 7 days?", [None], miss="contract terms")
 t("The customer may terminate on 30 days' notice. What does an outage of 24 hours cost? Credits are 5% of the AUD 1,000 monthly fee below 99% uptime.", [50], [False])
 t("Payment is due within 30 days of invoice. Late payment interest is 2% per month. An invoice of AUD 10,000 was paid 45 days late. How much is owed?", none=True)
+Q = "Credits are 10% of the AUD 20,000 monthly fee below 99.9% uptime"
+t(Q + ". Credits do not apply to cyber attacks. What are we owed if a cyber attack takes it down for 24 hours?", [0])
+t(Q + ", except where the outage results from a cyber attack. What are we owed if a cyber attack takes it down for 24 hours?", [0])
+t(Q + ". Credits do not apply to cyber attacks. What are we owed if it is down for 24 hours?", [2000])
+t(Q + ". The first 4 hours of any outage are excluded. What are we owed if it is down for 24 hours?", [2000], miss="exclusion")
+t("Delay damages are AUD 1,000 per day. No delay damages are payable for delays caused by strikes. What is owed if a strike delays delivery by 5 days?", [0])
+t("What happens if the courier is out for 3 days? The courier pays AUD 1,500 for each day of delay, up to AUD 4,000 in total.", [4000])
 C = [{"supplier": "Cloud host", "terms": FEE}, {"supplier": "Carrier", "terms": D + ", capped at AUD 30,000. The customer may terminate if a delay lasts longer than 14 days."}]
 t("What do we recover?", [32000, 74000, 90000], [False, False, True], contracts=C, lasts=[24, 168, 720])
 t("What do we recover?", [30000], miss="Carrier: the contract terms", contracts=[C[0], {"supplier": "Carrier", "terms": "It is a freight company."}], lasts=[24])

@@ -65,6 +65,7 @@ def normalise(t):
     t = t.replace("\u2013", "-").replace("\u2014", " - ").replace("\u2019", "'").replace("\u00a0", " ").replace("\u2264", "<=")
     t = re.sub(r"\s+", " ", t).strip()
     t = re.sub(r"(?i)\bhalf an hour\b", "30 minutes", t)
+    t = re.sub(r"(?i),?\s*(?:of which|out of which) (\d+(?:\.\d+)?|\w+) (minutes?|hours?) (?:was|were|came from|fell in) (?:for |during |in )?(?:the |a )?((?:planned|scheduled|agreed)?\s?maintenance)", r", including \1 \2 of \3", t)
     t = re.sub(r"(?i)\ban hour and a half\b|\bone and a half hours\b", "90 minutes", t)
     t = re.sub(r"(?i)\b(?:three|3) quarters of an hour\b", "45 minutes", t)
     t = re.sub(r"(?i)\b(?:a )?quarter of an hour\b", "15 minutes", t)
@@ -378,7 +379,7 @@ def check(question, service="", period_hint=""):
 
     # --- maintenance and pauses
     excl_term = re.search(r"(?i)(?:maintenance|planned|scheduled)[^.;]{0,60}(?:exclud\w+|not count\w*|does(?:n't| not) count|exempt|carved out)|(?:exclud\w+|not counting|except|other than|exempt\w*)[^.;]{0,50}(?:maintenance|planned|scheduled)", t)
-    incl_term = re.search(r"(?i)(?:maintenance|planned|scheduled)[^.;]{0,60}(?:is included|counts? (?:as|towards?)|also counts?|not excluded|not exempt|no exclusion)|no exclusions?|including (?:planned|scheduled)? ?maintenance", t)
+    incl_term = re.search(r"(?i)(?:maintenance|planned|scheduled)[^.;]{0,60}(?:is included|(?<!not )(?<!n't )counts? (?:as|towards?)|also counts?|not excluded|not exempt|no exclusion)|no exclusions?|including (?:planned|scheduled)? ?maintenance", t)
     maint_w = [(a["utc"], b["utc"]) for k, a, b in windows if k == "maintenance"]
     down_w = [(a["utc"], b["utc"]) for k, a, b in windows if k in ("downtime", "resolution", "response")]
     for tk in tickets:

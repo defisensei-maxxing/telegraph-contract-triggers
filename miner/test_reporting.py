@@ -46,5 +46,7 @@ t("Did the bank report in time? It found the breach at 5 pm AEDT Friday 4 Decemb
 t("A water utility (critical infrastructure) learned at 6 am ACDT on 9 December 2026 that hackers changed dosing settings, but supply continued without disruption. Told ASD at 9 am ACDT on 11 December 2026.", "Other cyber", None, "2026-12-11T19:30:00Z")
 t("A miner with revenue of $80 million paid USD 200,000 in bitcoin to the attackers on 12 December 2026 at 10am AWST.", "Ransom", True, "2026-12-15T02:00:00Z")
 t("Attack began 1 December 2026 at 1 am AEDT. The telco, a critical infrastructure entity, only became aware at 8 am AEDT on 3 December 2026. Its network was offline for six hours.", "Critical cyber", True, "2026-12-03T09:00:00Z")
+t("Our company turns over AUD 12 million. We paid a ransom at 15:00 AEDT on 5 January 2027. When must we report?", "Ransom", True, "2027-01-08T04:00:00Z")
+t("We run a hospital that is a critical infrastructure asset. We became aware at 08:00 AEDT on 2 January 2027 that an attack significantly disrupted patient care.", "Critical cyber", True, "2027-01-02T09:00:00Z")
 print("failed", bad)
 raise SystemExit(bool(bad))

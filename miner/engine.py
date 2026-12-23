@@ -79,6 +79,25 @@ def as_of(status, text):
     return max((d for _, _, d in ds), default=None) if ds else None
 
 # ------------------------------------------------------------------ special calculators
+def calc_ld_money(text):
+    """Delay damages stated as an amount per day, hour or week, from the due date and the actual date."""
+    from impact_engine import delay_damages, reword
+    sents = [reword(s) for s in split_sents(text)]
+    if not re.search(r"(?i)delay|late\b|liquidated", text) or re.search(r"(?i)\b(?:business|working) days?\b|force majeure|extension|extended", text): return None
+    ds = [(i, d) for i, _, d in dates_in(text)]
+    due = re.search(r"(?i)\b(?:due|by|no later than|on or before)\s+(?:on |for |by )?(" + DATE_RE.pattern + ")", text)
+    if len(ds) != 2 or not due: return None
+    dd = parse_date(due.group(1)); act = [d for i, d in ds if not due.start() <= i < due.end()]
+    if not dd or len(act) != 1 or not re.search(r"(?i)deliver\w*|complet\w*|took place|arriv\w*|handed over|finish\w*", text): return None
+    days = (act[0] - dd).days
+    if days <= 0: return dict(verdict="Compliant", obligations=[f"Due {dd.isoformat()}, done {act[0].isoformat()}: on time."], summary=f"It was done on time ({act[0].isoformat()} against {dd.isoformat()}), so no delay damages are owed.", confidence=0.9)
+    r = delay_damages([s for s in sents if not s.rstrip().endswith("?")], days * 24)
+    if not r: return None
+    head = f"Due {dd.isoformat()}, done {act[0].isoformat()}: {days} day{'' if days == 1 else 's'} late."
+    if r.get("missing"): return dict(verdict="Unclear", obligations=[head], summary=f"It was {days} days late. The delay damages cannot be worked out. Still needed: {r['missing']}.", confidence=0.8, missing=[r["missing"]])
+    amt = fmt_money(r["currency"], round(r["amount"], 2))
+    return dict(verdict="Non-compliant", obligations=[head, f"Delay damages: {r['working']}."], summary=f"It was {days} day{'' if days == 1 else 's'} late, so the delay damages are {amt} ({r['working']}).", confidence=0.9)
+
 def calc_ld(text):
     m = re.search(r"(?i)(\d+(?:\.\d+)?)\s?%\s*(?:of [^.%]*?)?per day[^.]*?(?:capped at|maximum|max(?:imum)?(?: of)?|cap(?:ped)? of|up to)\s*(\d+(?:\.\d+)?)\s?%", text)
     if not m: return None
@@ -221,15 +240,37 @@ def calc_notice(text):
                 summary=f"Notice was {'on time; the agreement ends on ' + ren.isoformat() if ok else 'late; the agreement renews on ' + ren.isoformat()}.", confidence=0.9)
 
 def calc_interest(text):
-    m = re.search(r"(?i)(\d+(?:\.\d+)?)\s?%\s*per\s*month", text); o = re.search(r"(?i)(\d+)\s*days\s*(?:past|overdue|late|beyond)", text)
-    mon = money(text)
-    if not m or not o or not mon: return None
-    rate = float(m.group(1)); days = int(o.group(1)); c, amt = mon[0]
-    payer = re.search(r"(?i)from\s+(\w+)\s+to\s+(\w+)", text); who = payer.group(2) if payer else "The payer"
-    it = amt * rate / 100 * days / 30
-    return dict(verdict="Non-compliant", obligations=[f"{who}: pay {fmt_money(c, amt)} within the credit period - {days} days overdue.",
-                f"Late interest owed by {who}: {rate:g}%/month x {days}/30 = {fmt_money(c, it)}."],
-                summary=f"{who} is {days} days late; interest owed is {fmt_money(c, it)}.", confidence=0.85)
+    """Simple interest on a late invoice, from a stated number of days or from the due date and the payment (or as-of) date."""
+    m = re.search(r"(?i)(\d+(?:\.\d+)?)\s?%\s*(?:simple |interest )*(?:per|a|each|/)\s*(month|annum|year)", text) or re.search(r"(?i)(\d+(?:\.\d+)?)\s?%\s*(p\.?a\b)", text)
+    o = re.search(r"(?i)(\d+)\s*days\s*(?:past|overdue|late|beyond)", text); mon = money(text)
+    if not m or not mon or not re.search(r"(?i)interest|late|overdue|unpaid", text) or re.search(r"(?i)\bcompound", text): return None
+    note = ""
+    if o: days = int(o.group(1))
+    else:
+        due = re.search(r"(?i)\b(?:due|payable|to be paid)\s+(?:on |by )?(" + DATE_RE.pattern + ")", text); ds = dates_in(text); n = len({(x, y) for x, y in mon})
+        if not due or len(ds) != 2 or n != 1 or not re.search(r"(?i)\binterest\b", text): return None
+        act = [d for i, _, d in ds if not due.start() <= i < due.end()]; dd = parse_date(due.group(1))
+        if len(act) != 1: return None
+        days = (act[0] - dd).days; note = f" (due {dd.isoformat()}, counted to {act[0].isoformat()})"
+        if days <= 0: return dict(verdict="Compliant", obligations=[f"Due {dd.isoformat()}, paid {act[0].isoformat()}."], summary="It was paid on time, so no late interest is owed.", confidence=0.9)
+    rate = float(m.group(1)); c, amt = mon[0]; monthly = m.group(2).lower() == "month"; base, per = (30, "month") if monthly else (365, "year")
+    payer = re.search(r"(?i)from\s+(\w+)\s+to\s+(\w+)", text) if o else None; who = payer.group(2) if payer else "The payer"
+    it = round(amt * rate / 100 * days / base, 2)
+    return dict(verdict="Non-compliant", obligations=[f"{who}: pay {fmt_money(c, amt)}; {days} days overdue{note}.",
+                f"Late interest owed by {who}: {rate:g}%/{per} x {days}/{base} = {fmt_money(c, it)}, as simple interest."],
+                summary=f"{who} is {days} days late; interest owed is {fmt_money(c, it)}, as simple interest at {rate:g}% per {per}.", confidence=0.85)
+
+def calc_payment_terms(text):
+    """'Payable within 30 days of invoice', with the invoice date and the payment date."""
+    m = re.search(r"(?i)\b(?:payable|paid|pay\w*|due)\b[^.;%]{0,40}?\bwithin (\d+) (?:calendar )?days (?:of|from|after) (?:the |receipt of the |receiving the )?(?:date of (?:the )?)?invoice", text)
+    ds = dates_in(text); inv = re.search(r"(?i)\binvoice\b[^.;]{0,30}?\b(?:dated|issued|sent|received)\s+(?:on )?(" + DATE_RE.pattern + ")", text)
+    if not m or not inv or len(ds) != 2 or re.search(r"(?i)\binterest\b|\bterminat|\bsuspen", text) or not re.search(r"(?i)\bpa(?:id|yment)\b", text[inv.end():]): return None
+    a = parse_date(inv.group(1)); b = [d for i, _, d in ds if not inv.start() <= i < inv.end()]
+    if len(b) != 1 or b[0] < a: return None
+    due = a + dt.timedelta(days=int(m.group(1))); late = (b[0] - due).days
+    if re.search(r"(?i)\b(?:not been|not|un)\s?paid\b|outstanding", text): return None
+    return dict(verdict="Non-compliant" if late > 0 else "Compliant", obligations=[f"Invoice {a.isoformat()} plus {m.group(1)} days: due {due.isoformat()}. Paid {b[0].isoformat()}."],
+                summary=f"Payment was {f'{late} day' + ('' if late == 1 else 's') + ' late' if late > 0 else 'on time'}: it was due by {due.isoformat()} and was made on {b[0].isoformat()}.", confidence=0.9)
 
 def calc_overdue(text):
     o = re.search(r"(?i)(?:unpaid|outstanding|not paid)[^.]*?(\d+)\s*days\s*(?:overdue|late|past due)|(\d+)\s*days\s*overdue", text)
@@ -475,7 +516,7 @@ def audit(contract: str) -> dict:
     if r:
         r.update(clauses=clauses_of(text), reason=r["summary"], answer=f"{r['verdict']}: {r['summary']}")
         return r
-    for f in (calc_ld, calc_sla, calc_minimum, calc_notice, calc_interest, calc_overdue, audit_general):
+    for f in (calc_ld_money, calc_ld, calc_sla, calc_minimum, calc_notice, calc_interest, calc_payment_terms, calc_overdue, audit_general):
         try:
             r = f(text)
         except Exception as e:  # never fail the call on a parsing edge case

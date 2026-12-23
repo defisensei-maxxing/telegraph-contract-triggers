@@ -56,7 +56,7 @@ def split(t):
     """Contract terms and facts, by sentence. A sentence with a duty or 'within N days' and no date is a term."""
     terms, facts = [], []
     for p, s in S.sentences(t):
-        rule = re.search(r"(?i)\b(?:must|shall|(?<!in )(?<!for )(?<!during )may(?! 20\d\d)|will|capped|caps|limited to|not exceed|entitle\w*|requires?|only if|provided|unless|if|credit of|per cent|guarantees?|promises|commits|allows?|lapses?|expires?|clause|exclud\w+|terminate if|(?:gives|lets|grants|credits) (?:us|the|a|an|you)|allowed if|permitted if|\d+ (?:business |working )?days'? notice|earns|has \d+ (?:business |working |calendar )?days to|cap on (?:the )?liability|can (?:end|exit|leave|cancel)|liability cap|service credit schedule|sole remedy|credits? (?:is|are|applies|of) \d+|do(?:es)? not apply|refunds?)\b", s) or re.search(rf"(?i)\bcredits? (?:{E.CUR})?\s?\d|\d\s?% (?:service )?(?:credit|refund|rebate)|\b(?:contract|terms?|credits?|clause|sla|cap):", s) or WITHIN.search(s) and not re.search(r"(?i)\b(?:was|were|did)\b", s)
+        rule = re.search(r"(?i)\b(?:must|shall|(?<!in )(?<!for )(?<!during )may(?! 20\d\d)|will|capped|caps|limited to|not exceed|entitle\w*|requires?|only if|provided|unless|if|credit of|per cent|guarantees?|promises|commits|allows?|lapses?|expires?|clause|exclud\w+|terminate if|(?:gives|lets|grants|credits) (?:us|the|a|an|you)|allowed if|permitted if|\d+ (?:business |working )?days'? notice|earns|has \d+ (?:business |working |calendar )?days to|cap on (?:the )?liability|can (?:end|exit|leave|cancel|terminate)|liability cap|service credit schedule|sole remedy|credits? (?:is|are|applies|of) \d+|do(?:es)? not apply|refunds?)\b", s) or re.search(rf"(?i)\bcredits? (?:{E.CUR})?\s?\d|\d\s?% (?:service )?(?:credit|refund|rebate)|\b(?:contract|terms?|credits?|clause|sla|cap):", s) or WITHIN.search(s) and not re.search(r"(?i)\b(?:was|were|did)\b", s)
         dated = re.search(S.SHORT_DATE, s, re.I) or re.search(r"\b\d{1,2}:\d\d\b", s)
         q = s.rstrip().endswith("?")
         (terms if rule and not dated and not q else facts).append((p, s))
@@ -163,7 +163,69 @@ def steps(t, terms, facts):
         return result("Non-compliant", [up[0]["working"], f"Service credit: {why} -> {pc:g}%{money}."], f"The provider missed the uptime level and owes {'an' if f'{pc:g}'.startswith(('8', '11', '18')) and not f'{pc:g}'.startswith('110') else 'a'} {pc:g}% service credit{money}, because {why}." + ("" if fee else " The fee is not stated, so the amount cannot be given."), 0.92, [] if fee else ["the fee, to turn the percentage into an amount"])
     return None
 
+CAUSES = [  # (name, in the clause, stated as the cause in the facts)
+    ("a cyber attack", r"cyber|hack\w*|malicious|ransom\w*|malware|security (?:incident|breach|attack)", r"cyber|hack\w*|ransom\w*|malware|security (?:incident|breach|attack)"),
+    ("a strike", r"strikes?\b|industrial action", r"strikes?\b|industrial action"),
+    ("force majeure", r"force majeure|natural disaster|act of god|beyond [\w' ]{0,30}control", r"force majeure|flood\w*|storm\w*|cyclone|bush ?fires?|earthquake|lightning|strikes?\b|war\b|pandemic"),
+    ("the customer's own actions", r"(?:customer|client|user)s?(?:'s|')? (?:own |has |have )?(?:caus\w+|fault|act\w*|error|equipment|misuse|negligen\w+)|caused by (?:the |a )?(?:customer|client|user)", r"(?:customer|client|user|we)(?:'s|')? (?:own |had |itself |did not |didn't |has not |hasn't )?(?:caus\w+|fault|error|equipment|hardware|misuse|negligen\w+)|caused by (?:the |a |our )?(?:customer|client|user|own)"),
+    ("a third party", r"third[- ]part\w+|upstream|subcontractor|(?:internet|telecom\w*|network|power|cloud) (?:provider|supplier|carrier)", r"third[- ]part\w+|upstream|subcontractor|(?:internet|telecom\w*|network|power|cloud) (?:provider|supplier|carrier)"),
+    ("the customer's unpaid invoices", r"arrears|overdue|unpaid|not paid|late (?:in )?pay\w*", r"arrears|overdue|unpaid|owes|behind (?:on|with)"),
+    ("maintenance", r"mainten\w+|planned|scheduled|upgrade", r"mainten\w+|planned|scheduled|upgrade"),
+]
+EXCL = r"(?i)\b(?:not|never|n't) (?:be )?(?:owe|pay|give|liable|responsible)\b[^.;]{0,30}\b(?:credits?|rebates?|damages|outages?|downtime|delays?|interruptions?)\b|\b(?:credits?|rebates?|compensation|(?:delay |liquidated )?damages)\b[^.;]{0,50}\b(?:not (?:be )?(?:appl\w+|payable|due|owed|given|available|accrue|earned)|excluded)|\bno (?:service )?(?:credits?|rebates?|compensation|(?:delay |liquidated )?damages)\b[^.;]{0,20}\b(?:is|are|will be|shall be|apply|applies|due|payable|for)\b|\b(?:outages?|downtime|hours?|minutes?|time|periods?|delays?|closures?|interruptions?|events?)\b[^.;]{0,60}\b(?:(?:is|are|be) (?:excluded|disregarded|ignored|exempt)|(?:do|does|will|shall)(?: not|n't) count)|\bexclud(?:es|ing)\b[^.;]{0,40}\b(?:outages?|downtime|delays?|time)"
+
+def exceptions(t):
+    """An exception inside the credit clause ('..., except where a cyber attack causes it') becomes a sentence of its own."""
+    known = lambda y: not re.search(r"\d", y) and any(re.search(rf"(?i)\b(?:{c})", y) for _, c, _ in CAUSES)
+    out = []
+    for _, s in S.sentences(t):
+        what = "damages" if re.search(r"(?i)\bdamages\b", s) else "credits" if re.search(r"(?i)\b(?:credits?|rebates?)\b", s) else None
+        if what and not s.rstrip().endswith("?") and re.search(r"\d", s):
+            m = re.match(r"(?i)(\s*)(?:unless|except (?:where|when|if|for)|other than (?:where|when|for))\s+([^,;]+),\s*(.+)$", s)
+            if m and known(m.group(2)): s = f"{m.group(1)}{m.group(3)[0].upper()}{m.group(3)[1:]} No {what} are payable for this: {m.group(2)}."
+            else:
+                m = re.match(r"(?i)(.+?),?\s*\(?\b(?:unless|except(?:ing)?(?: (?:where|when|if|for|in the case of|to the extent))?|other than(?: (?:where|when|for))?|but not (?:where|when|if|for))\s+([^,;)]+?)\)?\.?\s*$", s)
+                if m and known(m.group(2)): s = f"{m.group(1)}. No {what} are payable for this: {m.group(2)}."
+        out.append(s)
+    return "".join(out)
+
+def exclusion(sents, facts):
+    """(state, name, clause): 'applies', 'possible' when the cause is not stated, 'open' when the clause is not understood."""
+    out = []
+    for s in sents:
+        if s.rstrip().endswith("?") or not re.search(EXCL, s) or re.search(r"\d\s?%", s) or re.search(r"(?i)unless (?:it is |they are )?(?:claimed|requested)|if (?:not claimed|claimed late)", s): continue
+        F = " ".join(x for x in facts if x.strip() != s.strip() and x.strip() not in s); names = [(n, f) for n, c, f in CAUSES if re.search(rf"(?i)\b(?:{c})", s)]
+        if re.search(r"(?i)\bfirst (?:\d+|\w+) (?:hours?|minutes?|days?)", s) and not names: out.append(("open", "", s)); continue
+        if not names: out.append(("open", "", s)); continue
+        state = []
+        for n, f in names:
+            if n == "maintenance":  # a maintenance period given in hours is left to the uptime calculation
+                if re.search(r"(?i)\b(?:all (?:of (?:it|which|that|this) )?(?:was |for |during )?|entirely |because of |due to |caused by |resulted from |(?:was|were) (?:for |during )?)(?:the |a )?(?:planned|scheduled) maintenance", F): state.append(("applies", n))
+                continue
+            m = re.search(rf"(?i)\b(?:{f})", F)
+            no = m and re.search(r"(?i)\bnot\b|n't", m.group(0)) or m and re.search(r"(?i)\b(?:not|no|never|nothing|without|n't)\b[^.;]{0,40}$", F[:m.start()]) or m and re.match(r"(?i)[^.;]{0,20}\b(?:did not|was not|were not|didn't|wasn't)\b", F[m.end():])
+            state.append(("possible" if not m else "denied" if no else "applies", n))
+        for k in ("applies", "possible"):
+            hit = [n for a, n in state if a == k]
+            if hit: out.append((k, " or ".join(hit), s)); break
+    order = ["applies", "open", "possible"]
+    return min(out, key=lambda x: order.index(x[0])) if out else None
+
 def credits(t, terms, facts):
+    """The credit, after any exclusion in the contract."""
+    x = exclusion([s for _, s in terms + facts], [s for _, s in facts]); drop = [] if not x else [p for p in terms + facts if p[1] == x[2]]
+    late = [p for p in facts if re.search(r"(?i)\b(?:claim|request)\w*\b", p[1]) and not re.search(r"(?i)\bdown\b|outage|uptime|\?", p[1])]  # a claim date is not the outage period
+    pos, at = {}, 0
+    for q in S.sentences(t):  # sentence positions once the dropped ones are gone
+        if q not in drop + late: pos[q] = (at, q[1]); at += len(q[1])
+    r = _credits("".join(v for _, v in pos.values()), [pos[q] for q in terms if q in pos], [pos[q] for q in facts if q in pos])
+    if not x or not r or r["verdict"] == "Compliant" or r["missing"] and r["verdict"] == "Unclear": return r
+    if x[0] == "applies" and x[1] != "force majeure": return result("Compliant", [x[2].strip()] + r["obligations"], f"No service credit is due, because the contract rules it out for {x[1]}, and the text gives that as a fact.", 0.85)
+    if x[0] == "possible": return dict(r, summary=r["summary"] + f" This assumes the exclusion for {x[1]} does not apply.")
+    need = "whether this event counts as force majeure under the contract" if x[0] == "applies" else f"how this exclusion applies: {x[2].strip().rstrip('.')}"
+    return result("Unclear", r["obligations"] + [x[2].strip()], f"Before any exclusion: {r['summary']} Still needed: {need}.", 0.8, [need])
+
+def _credits(t, terms, facts):
     tg = {float(m.group(1)) for _, s in terms for m in S.PCT_RE.finditer(s) if float(m.group(1)) >= 80 and not re.search(r"(?i)(?:below|under|less than)\s*$", s[:m.start()])}
     if len(tg) == 1:  # "if it falls short" means below the only target given
         terms = [(p, re.sub(r"(?i)\b(?:falls? short|(?:is|it is) (?:missed|not met)|misses (?:it|this|the target))\b", f"is below {tg.copy().pop():g}%", s)) for p, s in terms]
@@ -313,7 +375,7 @@ def termination(t, terms, facts):
         if said: d = float(said.group(1)) + float(said.group(2) or 0) / 60
         elif len(ms) == 2 and all(m["timed"] for m in ms) and ms[1]["lo"] > ms[0]["lo"]: d = (ms[1]["lo"] - ms[0]["lo"]).total_seconds() / 3600
         else: return result("Unclear", [run.string.strip()], "This cannot be decided. Still needed: the start and end time of the outage, or how long it lasted.", 0.8, ["how long the outage lasted"])
-        ok = d > lim or d == lim and bool(re.search(r"(?i)at least|or more", run.string))
+        ok = d > lim or d == lim and bool(re.search(r"(?i)\bat least\b|\bor (?:more|longer)\b", run.string))
         return result("Non-compliant" if ok else "Compliant", [f"The outage lasted {S.fmt(d * 60)} against a limit of {lim:g} hours."], f"The right to terminate has {'' if ok else 'not '}arisen, because the outage lasted {S.fmt(d * 60)} and the limit is {lim:g} hours.")
     lasts = next((x for _, s in terms if re.search(END, s) for x in [re.search(r"(?i)(?:lasts?|continues?|persists?|goes on|(?:is|are|be|remains?|been) (?:\w+ )?(?:unusable|unavailable|inaccessible|closed|suspended|down|offline|interrupted|unfit(?: for use)?))\s*(?:for )?(?:more than|longer than|over|beyond|at least)?\s*(\d+) (day|week|month)s?", s)] if x), None)
     if lasts:
@@ -402,7 +464,8 @@ DATA_LOSS = r"(?i)(?<!\bno )(?<!\bnot a )\bdata breach|(?<!\bno )(?<!\bno custom
 def liability(t, terms, facts):
     out = [x for x in facts if not x[1].rstrip().endswith("?") and re.search(rf"(?i)\b(?:{CARVE})\b", x[1]) and re.search(r"(?i)\b(?:cap|limit)\b[^.;]{0,20}\b(?:not|never|no) (?:cover|apply|extend|limit)|\b(?:uncapped|unlimited|outside the (?:cap|limit)|not (?:capped|limited)|exception|except)\b", x[1])]
     terms, facts = terms + out, [x for x in facts if x not in out]  # "The cap does not cover data breaches" is a term
-    rule = next((s for _, s in terms if re.search(r"(?i)liab\w+", s) and re.search(r"(?i)\bcap\w*|limit\w*|exceed|maximum", s)), None)
+    rules = [s for _, s in terms if re.search(r"(?i)liab\w+", s) and re.search(r"(?i)\bcap\w*|limit\w*|exceed|maximum", s)]
+    rule = next((s for s in rules if E.money(s) or re.search(r"(?i)\d|\bfees?\b", s)), rules[0] if rules else None)
     if not rule: return None
     if not E.money(rule) and not re.search(r"(?i)\bfees?|charges?|price|value|\d", rule):  # "Cap: USD 1,000,000" stated on its own
         rule += " " + " ".join(s for _, s in terms + facts if re.match(r"(?i)\s*(?:the )?(?:liability )?(?:cap|limit)\b", s) and E.money(s))
@@ -467,6 +530,9 @@ def triggers(text):
     """Combined result of every module whose clause is in the text, or None."""
     t = S.normalise(text)
     t = re.sub(r"(?i)\b(" + "|".join(sorted(S.WORDS, key=len, reverse=True)) + r")\b(?=\s+(?:or more )?(?:consecutive|successive|straight|separate|calendar|(?:sla |service |service level )?(?:breaches|failures|misses)|full|whole|months? out of)\b)", lambda m: str(S.WORDS[m.group(1).lower()]), t)
+    t = re.sub(r"(?i);\s*(?:and\s+|or\s+)?(?=(?:if )?(?:it is |uptime is )?(?:below|under|less than) \d{2}(?:\.\d+)?\s?%[,:]?\s*(?:a |the credit is |it is )?\d+(?:\.\d+)?\s?%)", ", and ", t)  # tiers listed with semicolons
+    t = re.sub(r"(?i)\b(?:fix|put right|correct)(?= (?:a|any|the|such|its) (?:material |serious )?(?:breach|default)\b)", "cure", t)
+    t = re.sub(rf"(?i)\b(?:maximum|max\.?|limit of|cap on)\s+(?:aggregate |total |overall )*liability\s*(?::|=|is|of)\s*(?=(?:{E.CUR})\s?\d)", "Liability is capped at ", t)
     t = re.sub(r"(?i)\b(out of|in|within) any (" + "|".join(sorted(S.WORDS, key=len, reverse=True)) + r")\b", lambda m: f"{m.group(1)} any {S.WORDS[m.group(2).lower()]}", t)
     t = re.sub(r"(?i)\b(?:the )?(?:\w+ )?(?:fee|charge|price|bill)s? (?:is|are|will be|shall be|must be) (?:reduced|cut|discounted|lowered) by (\d+(?:\.\d+)?)\s?%", r"the customer gets a \1% credit", t)
     t = re.sub(r"(?i)\bfor (each|every|per) ((?:full |whole |complete |started )?(?:\d+ )?(?:minute|hour)s?\b[^.;,]*?),? (?:the |a |our )?(?:customer|client|user|buyer|we|tenant|provider|vendor|supplier|you)?\s*(?:gets?|receives?|earns?|is (?:given|owed|due|entitled to)|are (?:given|owed|due|entitled to)|gives?|pays?|owes?|credits?)\s+(?:us |the customer )?(?:a |an )?(\d+(?:\.\d+)?\s?%(?: (?:service )?credit)?)", r"\3 credit for \1 \2", t).replace("credit credit", "credit")
@@ -477,7 +543,7 @@ def triggers(text):
     t = re.sub(r"(?i)\b(" + "|".join(sorted(S.WORDS, key=len, reverse=True)) + r")\b(?=\s+times\b)", lambda m: str(S.WORDS[m.group(1).lower()]), t)
     big = {"million": 1e6, "m": 1e6, "k": 1e3, "thousand": 1e3}
     t = re.sub(rf"(?i)((?:{E.CUR})\s?)(\d[\d,]*(?:\.\d+)?)\s?(million|thousand|m|k)\b", lambda m: f"{m.group(1)}{float(m.group(2).replace(',', '')) * big[m.group(3).lower()]:,.0f}", t)
-    terms, facts = split(t)
+    t = exceptions(t); terms, facts = split(t)
     if not terms: return None
     got = [(f.__name__, r) for f in (credits, notices, prior_notice, termination, liability) for r in [f(t, terms, facts)] if r]
     if not got:  # a response or restoration target rather than a contract consequence

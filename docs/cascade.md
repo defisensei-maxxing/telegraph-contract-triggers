@@ -53,9 +53,12 @@ Ask the credit and the termination question separately, one request each.
 ## Known limits
 
 - Rules are matched by pattern, so unusual wording can come back `Unclear`. Short sentences work best.
+- Exclusions (cyber attack, third party, the customer's own fault, strikes, unpaid invoices, planned maintenance) remove a credit
+  only when the text gives that cause as a fact. If the cause is not stated, the answer says it assumes the exclusion does not
+  apply. Whether an event is force majeure, and exclusions such as "the first 4 hours", come back `Unclear`, with the amount before the exclusion.
 - Business days leave out weekends only. Australian public holidays are not known.
 - The contract route works out contract deadlines only. Deadlines set by Australian law are on `/cyber-reporting`, below.
-- Tests: 190 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
+- Tests: 210 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
 
 
 ## Australian cyber reporting deadlines (`/cyber-reporting`)
@@ -79,7 +82,7 @@ Show `answer` first, then `missing`. In `deadlines`, `applies: null` means the t
 Every rule carries its official `source`. The pages were checked on 22 December 2026.
 
 Limits: written follow-up reports, CPS 230 para 32, CPS 234 control weaknesses, state privacy laws and contracts are not
-covered. Tests: 39 invented cases (`python3 miner/test_reporting.py`). This is not legal advice.
+covered. Tests: 40 invented cases (`python3 miner/test_reporting.py`). This is not legal advice.
 
 ## What a disruption costs (`/disruption-cost`)
 
@@ -105,4 +108,4 @@ uncovered and whether the customer can terminate. It takes one supplier as plain
 
 Limits: a loss is used only if the text states it, never estimated. The disruption is assumed to fall in one month.
 Maintenance windows are not applied. Contract terms are what you send, so do not present invented terms as a real company's.
-Tests: 35 invented cases (`python3 miner/test_impact.py`).
+Tests: 41 invented cases (`python3 miner/test_impact.py`).
