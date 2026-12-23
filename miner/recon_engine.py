@@ -23,8 +23,8 @@ NAME = {"invoice": "invoice", "po": "purchase order", "receipt": "goods receipt"
 STOP = r"(?:x|at|for|each|per|and|but|the|(?-i:a)|an|of|with|total|totals|totalling|totaling|subtotal|tax|gst|vat|was|were|is|are|has|have|had|on|in|to|from|shows?|says?|lists?|states?|only|just|plus|qty|quantity|price|unit|units|amount|we|they|it|which|that|than|by|as|against|under|dated|due|came|line|also|both|all|not|no|damaged|missing|short|over|exactly|dollars|days|excluding|including|before|after|so|then|now|still|wants|logged|counted|accepted|confirmed|approved|agreed|signed|noted|entered|sent|us|them|our|my|reconcile|match|check|compare|verify)"
 
 def dec(s): return D(re.sub(r"[^\d.]", "", re.sub(r"\.(?!\d)", "", s)) or "0")
-def r2(x): return x.quantize(D("0.01"), ROUND_HALF_UP)
-def q(x): return f"{x.normalize():f}" if x != x.to_integral() else f"{int(x):,}"
+def r2(x): return D(x).quantize(D("0.01"), ROUND_HALF_UP)
+def q(x): x = D(x); return f"{x.normalize():f}" if x != x.to_integral() else f"{int(x):,}"
 
 class Doc:
     def __init__(s, kind, num=None): s.kind, s.num, s.items, s.v, s.left, s.entries = kind, num, [], {}, [], []
