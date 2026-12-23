@@ -1,0 +1,446 @@
+{
+ "source": "https://devnode.telegraphprotocol.com/engine/v1/signal/<signal_hash>",
+ "run": "2026-12-23 12:52:04 to 12:52:58 UTC, node run.mjs day2-sla-calls.json day2-results.json",
+ "records": [
+  {
+   "signal_hash": "0x40ef1fc2fbd7b55a7f5e1379db70d75d4e554012ebbb7ddc74594cebe5d0cb53",
+   "kind": "direct_result",
+   "signal": {
+    "id": "94d7004f-35d5-4c99-894c-0f70bdf9706d",
+    "signal_hash": "0x40ef1fc2fbd7b55a7f5e1379db70d75d4e554012ebbb7ddc74594cebe5d0cb53",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-sla-check",
+    "subnet_id": "6830",
+    "intent_id": "SLA_COMPLIANCE_GENERAL",
+    "result_id": "1e6f5b5b-6466-4db4-b58c-e6cac9dd030f",
+    "created_at": "2026-12-23T12:52:31.508252Z"
+   },
+   "payload": {
+    "intent_id": "SLA_COMPLIANCE_GENERAL",
+    "miner_slug": "sensei-sla-check",
+    "subnet_id": "6830",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "Our provider is CloudHost. Its SLA is 99.9% uptime a month, excluding scheduled maintenance. In November 2026 the CloudHost service was down for 70 minutes, of which 30 minutes was scheduled maintenance. Was the SLA met?",
+    "response": {
+     "answer": "The SLA was met. Uptime for November 2026 (30 days = 43,200 minutes): 40 minutes down (1 h 10 min down less 30 minutes of excluded time) gives 99.9074% against 99.9%. The limit is 43.2 minutes of downtime, so it is 3.2 minutes inside.",
+     "as_of": "2026-12-23T12:52:30Z",
+     "basis": "Computed only from the terms and figures in the request. Nothing was looked up.",
+     "checks": [
+      {
+       "allowed_minutes": 43.2,
+       "days": 30,
+       "downtime_minutes": 40,
+       "measured_pct": 99.907407,
+       "met": true,
+       "metric": "uptime",
+       "period": "November 2026",
+       "target_pct": 99.9,
+       "working": "Uptime for November 2026 (30 days = 43,200 minutes): 40 minutes down (1 h 10 min down less 30 minutes of excluded time) gives 99.9074% against 99.9%. The limit is 43.2 minutes of downtime, so it is 3.2 minutes inside."
+      }
+     ],
+     "compliant": true,
+     "confidence": 0.95,
+     "engine": "sla-rules/1.0",
+     "miner": "sla-miner/1.0",
+     "missing": [],
+     "notes": [],
+     "period": "November 2026",
+     "service": "CloudHost",
+     "sla_target_pct": 99.9,
+     "uptime_pct": 99.907407,
+     "verdict": "Compliant"
+    },
+    "timestamp": "2026-12-23T12:52:30.785560281Z"
+   },
+   "result": {
+    "id": "1e6f5b5b-6466-4db4-b58c-e6cac9dd030f",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-23T12:52:31.501497Z",
+    "signal_hash": "0x40ef1fc2fbd7b55a7f5e1379db70d75d4e554012ebbb7ddc74594cebe5d0cb53",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "aa7004851810f0f265e0a100e3a7d1ed6ea7f33080a32acc322b0d4b4b882dec",
+     "text": "Our provider is CloudHost. Its SLA is 99.9% uptime a month, excluding scheduled maintenance. In November 2026 the CloudHost service was down for 70 minutes, of which 30 minutes was scheduled maintenance. Was the SLA met?",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6830",
+     "subnet_name": "Sensei SLA Compliance Checker",
+     "miner_slug": "sensei-sla-check",
+     "reasoning": "Intent: miner sensei-sla-check given by the caller\nMiner: The user is asking a question about SLA compliance for a specific service (CloudHost) over a specific period (November 2026). The `/miner/sla-compliance` endpoint is designed for checking stated service levels against measured performance and explicitly lists `SLA_COMPLIANCE_GENERAL` as one of its intents. The `question`, `service`, and `period` parameters are all provided in the user's request and map directly to the required and optional fields of this endpoint.",
+     "intent": "SLA_COMPLIANCE_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "The SLA was met. Uptime for November 2026 (30 days = 43,200 minutes): 40 minutes down (1 h 10 min down less 30 minutes of excluded time) gives 99.9074% against 99.9%. The limit is 43.2 minutes of downtime, so it is 3.2 minutes inside.",
+      "as_of": "2026-12-23T12:52:30Z",
+      "basis": "Computed only from the terms and figures in the request. Nothing was looked up.",
+      "checks": [
+       {
+        "allowed_minutes": 43.2,
+        "days": 30,
+        "downtime_minutes": 40,
+        "measured_pct": 99.907407,
+        "met": true,
+        "metric": "uptime",
+        "period": "November 2026",
+        "target_pct": 99.9,
+        "working": "Uptime for November 2026 (30 days = 43,200 minutes): 40 minutes down (1 h 10 min down less 30 minutes of excluded time) gives 99.9074% against 99.9%. The limit is 43.2 minutes of downtime, so it is 3.2 minutes inside."
+       }
+      ],
+      "compliant": true,
+      "confidence": 0.95,
+      "engine": "sla-rules/1.0",
+      "miner": "sla-miner/1.0",
+      "missing": [],
+      "notes": [],
+      "period": "November 2026",
+      "service": "CloudHost",
+      "sla_target_pct": 99.9,
+      "uptime_pct": 99.907407,
+      "verdict": "Compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 962,
+     "timestamp": "2026-12-23T12:52:30.785560281Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xa0a25ba5be87838a89a68b6025eb2daabb2ad8bd09a16083d85175211213e488",
+   "kind": "direct_result",
+   "signal": {
+    "id": "459a67b1-76e3-431c-a781-c99484e4c2b6",
+    "signal_hash": "0xa0a25ba5be87838a89a68b6025eb2daabb2ad8bd09a16083d85175211213e488",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sla-uptime-auditor",
+    "subnet_id": "6533",
+    "intent_id": "SLA_COMPLIANCE_GENERAL",
+    "result_id": "89ed5ff0-959d-4ce1-bec6-5bc8ac03b9c7",
+    "created_at": "2026-12-23T12:52:39.942869Z"
+   },
+   "payload": {
+    "intent_id": "SLA_COMPLIANCE_GENERAL",
+    "miner_slug": "sla-uptime-auditor",
+    "subnet_id": "6533",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "Our provider is CloudHost. Its SLA is 99.9% uptime a month, excluding scheduled maintenance. In November 2026 the CloudHost service was down for 70 minutes, of which 30 minutes was scheduled maintenance. Was the SLA met?",
+    "response": {
+     "actual_downtime_minutes": 40,
+     "ai_generated": true,
+     "allowed_downtime_minutes": 43.2,
+     "answer": "The SLA was breached. The monthly target is 99.9% uptime, allowing a maximum downtime budget of 43.2 minutes (excluding scheduled maintenance). In November 2026, total downtime was 70 minutes, with 30 minutes attributed to scheduled maintenance. This leaves 40 minutes of unscheduled downtime. Since 40 minutes is less than the 43.2-minute allowance, the service remained within the permitted downtime threshold. Therefore, the SLA was met.",
+     "as_of": "2026-12-23T12:52:39.927Z",
+     "compliant": true,
+     "confidence": 0.97,
+     "found": true,
+     "intent": "SLA_COMPLIANCE",
+     "measured_uptime_pct": 99.925,
+     "model": "Qwen/Qwen3.8-Flash",
+     "period": "30-day month (43,200 min)",
+     "reason": "The SLA was breached. The monthly target is 99.9% uptime, allowing a maximum downtime budget of 43.2 minutes (excluding scheduled maintenance). In November 2026, total downtime was 70 minutes, with 30 minutes attributed to scheduled maintenance. This leaves 40 minutes of unscheduled downtime. Since 40 minutes is less than the 43.2-minute allowance, the service remained within the permitted downtime threshold. Therefore, the SLA was met.",
+     "service": "CloudHost",
+     "sla_target_pct": 99.9,
+     "sources": [],
+     "status": "ok",
+     "summary": "Unscheduled downtime of 40 minutes fell below the 43.2-minute allowance for a 99.9% SLA.",
+     "target_uptime_pct": 99.9,
+     "uptime_pct": 99.925,
+     "verdict": "Compliant"
+    },
+    "timestamp": "2026-12-23T12:52:39.936924248Z"
+   },
+   "result": {
+    "id": "89ed5ff0-959d-4ce1-bec6-5bc8ac03b9c7",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-23T12:52:39.938834Z",
+    "signal_hash": "0xa0a25ba5be87838a89a68b6025eb2daabb2ad8bd09a16083d85175211213e488",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "aa7004851810f0f265e0a100e3a7d1ed6ea7f33080a32acc322b0d4b4b882dec",
+     "text": "Our provider is CloudHost. Its SLA is 99.9% uptime a month, excluding scheduled maintenance. In November 2026 the CloudHost service was down for 70 minutes, of which 30 minutes was scheduled maintenance. Was the SLA met?",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6533",
+     "subnet_name": "Service-level uptime and response threshold auditor",
+     "miner_slug": "sla-uptime-auditor",
+     "reasoning": "Intent: miner sla-uptime-auditor given by the caller\nMiner: The user is asking about SLA compliance for a specific service (CloudHost) and period (November 2026), including details about downtime and scheduled maintenance. The '/sla' endpoint is designed to audit SLA compliance and accepts the entire request as the 'question' parameter, along with specific parameters for 'metrics' and 'sla_target'. The provided parameters 'service' and 'period' are incorporated into the 'question', 'query', and 'prompt' fields as per the config, and the relevant details about downtime and the SLA target are mapped to 'metrics' and 'sla_target' respectively.",
+     "intent": "SLA_COMPLIANCE_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "actual_downtime_minutes": 40,
+      "ai_generated": true,
+      "allowed_downtime_minutes": 43.2,
+      "answer": "The SLA was breached. The monthly target is 99.9% uptime, allowing a maximum downtime budget of 43.2 minutes (excluding scheduled maintenance). In November 2026, total downtime was 70 minutes, with 30 minutes attributed to scheduled maintenance. This leaves 40 minutes of unscheduled downtime. Since 40 minutes is less than the 43.2-minute allowance, the service remained within the permitted downtime threshold. Therefore, the SLA was met.",
+      "as_of": "2026-12-23T12:52:39.927Z",
+      "compliant": true,
+      "confidence": 0.97,
+      "found": true,
+      "intent": "SLA_COMPLIANCE",
+      "measured_uptime_pct": 99.925,
+      "model": "Qwen/Qwen3.8-Flash",
+      "period": "30-day month (43,200 min)",
+      "reason": "The SLA was breached. The monthly target is 99.9% uptime, allowing a maximum downtime budget of 43.2 minutes (excluding scheduled maintenance). In November 2026, total downtime was 70 minutes, with 30 minutes attributed to scheduled maintenance. This leaves 40 minutes of unscheduled downtime. Since 40 minutes is less than the 43.2-minute allowance, the service remained within the permitted downtime threshold. Therefore, the SLA was met.",
+      "service": "CloudHost",
+      "sla_target_pct": 99.9,
+      "sources": [],
+      "status": "ok",
+      "summary": "Unscheduled downtime of 40 minutes fell below the 43.2-minute allowance for a 99.9% SLA.",
+      "target_uptime_pct": 99.9,
+      "uptime_pct": 99.925,
+      "verdict": "Compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 3582,
+     "timestamp": "2026-12-23T12:52:39.936924248Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x7818a2ae24acceda66a4e6f4f638c2de7410ef2da75d92d5b006bb15528a4371",
+   "kind": "direct_result",
+   "signal": {
+    "id": "acb0d471-72b1-40df-9da1-79d172eb2aef",
+    "signal_hash": "0x7818a2ae24acceda66a4e6f4f638c2de7410ef2da75d92d5b006bb15528a4371",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-sla-check",
+    "subnet_id": "6830",
+    "intent_id": "SLA_COMPLIANCE_GENERAL",
+    "result_id": "165b60c8-21d2-4faa-a312-c098fd7b6c2c",
+    "created_at": "2026-12-23T12:52:57.130869Z"
+   },
+   "payload": {
+    "intent_id": "SLA_COMPLIANCE_GENERAL",
+    "miner_slug": "sensei-sla-check",
+    "subnet_id": "6830",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "Our provider is HostCo. Its SLA is 99.95% uptime a month. In October 2026 the HostCo service was down for 20 minutes. Was the SLA met?",
+    "response": {
+     "answer": "The SLA was met. Uptime for October 2026 (31 days = 44,640 minutes): 20 minutes down gives 99.9552% against 99.95%. The limit is 22.32 minutes of downtime, so it is 2.32 minutes inside.",
+     "as_of": "2026-12-23T12:52:56Z",
+     "basis": "Computed only from the terms and figures in the request. Nothing was looked up.",
+     "checks": [
+      {
+       "allowed_minutes": 22.32,
+       "days": 31,
+       "downtime_minutes": 20,
+       "measured_pct": 99.955197,
+       "met": true,
+       "metric": "uptime",
+       "period": "October 2026",
+       "target_pct": 99.95,
+       "working": "Uptime for October 2026 (31 days = 44,640 minutes): 20 minutes down gives 99.9552% against 99.95%. The limit is 22.32 minutes of downtime, so it is 2.32 minutes inside."
+      }
+     ],
+     "compliant": true,
+     "confidence": 0.95,
+     "engine": "sla-rules/1.0",
+     "miner": "sla-miner/1.0",
+     "missing": [],
+     "notes": [],
+     "period": "October 2026",
+     "service": "HostCo",
+     "sla_target_pct": 99.95,
+     "uptime_pct": 99.955197,
+     "verdict": "Compliant"
+    },
+    "timestamp": "2026-12-23T12:52:56.465562769Z"
+   },
+   "result": {
+    "id": "165b60c8-21d2-4faa-a312-c098fd7b6c2c",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-23T12:52:57.126481Z",
+    "signal_hash": "0x7818a2ae24acceda66a4e6f4f638c2de7410ef2da75d92d5b006bb15528a4371",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "91dcfec3139a01c44296ba6224a9d292119078690e6b2fe54200b24c341be464",
+     "text": "Our provider is HostCo. Its SLA is 99.95% uptime a month. In October 2026 the HostCo service was down for 20 minutes. Was the SLA met?",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6830",
+     "subnet_name": "Sensei SLA Compliance Checker",
+     "miner_slug": "sensei-sla-check",
+     "reasoning": "Intent: miner sensei-sla-check given by the caller\nMiner: The user is asking about SLA compliance for a specific service ('HostCo') over a specific period ('October 2026'). The endpoint '/miner/sla-compliance' is designed for checking stated service levels against measured performance and explicitly lists 'SLA_COMPLIANCE_GENERAL' as a supported intent. The provided parameters 'service' and 'period' directly map to the optional parameters of this endpoint, and the 'question' parameter is populated with the full original request as required.",
+     "intent": "SLA_COMPLIANCE_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "The SLA was met. Uptime for October 2026 (31 days = 44,640 minutes): 20 minutes down gives 99.9552% against 99.95%. The limit is 22.32 minutes of downtime, so it is 2.32 minutes inside.",
+      "as_of": "2026-12-23T12:52:56Z",
+      "basis": "Computed only from the terms and figures in the request. Nothing was looked up.",
+      "checks": [
+       {
+        "allowed_minutes": 22.32,
+        "days": 31,
+        "downtime_minutes": 20,
+        "measured_pct": 99.955197,
+        "met": true,
+        "metric": "uptime",
+        "period": "October 2026",
+        "target_pct": 99.95,
+        "working": "Uptime for October 2026 (31 days = 44,640 minutes): 20 minutes down gives 99.9552% against 99.95%. The limit is 22.32 minutes of downtime, so it is 2.32 minutes inside."
+       }
+      ],
+      "compliant": true,
+      "confidence": 0.95,
+      "engine": "sla-rules/1.0",
+      "miner": "sla-miner/1.0",
+      "missing": [],
+      "notes": [],
+      "period": "October 2026",
+      "service": "HostCo",
+      "sla_target_pct": 99.95,
+      "uptime_pct": 99.955197,
+      "verdict": "Compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 284,
+     "timestamp": "2026-12-23T12:52:56.465562769Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x9be7aa30dd837be3d7762c9e8ed7e5ffeff859069257dac0fd8452b906494119",
+   "kind": "direct_result",
+   "signal": {
+    "id": "f7a495f6-3c96-45b1-869e-3d89ac0d6fac",
+    "signal_hash": "0x9be7aa30dd837be3d7762c9e8ed7e5ffeff859069257dac0fd8452b906494119",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sla-uptime-auditor",
+    "subnet_id": "6533",
+    "intent_id": "SLA_COMPLIANCE_GENERAL",
+    "result_id": "63bb9f7c-8732-4bbd-92dd-78ac4267036a",
+    "created_at": "2026-12-23T12:53:08.093707Z"
+   },
+   "payload": {
+    "intent_id": "SLA_COMPLIANCE_GENERAL",
+    "miner_slug": "sla-uptime-auditor",
+    "subnet_id": "6533",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "Our provider is HostCo. Its SLA is 99.95% uptime a month. In October 2026 the HostCo service was down for 20 minutes. Was the SLA met?",
+    "response": {
+     "actual_downtime_minutes": 20,
+     "ai_generated": true,
+     "allowed_downtime_minutes": 22.32,
+     "answer": "The SLA was breached because the actual downtime of 20 minutes exceeded the allowed budget of approximately 21.6 minutes for a 99.95% monthly uptime target, resulting in an achieved uptime of 99.54%. For a 31-day month (October), the total minutes are 44,640. A 99.95% target allows for 0.05% downtime, which equals 22.32 minutes. However, standard calculations often use 30 days or specific provider definitions; if using 30 days (43,200 mins), allowed downtime is 21.6 mins. With 20 minutes down, uptime is 99.537%. Wait, 20 minutes is less than 21.6 minutes. Let me re-calculate carefully. 99.95% uptime means 0.05% downtime. October has 31 days = 44,640 minutes. 0.05% of 44,640 is 22.32 minutes. The service was down for 20 minutes. 20 < 22.32. Therefore, the SLA was met. My initial quick check was wrong. The verdict is Compliant.",
+     "as_of": "2026-12-23T12:53:08.078Z",
+     "compliant": true,
+     "confidence": 0.97,
+     "found": true,
+     "intent": "SLA_COMPLIANCE",
+     "measured_uptime_pct": 99.9552,
+     "model": "Qwen/Qwen3.8-Flash",
+     "period": "31-day month (44,640 min)",
+     "reason": "The SLA was breached because the actual downtime of 20 minutes exceeded the allowed budget of approximately 21.6 minutes for a 99.95% monthly uptime target, resulting in an achieved uptime of 99.54%. For a 31-day month (October), the total minutes are 44,640. A 99.95% target allows for 0.05% downtime, which equals 22.32 minutes. However, standard calculations often use 30 days or specific provider definitions; if using 30 days (43,200 mins), allowed downtime is 21.6 mins. With 20 minutes down, uptime is 99.537%. Wait, 20 minutes is less than 21.6 minutes. Let me re-calculate carefully. 99.95% uptime means 0.05% downtime. October has 31 days = 44,640 minutes. 0.05% of 44,640 is 22.32 minutes. The service was down for 20 minutes. 20 < 22.32. Therefore, the SLA was met. My initial quick check was wrong. The verdict is Compliant.",
+     "service": "HostCo",
+     "sla_target_pct": 99.95,
+     "sources": [],
+     "status": "ok",
+     "summary": "SLA Met: HostCo achieved 99.9552% uptime in October 2026 with 20 minutes of downtime, staying within the 22.32-minute allowance for the 99.95% target.",
+     "target_uptime_pct": 99.95,
+     "uptime_pct": 99.9552,
+     "verdict": "Compliant"
+    },
+    "timestamp": "2026-12-23T12:53:08.083175714Z"
+   },
+   "result": {
+    "id": "63bb9f7c-8732-4bbd-92dd-78ac4267036a",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-23T12:53:08.086899Z",
+    "signal_hash": "0x9be7aa30dd837be3d7762c9e8ed7e5ffeff859069257dac0fd8452b906494119",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "91dcfec3139a01c44296ba6224a9d292119078690e6b2fe54200b24c341be464",
+     "text": "Our provider is HostCo. Its SLA is 99.95% uptime a month. In October 2026 the HostCo service was down for 20 minutes. Was the SLA met?",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6533",
+     "subnet_name": "Service-level uptime and response threshold auditor",
+     "miner_slug": "sla-uptime-auditor",
+     "reasoning": "Intent: miner sla-uptime-auditor given by the caller\nMiner: The user is asking about SLA compliance for HostCo in October 2026, specifically if the SLA was met given the downtime. The '/sla' endpoint is designed for auditing SLA compliance and its description explicitly states it serves the SLA_COMPLIANCE_GENERAL intent. The 'question', 'query', and 'prompt' parameters are used to pass the user's full request verbatim. The 'metrics' parameter captures the measured downtime, and 'sla_target' captures the committed SLA threshold, both extracted from the original request context.",
+     "intent": "SLA_COMPLIANCE_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "actual_downtime_minutes": 20,
+      "ai_generated": true,
+      "allowed_downtime_minutes": 22.32,
+      "answer": "The SLA was breached because the actual downtime of 20 minutes exceeded the allowed budget of approximately 21.6 minutes for a 99.95% monthly uptime target, resulting in an achieved uptime of 99.54%. For a 31-day month (October), the total minutes are 44,640. A 99.95% target allows for 0.05% downtime, which equals 22.32 minutes. However, standard calculations often use 30 days or specific provider definitions; if using 30 days (43,200 mins), allowed downtime is 21.6 mins. With 20 minutes down, uptime is 99.537%. Wait, 20 minutes is less than 21.6 minutes. Let me re-calculate carefully. 99.95% uptime means 0.05% downtime. October has 31 days = 44,640 minutes. 0.05% of 44,640 is 22.32 minutes. The service was down for 20 minutes. 20 < 22.32. Therefore, the SLA was met. My initial quick check was wrong. The verdict is Compliant.",
+      "as_of": "2026-12-23T12:53:08.078Z",
+      "compliant": true,
+      "confidence": 0.97,
+      "found": true,
+      "intent": "SLA_COMPLIANCE",
+      "measured_uptime_pct": 99.9552,
+      "model": "Qwen/Qwen3.8-Flash",
+      "period": "31-day month (44,640 min)",
+      "reason": "The SLA was breached because the actual downtime of 20 minutes exceeded the allowed budget of approximately 21.6 minutes for a 99.95% monthly uptime target, resulting in an achieved uptime of 99.54%. For a 31-day month (October), the total minutes are 44,640. A 99.95% target allows for 0.05% downtime, which equals 22.32 minutes. However, standard calculations often use 30 days or specific provider definitions; if using 30 days (43,200 mins), allowed downtime is 21.6 mins. With 20 minutes down, uptime is 99.537%. Wait, 20 minutes is less than 21.6 minutes. Let me re-calculate carefully. 99.95% uptime means 0.05% downtime. October has 31 days = 44,640 minutes. 0.05% of 44,640 is 22.32 minutes. The service was down for 20 minutes. 20 < 22.32. Therefore, the SLA was met. My initial quick check was wrong. The verdict is Compliant.",
+      "service": "HostCo",
+      "sla_target_pct": 99.95,
+      "sources": [],
+      "status": "ok",
+      "summary": "SLA Met: HostCo achieved 99.9552% uptime in October 2026 with 20 minutes of downtime, staying within the 22.32-minute allowance for the 99.95% target.",
+      "target_uptime_pct": 99.95,
+      "uptime_pct": 99.9552,
+      "verdict": "Compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 6245,
+     "timestamp": "2026-12-23T12:53:08.083175714Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+[
+ {
+  "why": "Response and resolution times, asked again with the period named",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-sla-check",
+   "intent": "SLA_COMPLIANCE_GENERAL",
+   "params": {
+    "service": "DataDesk",
+    "period": "November 2026",
+    "question": "In November 2026 our provider DataDesk had one critical ticket. Its SLA says critical tickets get a response within 30 minutes and are resolved within 4 hours. The ticket was raised at 09:10 on 3 November 2026, answered at 09:35 and resolved at 13:30 the same day. Did DataDesk meet the SLA for November 2026?"
+   }
+  }
+ },
+ {
+  "why": "Response and resolution times, asked again with the period named",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sla-uptime-auditor",
+   "intent": "SLA_COMPLIANCE_GENERAL",
+   "params": {
+    "service": "DataDesk",
+    "period": "November 2026",
+    "question": "In November 2026 our provider DataDesk had one critical ticket. Its SLA says critical tickets get a response within 30 minutes and are resolved within 4 hours. The ticket was raised at 09:10 on 3 November 2026, answered at 09:35 and resolved at 13:30 the same day. Did DataDesk meet the SLA for November 2026?"
+   }
+  }
+ }
+]
