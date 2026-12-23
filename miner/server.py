@@ -72,7 +72,7 @@ def status():
             for line in f:
                 try: r = json.loads(line)
                 except ValueError: continue
-                first = first or r["t"]; b = by.setdefault(r["route"], {"ms": [], "errors": 0, "requests": 0}); b["requests"] += 1; days[r["t"][:10]] = days.get(r["t"][:10], 0) + 1
+                first = first or r["t"]; b = by.setdefault(r.get("route", "/contract-triggers"), {"ms": [], "errors": 0, "requests": 0}); b["requests"] += 1; days[r["t"][:10]] = days.get(r["t"][:10], 0) + 1
                 if "error" in r: b["errors"] += 1
                 else: b["ms"].append(r.get("ms", 0))
     except OSError: pass
