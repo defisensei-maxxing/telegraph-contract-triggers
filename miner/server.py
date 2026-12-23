@@ -20,7 +20,7 @@ GET  /status             requests, errors and response times since logging began
 Each answered request is logged (time, input hash, verdict and the first 4000 characters) as
 evidence of use and for debugging.
 """
-import hashlib, json, os, sys, time, urllib.parse
+import hashlib, json, os, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from engine import audit
@@ -30,7 +30,7 @@ from recon_engine import reconcile
 from returns_engine import check_return
 from delivery_engine import check_delivery
 from fare_engine import check_fare
-from live_engine import check_uptime, check_email, check_cve
+from live_engine import check_uptime, check_email, check_cve, keep_kev
 
 def cost(text, contracts=None, lasts=None):
     """The disruption cost, or the ordinary contract audit when the text asks something else."""
@@ -150,4 +150,5 @@ class Server(ThreadingHTTPServer):
     request_queue_size = 128  # the default of 5 made bursts wait more than a second
 
 if __name__ == "__main__":
+    if "/cve-lookup" in ROUTES: threading.Thread(target=keep_kev, daemon=True).start()
     Server(("127.0.0.1", int(os.environ.get("PORT", "8090"))), H).serve_forever()

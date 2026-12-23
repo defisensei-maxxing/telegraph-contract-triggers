@@ -143,4 +143,9 @@ expect("rejected", cve(LOG, {**rec(), "status": "Rejected"}), verdict="Rejected"
 expect("v2 only", cve("CVE-2001-0001", rec(cvssMetricV2=(7.5, "V", "nvd"))), cvss_score=None, answer=lambda a: "CVSS v2.0 score is 7.5" in a)
 expect("medium", cve(LOG, rec(cvssMetricV31=(6.9, "V", "nvd"))), severity="Medium", known_exploited=False)
 expect("no id", cve("What are the worst vulnerabilities?"), verdict="Unclear")
+live.WAIT = 0.2
+def slow(c): live.time.sleep(0.5); return rec(cvssMetricV31=(10.0, "V", "nvd"))
+def late(mitre): cve(LOG); live._nvd = slow; live._mitre = lambda c: mitre; return live.check_cve(LOG)
+expect("slow NVD, scored elsewhere", late(rec(cvssMetricV31=(9.8, "V", "cna"))), cvss_score=9.8)
+expect("slow NVD, no score elsewhere", late(rec()), cvss_score=10.0)
 print(f"{n - bad}/{n} passed"); sys.exit(bool(bad))

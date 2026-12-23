@@ -191,6 +191,11 @@ def _mail(verdict, domain, status, d, answer, conf, missing=()):
 # ---- CVE
 
 KEV = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+WAIT = 4  # seconds; NVD is often slower than the CVE Program, which usually has the same score
+def keep_kev():
+    """Hold a fresh copy of CISA's list, so that no request waits for the download."""
+    while True: _safe(fetch_json, KEV, 30, None, 3000); time.sleep(3100)
+
 def band(s): return "None" if s == 0 else "Low" if s < 4 else "Medium" if s < 7 else "High" if s < 9 else "Critical"
 
 def _nvd(cve):
@@ -225,7 +230,10 @@ def check_cve(text):
         return {**rs[0], "answer": f"Fix {rs[0]['cve']} first. " + " ".join(r["answer"] for r in rs), "all": [{k: r[k] for k in ("cve", "cvss_score", "severity", "known_exploited", "epss")} for r in rs]}
     cve = ids[0]
     fs = [POOL.submit(_safe, _nvd, cve), POOL.submit(_safe, _mitre, cve), POOL.submit(_safe, fetch_json, KEV, 12, None, 21600), POOL.submit(_safe, fetch_json, f"https://api.first.org/data/v1/epss?cve={cve}", 6, None, 21600)]
-    nvd, mitre, kev, epss = [f.result() for f in fs]; src = [n for n, x in (("NVD (NIST)", nvd), ("CVE Program record", mitre), ("CISA known exploited list", kev), ("FIRST EPSS", epss)) if x]
+    cf.wait(fs, WAIT)
+    scored = lambda x: bool(x) and ("cvssMetricV31" in x or "cvssMetricV30" in x)
+    if not any(f.done() and scored(f.result()) for f in fs[:2]): cf.wait(fs[:2], 2 * WAIT)  # only a missing score is worth a longer wait
+    nvd, mitre, kev, epss = [f.result() if f.done() else None for f in fs]; src = [n for n, x in (("NVD (NIST)", nvd), ("CVE Program record", mitre), ("CISA known exploited list", kev), ("FIRST EPSS", epss)) if x]
     if not nvd and not mitre: return _cve("Unclear", cve, {}, f"Neither NVD nor the CVE Program answered, so the score of {cve} is not known right now.", 0.2, src, ["an answer from NVD or the CVE Program"])
     if not any(x and x["found"] for x in (nvd, mitre)): return _cve("Unclear", cve, {}, f"{cve} is not in {' or '.join(src[:2])}.", 0.7 if nvd and mitre else 0.4, src, ["a published CVE number"])
     recs = [x for x in (nvd, mitre) if x and x["found"]]; info = recs[0]
