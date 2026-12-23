@@ -13,8 +13,8 @@ DATE_RE = re.compile(
     rf"(?P<iso>\d{{4}}-\d{{2}}-\d{{2}})"
     rf"|(?P<dmy>\d{{1,2}}(?:st|nd|rd|th)?\s+{MON}\.?,?\s+\d{{4}})"
     rf"|(?P<mdy>{MON}\.?\s+\d{{1,2}}(?:st|nd|rd|th)?,?\s+\d{{4}})", re.I)
-CUR = r"(?:USD|EUR|GBP|INR|AUD|SGD|CAD|JPY|CHF|\$|€|£|₹)"
-MONEY_RE = re.compile(rf"(?P<c>{CUR})\s?(?P<n>\d[\d,]*(?:\.\d+)?)|(?P<n2>\d[\d,]*(?:\.\d+)?)\s?(?P<c2>USD|EUR|GBP|INR|AUD|SGD|CAD)", re.I)
+CUR = r"(?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|JPY|CHF|\$|€|£|₹)"
+MONEY_RE = re.compile(rf"(?P<c>{CUR})\s?(?P<n>\d[\d,]*(?:\.\d+)?)|(?P<n2>\d[\d,]*(?:\.\d+)?)\s?(?P<c2>USD|EUR|GBP|INR|AUD|NZD|SGD|CAD)", re.I)
 MODAL = r"(?:shall|must|will|agrees? to|is to|are to|is required to|commits? to|undertakes? to|has to)"
 NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
         "fourteen": 14, "fifteen": 15, "twenty": 20, "thirty": 30, "forty-five": 45, "sixty": 60, "ninety": 90}
@@ -31,6 +31,12 @@ def parse_date(s):
         return None
 
 def dates_in(s): return [(m.start(), m.group(0), parse_date(m.group(0))) for m in DATE_RE.finditer(s) if parse_date(m.group(0))]
+
+def currencies(t):
+    """'A$80,000' is AUD, and a bare '$' is AUD when the text is plainly Australian and names no other dollar."""
+    for pre, code in (("AU?", "AUD"), ("US", "USD"), ("NZ", "NZD"), ("CA?", "CAD"), ("SG?", "SGD")): t = re.sub(rf"(?<![A-Za-z]){pre}\$\s?(?=\d)", code + " ", t)
+    if re.search(r"\bAUD\b|\bAustralian?\b|\bA[EWC][DS]T\b|\bAPRA\b|\bNSW\b", t) and not re.search(r"\b(?:USD|NZD|CAD|SGD)\b", t): t = re.sub(r"(?<![A-Za-z])\$\s?(?=\d)", "AUD ", t)
+    return t
 
 def money(s):
     out = []
@@ -458,7 +464,7 @@ def general_answer(text):
     return dict(verdict="Unclear", obligations=obligations, summary=summary, confidence=0.6)
 
 def audit(contract: str) -> dict:
-    text = (contract or "").strip()
+    text = currencies((contract or "").strip())
     if not text:
         return {"verdict": "Unclear", "obligations": [], "clauses": [], "summary": "No contract text supplied.", "confidence": 0.0, "reason": "empty input"}
     try:  # outage consequences: credits, notices, termination, liability caps

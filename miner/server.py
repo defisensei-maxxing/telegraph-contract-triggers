@@ -4,6 +4,8 @@ POST /contract-triggers   {"contract": "<contract terms and what happened>"}
 GET  /contract-triggers?contract=...
 POST /cyber-reporting     {"question": "<who was hit, what happened and when>"}
 GET  /cyber-reporting?question=...
+POST /disruption-cost     {"question": "<contract terms and how long the disruption lasts>"}
+                          or {"contracts": [{"supplier": "...", "terms": "..."}], "lasts_hours": [24, 168, 720]}
 GET  /health
 Each answered request is logged (time, input hash, verdict and the first 4000 characters) as
 evidence of use and for debugging.
@@ -12,12 +14,18 @@ import hashlib, json, os, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from engine import audit
+from impact_engine import impact
 from reporting_engine import check
 
 LOG_DIR = os.environ.get("MINER_LOG", "/var/log/contract-triggers")
 VERSION = "contract-triggers/1.0"
 MAX_CHARS = 20000
-ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check)}
+ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", cost)}
+VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0"}
+
+def cost(text, contracts=None, lasts=None):
+    """The disruption cost, or the ordinary contract audit when the text asks something else."""
+    return impact(text, contracts, lasts) or audit(text)
 
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -41,16 +49,16 @@ class H(BaseHTTPRequestHandler):
         self.send_response(204)
         for k, v in (("Access-Control-Allow-Origin", "*"), ("Access-Control-Allow-Headers", "Content-Type"), ("Access-Control-Allow-Methods", "GET, POST, OPTIONS")): self.send_header(k, v)
         self.end_headers()
-    def _answer(self, route, text):
+    def _answer(self, route, text, **more):
         field, run = ROUTES[route]
         if not text.strip(): return self._send(400, {"error": f"missing '{field}'"})
         if len(text) > MAX_CHARS: return self._send(413, {"error": f"{field} must be at most {MAX_CHARS} characters"})
         t0 = time.time(); base = {"t": now(), "route": route, "sha256": hashlib.sha256(text.encode()).hexdigest(), "chars": len(text), "text": text[:4000], "ua": self.headers.get("User-Agent", "")[:80]}
-        try: r = run(text)
+        try: r = run(text, **more)
         except Exception as e:
             log({**base, "error": repr(e)[:200]})
             return self._send(500, {"error": "the text could not be read; send what happened and when in short sentences"})
-        r["as_of"] = base["t"]; r["miner"] = VERSION if route == "/contract-triggers" else "cyber-reporting/1.0"
+        r["as_of"] = base["t"]; r["miner"] = VERSIONS.get(route, VERSION)
         log({**base, "verdict": r["verdict"], "engine": r.get("engine"), "ms": int(1000 * (time.time() - t0))})
         self._send(200, r)
     def do_GET(self):
@@ -68,6 +76,13 @@ class H(BaseHTTPRequestHandler):
         try: body = json.loads(raw or b"{}")
         except ValueError: body = {"contract": raw.decode("utf-8", "replace")}
         if not isinstance(body, dict): return self._send(400, {"error": "send a JSON object"})
+        cs, hs = body.get("contracts"), body.get("lasts_hours")
+        if route == "/disruption-cost" and (cs or hs):
+            if cs is not None and not (isinstance(cs, list) and 0 < len(cs) <= 20 and all(isinstance(x, dict) and isinstance(x.get("terms"), str) for x in cs)): return self._send(400, {"error": "contracts must be a list of 1 to 20 objects with supplier and terms"})
+            if hs is not None and not (isinstance(hs, list) and 0 < len(hs) <= 10 and all(type(x) in (int, float) and 0 < x <= 8784 for x in hs)): return self._send(400, {"error": "lasts_hours must be a list of 1 to 10 numbers of hours, up to 8784"})
+            q = str(body.get("question") or "What does the disruption cost?")
+            if len(q) + sum(len(x["terms"]) for x in cs or []) > MAX_CHARS: return self._send(413, {"error": f"the terms must be at most {MAX_CHARS} characters in all"})
+            return self._answer(route, q, contracts=cs, lasts=hs)
         c = next((body[k] for k in ("contract", "query", "question", "prompt", "text") if body.get(k)), "")
         self._answer(route, json.dumps(c) if isinstance(c, (list, dict)) else str(c))
 

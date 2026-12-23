@@ -55,7 +55,7 @@ Ask the credit and the termination question separately, one request each.
 - Rules are matched by pattern, so unusual wording can come back `Unclear`. Short sentences work best.
 - Business days leave out weekends only. Australian public holidays are not known.
 - The contract route works out contract deadlines only. Deadlines set by Australian law are on `/cyber-reporting`, below.
-- Tests: 186 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
+- Tests: 190 written cases, 25 of them Australian supplier incidents (`python3 miner/test_triggers.py`).
 
 
 ## Australian cyber reporting deadlines (`/cyber-reporting`)
@@ -80,3 +80,29 @@ Every rule carries its official `source`. The pages were checked on 22 December 
 
 Limits: written follow-up reports, CPS 230 para 32, CPS 234 control weaknesses, state privacy laws and contracts are not
 covered. Tests: 39 invented cases (`python3 miner/test_reporting.py`). This is not legal advice.
+
+## What a disruption costs (`/disruption-cost`)
+
+Give the contract terms and how long the disruption lasts. Get what is owed at each length, the caps, the loss left
+uncovered and whether the customer can terminate. It takes one supplier as plain text, or several as a list.
+
+    curl -s https://34-153-169-35.sslip.io/disruption-cost -H 'Content-Type: application/json' -d '{
+      "contracts": [
+        {"supplier": "Cloud host", "terms": "Service credits are 10% of the AUD 120,000 monthly fee below 99.9% uptime, 25% below 99.0% and 50% below 95.0%."},
+        {"supplier": "Carrier", "terms": "The carrier pays delay damages of AUD 2,000 per day, capped at AUD 30,000. The customer may terminate if a delay lasts longer than 14 days."}],
+      "lasts_hours": [24, 168, 720]}'
+
+> If the disruption lasts 24 hours: AUD 32,000 owed; 7 days: AUD 74,000 owed; 30 days: AUD 90,000 owed, and the customer can leave Carrier.
+
+| Field | Use |
+|---|---|
+| `summary` | One sentence to show first |
+| `totals` | For each length: `owed` by currency and `can_terminate`, a list of suppliers |
+| `suppliers[].scenarios[]` | `service_credit`, `delay_damages`, `liability_cap`, `stated_loss`, `loss_not_covered`, and `lines` with the working |
+| `missing` | What the terms do not say. Show it; the figure is incomplete without it |
+| `assumptions`, `simulated` | Show both when the disruption is hypothetical |
+| `reporting` | Regulator reports, when the text describes an Australian cyber incident |
+
+Limits: a loss is used only if the text states it, never estimated. The disruption is assumed to fall in one month.
+Maintenance windows are not applied. Contract terms are what you send, so do not present invented terms as a real company's.
+Tests: 35 invented cases (`python3 miner/test_impact.py`).

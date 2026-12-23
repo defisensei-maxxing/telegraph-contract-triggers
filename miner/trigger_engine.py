@@ -86,6 +86,9 @@ def result(verdict, lines, summary, conf=0.9, missing=()):
 
 def fee_of(t):
     """(currency, amount per month, amount per year, wording)"""
+    t = re.sub(rf"(?i)\b(?:cap(?:ped)?|max\w*|exceed\w*|limit(?:ed)?|up to|no more than)\b[^.;%]{{0,25}}?(?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?(?:\s*(?:per|a|an|each|every|in any)\s*(?:month|year|quarter|annum))?", " ", t)  # a cap is not the fee
+    lead = re.search(rf"(?i)((?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?)\s*(monthly|annual|yearly|quarterly)\s+(?:\w+\s){{0,2}}?(?:fees?|charges?|price|subscription|payment|rent)\b", t)
+    if lead: (c, x), u = E.money(lead.group(1))[0], lead.group(2).lower(); k = 12 if u[0] == "m" else 4 if u[0] == "q" else 1; return c, x * k / 12, x * k, u
     m = re.search(rf"(?i)(monthly|annual|yearly|quarterly)\s+(?:\w+\s){{0,2}}?(?:fees?|charges?|price|subscription|payment|rent|spend|bill|invoice)\s*(?:is|are|was|were|of|:|=|at)?\s*(?:(?:{E.CUR})\s?[\d,.]+)", t)
     m2 = re.search(rf"(?i)((?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?)\s*(?:per|a|an|each|every|/)\s*(month|year|quarter|annum)", t) or re.search(rf"(?i)(?:fees?|charges?|pays?|paid|price)\b[^.;]{{0,40}}?((?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?)\s*(monthly|annually|yearly|quarterly)", t)
     m4 = re.search(rf"(?i)(?:charged|paid|pay|billed|invoiced) ((?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?) (?:for|in) (?:the|that|this) (month|year)", t)
@@ -108,9 +111,11 @@ def fee_of(t):
 def tiers_of(terms):
     """Tiers in one sentence, or spread over several ('99% to 99.9% earns 10%; below 99% earns 25%')."""
     one = _tiers(terms)
-    if one[1] or len(terms) < 2: return one
-    both = " ".join(s for _, s in terms)
-    return _tiers([(0, both)])
+    if len(terms) < 2: return one
+    if not one[1]: return _tiers([(0, " ".join(s for _, s in terms))])
+    each = [(s, x) for p, s in terms for x in [_tiers([(p, s)])[1]] if x]  # further tiers in later sentences
+    every = [y for _, x in each for y in x]
+    return (" ".join(s for s, _ in each), every) if len({a for a, _ in every}) == len(every) > len(one[1]) else one
 
 def _tiers(terms):
     """[(threshold %, credit %)] read from 'below 99.9% ... 10%' or '10% ... below 99.9%' wording."""
@@ -185,7 +190,10 @@ def credits(t, terms, facts):
             return None
         line, tiers = "", [(tg[0], float(one.group(1)))]
     cap = re.search(rf"(?i)(?:cap\w*(?: at)?|max\w*(?: of| credit(?: is| of)?)?|(?:not|never) exceed|up to|limit\w* to)\s*(?:a total of )?{N}\s?%", " ".join(s for _, s in terms if re.search(r"(?i)credit|fee|refund", s)))
-    fee = fee_of(t)
+    fee = fee_of(t); flat = None  # a credit cap stated as an amount
+    for _, s in terms + facts:
+        m = re.search(rf"(?i)\b(?:cap(?:ped)?|max\w*|exceed|limit(?:ed)?|up to|no more than)\b[^.;%]{{0,25}}?((?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?)", s) if re.search(r"(?i)credit", s) and not re.search(r"(?i)liab", s) else None
+        if m: flat = E.money(m.group(1))[0]; break
     rest = " ".join(s for p, s in S.sentences(t) if s != line and (p, s) in terms + facts and not (line and len(s) < len(line) and s in line))
     if tiers and not re.search(r"(?i)(?:guarantee|commit|target|sla|promis)\w*[^.;]{0,40}\d\s?%", rest): rest = f"The SLA is {max(a for a, _ in tiers):g}% uptime. " + rest
     stated = True
@@ -220,6 +228,7 @@ def credits(t, terms, facts):
         if per.group(2):
             c, each = E.money(per.group(2))[0]; amt = k * each
             if cap and fee: amt = min(amt, fee[1] * float(cap.group(1)) / 100)
+            if flat and flat[0] == c and amt > flat[1]: why += f", which is {E.fmt_money(c, amt)} before the {E.fmt_money(*flat)} cap"; amt = flat[1]
             v = "Non-compliant" if k else "Compliant"
             return result(v, [work, f"Service credit: {why}, {k} x {E.fmt_money(c, each)} = {E.fmt_money(c, amt)}."], f"The service credit is {E.fmt_money(c, amt)}: {why}.")
         pc = k * float(per.group(1)); why += f" at {float(per.group(1)):g}% each"
@@ -228,7 +237,8 @@ def credits(t, terms, facts):
     if cap and pc > float(cap.group(1)): pc = float(cap.group(1)); why += f", which is {raw:g}% before the {pc:g}% cap"
     if fee:
         yearly = re.search(r"(?i)% of (?:the |that |its )?(?:annual|yearly)", line or ""); c = fee[0]; baseamt = fee[2] if yearly else fee[1]
-        money = f", which is {E.fmt_money(c, round(baseamt * pc / 100, 2))} on a {'yearly' if yearly else 'monthly'} fee of {E.fmt_money(c, round(baseamt, 2))}"
+        full = round(baseamt * pc / 100, 2); over = flat and flat[0] == c and full > flat[1]
+        money = f", which is {E.fmt_money(c, flat[1] if over else full)}{f' after the cap ({E.fmt_money(c, full)} before it)' if over else ''} on a {'yearly' if yearly else 'monthly'} fee of {E.fmt_money(c, round(baseamt, 2))}"
     miss = [] if fee else ["the fee, to turn the percentage into an amount"]
     return result("Non-compliant", [work, f"Service credit: {why} -> {pc:g}%{money}."], f"The provider missed the uptime level and owes {'an' if f'{pc:g}'.startswith(('8', '11', '18')) and not f'{pc:g}'.startswith('110') else 'a'} {pc:g}% service credit{money}, because {why}." + ("" if fee else " The fee is not stated, so the amount cannot be given."), 0.92, miss)
 

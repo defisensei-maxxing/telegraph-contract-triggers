@@ -1,0 +1,173 @@
+"""What a disruption costs under the contract: credits, delay damages, caps, exit rights and reports, for each length asked about.
+
+Every figure comes from the terms or losses supplied. Nothing is estimated. No language model."""
+import re, datetime as dt
+import trigger_engine as T, engine as E, sla_engine as S
+from reporting_engine import check
+
+AMT = rf"(?:{E.CUR})\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:million|m|k)\b)?"
+NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "seven": 7, "ten": 10, "fourteen": 14, "thirty": 30, "a": 1, "an": 1}
+LEN = r"(?P<n>\d+(?:\.\d+)?|" + "|".join(NUM) + r")(?:\s*|-)(?P<u>hours?|hrs?|h|days?|weeks?)\b"
+
+def cash(s):
+    c, x = E.money(s)[0]; k = 1e6 if re.search(r"(?i)\d\s?(?:million|m)\b", s) else 1e3 if re.search(r"(?i)\d\s?k\b", s) else 1
+    return c, x * k
+
+def fmt(c, x): return E.fmt_money(c, round(x, 2))
+
+def hours(m):
+    n = m.group("n").lower(); n = NUM.get(n) or float(n); u = m.group("u").lower()
+    return n * (1 if u[0] == "h" else 24 if u[0] == "d" else 168)
+
+def name(h): return f"{h:g} hours" if h < 48 else f"{h / 24:g} days"
+
+def reword(s):
+    """Common ways of writing a credit clause, put into the wording the credit calculator reads."""
+    s = re.sub(r"(?i)\b(uptime|availability|it) (?:drops?|falls?|dips?|goes|is) (?:under|to under|below|to below)\b", r"\1 is below", s); s = re.sub(r"(?i)\bunder (\d{2}(?:\.\d+)?\s?%)", r"below \1", s)
+    s = re.sub(r"(?i)\b(?:the )?(?:client|customer|it|we) (?:gets?|receives?) (\d+(?:\.\d+)?\s?%) (?:of (?:the |its )?(?:monthly )?(?:fees?|charges?) )?back\b", r"a \1 service credit applies", s)
+    s = re.sub(r"(?i)\b(\d+|" + "|".join(NUM) + r") (?:consecutive|continuous|straight) (hours?|days?)\b", r"\1 \2", s)
+    return re.sub(rf"(?i)\b(?:each|every) (full |started )?(hour|minute) of (?:downtime|outage) (?:earns?|gives?|attracts?|carries) (?:a |the customer a )?(?:service )?credit of ({AMT})", lambda m: f"A service credit of {m.group(3)} applies for each {m.group(1) or ''}{m.group(2)} of downtime", s)
+
+def is_term(s): return bool(re.search(r"(?i)\b(?:may|must|shall|will|if|is entitled|are entitled|capped|cap|exceed|longer than|more than|within|below|per|each|every)\b", s))
+
+def lengths(sents):
+    """Lengths the question asks about: 'lasts 24 hours, 7 days or 30 days', 'was down for 3 days'."""
+    out = []
+    for s in sents:
+        ask = re.search(r"(?i)\b(?:was|were|went|been|is) (?:down|offline|unavailable|out|disrupted|stopped|closed)|\b(?:lasts?|lasted|lasting|disrupt\w*|outage|down|scenario|simulate\w*|what if|suppose|closure|clos(?:es|ed)|shuts?|knock(?:s|ed)|offline)\b|\?", s)
+        if not ask: continue
+        for m in re.finditer(rf"(?i)\b{LEN}", s):
+            pre = s[max(0, m.start() - 34):m.start()]; event = re.match(r"(?i)\s*(?:outage|disruption|closure|delay|stoppage|shutdown|incident)\b", s[m.end():]) and s.rstrip().endswith("?")
+            if not event and re.search(r"(?i)\b(?:longer than|more than|exceed\w*|at least|over|within|after|beyond|each|every|per|first|than)\s+(?:the |a |an )?(?:\w+ )?$", pre) or re.search(r"(?i)\bgrace (?:period )?(?:of )?(?:the first )?$", pre) or re.match(r"(?i)(?:'|’)?\s*(?:written )?(?:notice|prior|after|before|of (?:becoming|discovery|the end))", s[m.end():]): continue
+            if re.search(r"(?i)\b(?:may|must|shall)\b", s) and not s.rstrip().endswith("?"): continue
+            h = hours(m)
+            if h and h not in out: out.append(h)
+    return sorted(out)
+
+def delay_damages(sents, h):
+    """Delay damages per hour, day or week, with a cap stated as an amount or as a share of the price."""
+    for s in sents:
+        m = re.search(rf"(?i)({AMT})[^.;]{{0,40}}?\b(?:per|for each|for every|a|each|every)\s+(full |started |part )?(hour|day|week)\b", s)
+        if not m or not re.search(r"(?i)delay|late\b|liquidated|damages|penalt", s) or re.search(r"(?i)\bcredit", s): continue
+        c, each = cash(m.group(1)); unit = {"hour": 1, "day": 24, "week": 168}[m.group(3).lower()]; q = h / unit
+        g = re.search(rf"(?i)\bgrace (?:period )?(?:of )?{LEN}|\bafter (?:the first |an initial ){LEN.replace('<n>', '<n2>').replace('<u>', '<u2>')}", " ".join(sents)); free = 0
+        if g: free = hours(g) if g.group("n") else float(NUM.get(g.group("n2").lower()) or g.group("n2")) * {"h": 1, "d": 24, "w": 168}[g.group("u2")[0].lower()]
+        q = max(0, h - free) / unit
+        how = (m.group(2) or "").strip().lower(); k = int(q) if how == "full" else -int(-q // 1) if how in ("started", "part") else q
+        if k != int(k): return {"missing": f"whether a part {m.group(3).lower()} of delay counts"}
+        k = int(k); raw = k * each; cap = None
+        for z in sents:
+            tail = z[m.end():] if z == s else z
+            if z != s and not re.search(r"(?i)delay|liquidated", z): continue
+            p = re.search(rf"(?i)\b(?:cap\w*|max\w*|exceed|up to|limit\w*)\b[^.;]{{0,30}}?(\d+(?:\.\d+)?)\s?%\s*of\s+(?:the |its )?[^.;]{{0,40}}", tail); a = re.search(rf"(?i)\b(?:cap\w*|max\w*|exceed|up to|limit\w*)\b[^.;%]{{0,30}}?({AMT})", tail)
+            if p:
+                base = re.search(AMT, p.group(0), re.I) or next((x for y in sents for x in [re.search(rf"(?i)(?:contract )?(?:price|value|sum)\b[^.;]{{0,20}}?({AMT})", y)] if x), None)
+                if not base: return {"missing": "the contract price the delay cap is based on"}
+                cap = cash(base.group(base.lastindex or 0))[1] * float(p.group(1)) / 100; break
+            if a: cap = cash(a.group(1))[1]; break
+        got = min(raw, cap) if cap is not None else raw
+        return {"currency": c, "amount": got, "working": (f"after {name(free)} of grace, " if free else "") + f"{k} {m.group(3).lower()}{'' if k == 1 else 's'} x {fmt(c, each)} = {fmt(c, raw)}" + (f", held at the {fmt(c, cap)} cap" if cap is not None and raw > cap else "")}
+    return None
+
+def exit_right(term, h):
+    """A plain 'may terminate if an outage lasts longer than 14 days' rule, or None when the clause needs the full calculator."""
+    m = re.search(rf"(?i)\b(longer than|more than|exceed\w*|over|at least)\s+{LEN}", term) or re.search(rf"(?i)\b(?:lasts?|continues? for)\s+()(?:for )?{LEN}\s+or (?:more|longer)", term)
+    if not m or len(re.findall(rf"(?i)\b{LEN}", term)) != 1 or re.search(r"(?i)\b(?:business|cumulative|aggregate|total|notice|cure|remed\w+|months?|fails? to|unless|only if|and)\b", term) or not re.search(r"(?i)outage|delay|disruption|closure|down|unavailable|interruption|suspension|event", term): return None
+    lim = hours(m); incl = not m.group(1) or m.group(1).lower() == "at least"
+    ok = h >= lim if incl else h > lim
+    return ok, f"The right to terminate has {'' if ok else 'not '}arisen, because the disruption lasted {name(h)} and the limit is {name(lim)}."
+
+def own_loss(sents, h):
+    """The customer's own loss, only when the text gives a rate or a total for this event."""
+    for s in sents:
+        if not re.search(r"(?i)\b(?:los[et]s?|losing|loss(?:es)?|costs? (?:us|them|it|the customer)|revenue|sales|margin)\b", s) or re.search(r"(?i)\b(?:liab\w+|capped|credit|damages)\b", s): continue
+        m = re.search(rf"(?i)({AMT})[^.;]{{0,30}}?\b(?:per|a|an|each|every|/)\s*(hour|day|week)\b", s)
+        if m:
+            c, x = cash(m.group(1)); u = {"hour": 1, "day": 24, "week": 168}[m.group(2).lower()]
+            return c, x * h / u, f"{h / u:g} {m.group(2).lower()}{'' if h == u else 's'} x {fmt(c, x)}"
+    return None
+
+def supplier(label, text, spans, month):
+    sents = [reword(s.strip()) for _, s in S.sentences(text)]; terms = [s for s in sents if not s.endswith("?")]
+    cred = " ".join(s for s in terms if re.search(r"(?i)credit|rebate|refund|\b(?:fees?|charges?)\b|uptime|availab", s) and not re.search(r"(?i)terminat|liab|claim\w* within|\bwas down|\bwere down", s))
+    term = " ".join(s for s in terms if re.search(r"(?i)terminat|\bexit\b|cancel|walk away|end the (?:contract|agreement)", s) and not (re.search(r"(?i)notice", s) and not re.search(r"(?i)outage|delay|disruption|closure|down|unavailable|interruption|suspension|breach|uptime", s)))
+    liab = " ".join(s for s in terms if re.search(r"(?i)liab", s)); sole = next((s for s in terms if re.search(r"(?i)\b(?:sole|only|exclusive)\b[^.;]{0,30}\bremed", s)), None)
+    days = 30; rows, miss = [], []
+    def need(x):
+        if x and x not in miss: miss.append(x)
+    if month:
+        y, mo = month; days = ((dt.date(y + mo // 12, mo % 12 + 1, 1)) - dt.date(y, mo, 1)).days
+    fact = f"{dt.date(*month, 1):%B %Y}" if month else "a 30-day month"
+    if re.search(r"(?i)force majeure", " ".join(terms)) and re.search(r"(?i)\b(?:bush ?fires?|floods?|storms?|cyclone|earthquake|strike|war|pandemic|cyber[- ]?attack|ransomware)\b", text): need("whether this event counts as force majeure under the contract, which could remove what is owed")
+    gone = next((s for s in terms if re.search(r"(?i)\b(?:exclud\w+|not (?:be )?liable for|no liability for)\b[^.;]{0,60}\b(?:revenue|profits?|sales|indirect|consequential)", s)), None)
+    for h in spans:
+        r = {"length": name(h), "hours": h, "lines": []}; owed = {}
+        if re.search(r"(?i)credit|rebate|refund", cred) and re.search(r"\d", cred):
+            if h > days * 24: need(f"how the {name(h)} outage splits across months, because credits are worked out monthly")
+            else:
+                a = T.triggers(f"{cred} In {dt.date(*(month or (2026, 11)), 1):%B %Y} the service was down for {h:g} hours. What service credit is due?")
+                m = re.search(rf"(?:which is|service credit is) ({AMT})", a["summary"]) if a else None
+                if m: c, x = cash(m.group(1)); owed["service credit"] = (c, x); r["service_credit"] = {"currency": c, "amount": x}; r["lines"].append("Service credit: " + a["summary"].split("which is ")[-1] if "which is " in a["summary"] else a["summary"])
+                elif a and "No service credit" in a["summary"]: r["service_credit"] = {"amount": 0}; r["lines"].append("No service credit is due.")
+                else: [need(x) for x in (a or {}).get("missing", []) or ["the service credit rate and the monthly fee"]]
+        d = delay_damages(terms, h)
+        if d and d.get("missing"): need(d["missing"])
+        elif d: owed["delay damages"] = (d["currency"], d["amount"]); r["delay_damages"] = {k: d[k] for k in ("currency", "amount")}; r["lines"].append(f"Delay damages: {fmt(d['currency'], d['amount'])} ({d['working']}).")
+        plain = exit_right(term, h) if term else None
+        if plain: r["can_terminate"] = plain[0]; r["lines"].append(plain[1])
+        elif term:
+            a = T.triggers(f"{term} In {dt.date(*(month or (2026, 11)), 1):%B %Y} a single outage lasted {h:g} hours. Can the customer terminate?")
+            if a and "has arisen" in a["summary"]: r["can_terminate"] = True; r["lines"].append(a["summary"])
+            elif a and "has not arisen" in a["summary"]: r["can_terminate"] = False; r["lines"].append(a["summary"])
+            else: r["can_terminate"] = None; [need(x) for x in (a or {}).get("missing", []) or ["what gives the customer the right to terminate"]]
+        cur = {c for c, _ in owed.values()}
+        if len(cur) == 1: c = cur.pop(); r["owed"] = {"currency": c, "amount": round(sum(x for _, x in owed.values()), 2)}
+        elif len(cur) > 1: need("the exchange rate between the currencies in the contract")
+        if liab:
+            a = T.triggers(liab + " " + " ".join(s for s in terms if re.search(r"(?i)\bfees?\b", s) and s not in liab) + " What is the most the customer can recover?"); m = re.search(rf"(?:most that can be recovered is|cap is) ({AMT})", a["summary"]) if a else None
+            if m:
+                c, x = cash(m.group(1)); r["liability_cap"] = {"currency": c, "amount": x}
+                if "owed" in r and r["owed"]["currency"] == c and r["owed"]["amount"] > x: r["owed"]["amount"] = x; r["lines"].append(f"The amounts owed are held at the {fmt(c, x)} liability cap.")
+            else: [need(x) for x in (a or {}).get("missing", []) if "loss" not in x]
+        lo = own_loss(terms, h)
+        if lo:
+            c, x, w = lo; r["stated_loss"] = {"currency": c, "amount": round(x, 2)}; r["lines"].append(f"Stated loss: {fmt(c, x)} ({w}).")
+            if "owed" in r and r["owed"]["currency"] == c: g = max(0, x - r["owed"]["amount"]); r["loss_not_covered"] = {"currency": c, "amount": round(g, 2)}; r["lines"].append(f"The amounts owed leave {fmt(c, g)} of that loss uncovered" + ("." if gone else ", and the contract makes them the only remedy." if sole else ". A claim for more would need to be proved" + (f" and cannot pass the {fmt(c, r['liability_cap']['amount'])} cap." if r.get("liability_cap", {}).get("currency") == c else ".")))
+            elif r.get("liability_cap", {}).get("currency") == c and x > r["liability_cap"]["amount"] and not gone: r["lines"].append(f"At most {fmt(c, r['liability_cap']['amount'])} of that loss can be recovered, which is the liability cap.")
+            if gone: r["loss_excluded_by"] = gone; r["lines"].append("The contract excludes liability for this kind of loss: " + gone)
+        rows.append(r)
+    if not any("owed" in r or "can_terminate" in r or "service_credit" in r for r in rows) and not miss: need("the contract terms: service credits or delay damages, the fee and any cap")
+    if not miss and not any(r["lines"] for r in rows): need("the contract terms: service credits or delay damages, the fee and any cap")
+    return {"supplier": label, "scenarios": rows, "missing": miss, "assumptions": [f"The whole disruption falls in {fact}." if month else "The whole disruption falls in one 30-day month.", "The disruption counts in full. Maintenance windows and force majeure are not applied."]}
+
+def impact(text, contracts=None, lasts=None):
+    """None when the text does not ask what a disruption of a given length costs."""
+    text = E.currencies(re.sub(r"\s+", " ", text or "").strip()); sents = [s for _, s in S.sentences(text)]
+    spans = sorted({float(x) for x in (lasts or []) if isinstance(x, (int, float)) and 0 < x <= 8784}) or lengths(sents)
+    if not spans or not (contracts or re.search(r"(?i)\b(?:owe[ds]?|cost\w*|expos\w*|financial\w*|impact|consequence\w*|worth|recover|compensat\w*|how much|what (?:is|are) (?:due|payable)|scenario\w*|simulate\w*)\b", text)): return None
+    m = re.search(r"(?i)\b(January|February|March|April|May|June|July|August|September|October|November|December) (20\d\d)\b", text)
+    month = (int(m.group(2)), dt.datetime.strptime(m.group(1).title(), "%B").month) if m else None
+    subs = [supplier(str(c.get("supplier") or f"Contract {i + 1}")[:80], E.currencies(str(c.get("terms") or "")), spans, month) for i, c in enumerate(contracts)] if contracts else [supplier("The supplier", text, spans, month)]
+    need = "the contract terms: service credits or delay damages, the fee and any cap"
+    if all(s["missing"] == [need] and not any(r["lines"] for r in s["scenarios"]) for s in subs):
+        return {"verdict": "Unclear", "summary": f"The cost under the contract cannot be worked out. Still needed: {need}.", "obligations": [], "totals": [], "suppliers": subs, "missing": [need], "confidence": 0.8, "clauses": []}
+    tot, parts = [], []
+    for k, h in enumerate(spans):
+        rs = [(s["supplier"], s["scenarios"][k]) for s in subs]; by = {}
+        for _, r in rs:
+            if "owed" in r: by[r["owed"]["currency"]] = by.get(r["owed"]["currency"], 0) + r["owed"]["amount"]
+        out = [n for n, r in rs if r.get("can_terminate")]; und = [n for n, r in rs if "can_terminate" in r and r["can_terminate"] is None]
+        tot.append({"length": name(h), "hours": h, "owed": [{"currency": c, "amount": round(x, 2)} for c, x in by.items()], "can_terminate": out})
+        s = f"{name(h)}: " + (" and ".join(fmt(c, x) for c, x in by.items()) + " owed" if by else "no amount can be worked out")
+        if len(subs) > 1: s += f", and the customer can leave {', '.join(out)}" if out else ""
+        elif "can_terminate" in rs[0][1]: s += ", and the customer can terminate" if out else ", and the right to terminate is undecided" if und else ", and the customer cannot terminate yet"
+        parts.append(s)
+    miss = list(dict.fromkeys(x if len(subs) == 1 else f"{s['supplier']}: {x}" for s in subs for x in s["missing"]))
+    owed = any(any(o["amount"] for o in t["owed"]) or t["can_terminate"] for t in tot)
+    res = {"verdict": "Non-compliant" if owed and not miss else "Unclear" if miss else "Compliant", "summary": "If the disruption lasts " + "; ".join(parts) + "." + (" Still needed: " + "; ".join(miss) + "." if miss else ""),
+           "obligations": [f"{s['supplier'] + ', ' if len(subs) > 1 else ''}{r['length']}: {x}" for s in subs for r in s["scenarios"] for x in r["lines"]], "totals": tot, "suppliers": subs, "missing": miss,
+           "simulated": bool(re.search(r"(?i)\b(?:if|what if|suppose|simulat\w*|scenario\w*|would|hypothetical\w*)\b", text)) or bool(lasts), "assumptions": subs[0]["assumptions"], "confidence": 0.8 if miss else 0.9, "clauses": [x for x in sents if is_term(x) and not x.rstrip().endswith("?")][:12]}
+    if re.search(r"(?i)\b(?:cyber|ransom\w*|breach of (?:personal )?data|data breach|hack\w*|malware)\b", text):
+        rep = check(text)
+        if rep["deadlines"]: res["reporting"] = {k: rep[k] for k in ("answer", "deadlines", "missing", "checked_on")}
+    return res

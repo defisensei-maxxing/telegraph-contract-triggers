@@ -9,6 +9,7 @@ command -v caddy >/dev/null || { apt-get update -q; apt-get install -yq caddy cu
 curl -fsSL "https://codeload.github.com/defisensei-maxxing/telegraph-contract-triggers/tar.gz/$REF" | tar xz -C "$TMP" --strip-components=1
 python3 "$TMP/miner/test_triggers.py"
 python3 "$TMP/miner/test_reporting.py"
+python3 "$TMP/miner/test_impact.py"
 mkdir -p $D; cp "$TMP"/miner/*.py $D/
 id miner >/dev/null 2>&1 || useradd --system --no-create-home miner
 install -d -o miner /var/log/contract-triggers

@@ -189,4 +189,8 @@ CASES = [
  ('The provider pays a credit of 4% of the monthly fee for each full hour of downtime over the allowance, max 40%. The monthly fee is AUD 25,000. Downtime in October 2026 was 4 hours. Credit?', U, 'uptime target'),
  ('Liability is capped at AUD 300,000. The cap does not cover data breaches. Hackers stole 40,000 customer records from the supplier. Our losses are AUD 900,000. How much can we recover?', N, 'AUD 900,000 can be claimed'),
  ('Liability is capped at AUD 300,000. Data breaches are uncapped. The site was down for a day and no customer records were stolen. Our losses are AUD 900,000. How much can we recover?', N, 'AUD 300,000 can be'),
+ ('The monthly fee is AUD 80,000. If uptime is below 99.5% a 15% service credit applies. Below 97% a 40% service credit applies. Uptime was 96%. What credit is due?', N, 'AUD 32,000'),
+ ('The monthly fee is AUD 80,000. If uptime is below 99.5% a 15% service credit applies. Below 97% a 40% service credit applies. Uptime was 98%. What credit is due?', N, 'AUD 12,000'),
+ ('The monthly fee is A$80,000. A 10% credit applies below 99.9% uptime. Uptime was 98%. What credit is due?', N, 'AUD 8,000'),
+ ('Service credits are 50% of the AUD 120,000 monthly fee below 99.0% uptime. Credits are capped at AUD 50,000 per month. In November 2026 the service was down for 24 hours. What credit is due?', N, 'AUD 50,000 after the cap'),
 ]
