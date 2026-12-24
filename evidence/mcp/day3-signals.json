@@ -1,6 +1,6 @@
 {
  "source": "https://devnode.telegraphprotocol.com/engine/v1/signal/<signal_hash>",
- "run": "2026-12-24T13:15:58 to 2026-12-24T13:18:19 UTC, node run.mjs with day3-calls.json and day3-retry-calls.json",
+ "run": "2026-12-24T13:15:58 to 2026-12-24T13:18:19 UTC, then two calls after the fixes at 13:28 UTC; node run.mjs with day3-calls.json, day3-retry-calls.json and day3-after-calls.json",
  "records": [
   {
    "signal_hash": "0x4201b0dbf7bd01ad9c917944805d88ef1513a093e8cb1e5cd9f389f444f8b164",
@@ -1346,6 +1346,500 @@
      "cost_usd": 0.01,
      "duration_ms": 844,
      "timestamp": "2026-12-24T13:18:19.344357149Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x8229419f4886f9cc3da143f7766a97df35fd6c388e6f17e7bfe3104c3211541e",
+   "kind": "direct_result",
+   "signal": {
+    "id": "335bf3f4-fe79-4ee9-9fcc-d6879d2235b6",
+    "signal_hash": "0x8229419f4886f9cc3da143f7766a97df35fd6c388e6f17e7bfe3104c3211541e",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "8c3ee6d3-47fe-4cba-ab9c-444533bc5a23",
+    "created_at": "2026-12-24T13:29:08.188076Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The supplier pays delay damages of USD 12,000 per full day after a 2 day grace period, capped at USD 60,000. What does a closure lasting 24 hours, 7 days or 30 days cost the supplier?\"}",
+    "response": {
+     "as_of": "2026-12-24T13:29:08Z",
+     "assumptions": [
+      "The whole disruption falls in one 30-day month.",
+      "The disruption counts in full. Maintenance windows are not applied."
+     ],
+     "clauses": [
+      "The supplier pays delay damages of USD 12,000 per full day after a 2 day grace period, capped at USD 60,000."
+     ],
+     "confidence": 0.9,
+     "miner": "disruption-cost/1.0",
+     "missing": [],
+     "obligations": [
+      "24 hours: Delay damages: USD 0 (after 2 days of grace, 0 days x USD 12,000 = USD 0).",
+      "7 days: Delay damages: USD 60,000 (after 2 days of grace, 5 days x USD 12,000 = USD 60,000).",
+      "30 days: Delay damages: USD 60,000 (after 2 days of grace, 28 days x USD 12,000 = USD 336,000, held at the USD 60,000 cap)."
+     ],
+     "providers": [
+      {
+       "by_length": [
+        {
+         "amount_owed": 0,
+         "can_terminate": null,
+         "cap_reached": false,
+         "currency": "USD",
+         "hours": 24,
+         "length": "24 hours"
+        },
+        {
+         "amount_owed": 60000,
+         "can_terminate": null,
+         "cap_reached": false,
+         "currency": "USD",
+         "hours": 168,
+         "length": "7 days"
+        },
+        {
+         "amount_owed": 60000,
+         "can_terminate": null,
+         "cap_reached": true,
+         "currency": "USD",
+         "hours": 720,
+         "length": "30 days"
+        }
+       ],
+       "caps": [
+        {
+         "amount": 60000,
+         "applies_to": "delay damages",
+         "currency": "USD"
+        }
+       ],
+       "exclusions": [],
+       "missing": [],
+       "provider": "The supplier"
+      }
+     ],
+     "simulated": false,
+     "summary": "If the disruption lasts 24 hours: USD 0 owed; 7 days: USD 60,000 owed; 30 days: USD 60,000 owed.",
+     "suppliers": [
+      {
+       "assumptions": [
+        "The whole disruption falls in one 30-day month.",
+        "The disruption counts in full. Maintenance windows are not applied."
+       ],
+       "caps": [
+        {
+         "amount": 60000,
+         "applies_to": "delay damages",
+         "currency": "USD"
+        }
+       ],
+       "exclusions": [],
+       "missing": [],
+       "scenarios": [
+        {
+         "delay_damages": {
+          "amount": 0,
+          "currency": "USD"
+         },
+         "hours": 24,
+         "length": "24 hours",
+         "lines": [
+          "Delay damages: USD 0 (after 2 days of grace, 0 days x USD 12,000 = USD 0)."
+         ],
+         "owed": {
+          "amount": 0,
+          "currency": "USD"
+         }
+        },
+        {
+         "delay_damages": {
+          "amount": 60000,
+          "currency": "USD"
+         },
+         "hours": 168,
+         "length": "7 days",
+         "lines": [
+          "Delay damages: USD 60,000 (after 2 days of grace, 5 days x USD 12,000 = USD 60,000)."
+         ],
+         "owed": {
+          "amount": 60000,
+          "currency": "USD"
+         }
+        },
+        {
+         "delay_damages": {
+          "amount": 60000,
+          "currency": "USD"
+         },
+         "hours": 720,
+         "length": "30 days",
+         "lines": [
+          "Delay damages: USD 60,000 (after 2 days of grace, 28 days x USD 12,000 = USD 336,000, held at the USD 60,000 cap)."
+         ],
+         "owed": {
+          "amount": 60000,
+          "currency": "USD"
+         }
+        }
+       ],
+       "supplier": "The supplier"
+      }
+     ],
+     "totals": [
+      {
+       "can_terminate": [],
+       "hours": 24,
+       "length": "24 hours",
+       "owed": [
+        {
+         "amount": 0,
+         "currency": "USD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [],
+       "hours": 168,
+       "length": "7 days",
+       "owed": [
+        {
+         "amount": 60000,
+         "currency": "USD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [],
+       "hours": 720,
+       "length": "30 days",
+       "owed": [
+        {
+         "amount": 60000,
+         "currency": "USD"
+        }
+       ]
+      }
+     ],
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-24T13:29:08.182115713Z"
+   },
+   "result": {
+    "id": "8c3ee6d3-47fe-4cba-ab9c-444533bc5a23",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:29:08.183035Z",
+    "signal_hash": "0x8229419f4886f9cc3da143f7766a97df35fd6c388e6f17e7bfe3104c3211541e",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "aff729785ae391a2072fbe1930e918904b2e07c861f2eb59cfe84d2fae3fbb95",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The supplier pays delay damages of USD 12,000 per full day after a 2 day grace period, capped at USD 60,000. What does a closure lasting 24 hours, 7 days or 30 days cost the supplier?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7040",
+     "subnet_name": "Sensei Disruption Cost Calculator",
+     "miner_slug": "sensei-disruption-cost",
+     "reasoning": "Intent: miner sensei-disruption-cost given by the caller\nMiner: The user is asking a question about contract obligations, specifically related to delay damages and costs associated with a closure. The intent CONTRACT_OBLIGATION_AUDIT_GENERAL is explicitly listed for the /disruption-cost endpoint. The question provided by the user directly maps to the 'question' parameter required by this endpoint.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "as_of": "2026-12-24T13:29:08Z",
+      "assumptions": [
+       "The whole disruption falls in one 30-day month.",
+       "The disruption counts in full. Maintenance windows are not applied."
+      ],
+      "clauses": [
+       "The supplier pays delay damages of USD 12,000 per full day after a 2 day grace period, capped at USD 60,000."
+      ],
+      "confidence": 0.9,
+      "miner": "disruption-cost/1.0",
+      "missing": [],
+      "obligations": [
+       "24 hours: Delay damages: USD 0 (after 2 days of grace, 0 days x USD 12,000 = USD 0).",
+       "7 days: Delay damages: USD 60,000 (after 2 days of grace, 5 days x USD 12,000 = USD 60,000).",
+       "30 days: Delay damages: USD 60,000 (after 2 days of grace, 28 days x USD 12,000 = USD 336,000, held at the USD 60,000 cap)."
+      ],
+      "providers": [
+       {
+        "by_length": [
+         {
+          "amount_owed": 0,
+          "can_terminate": null,
+          "cap_reached": false,
+          "currency": "USD",
+          "hours": 24,
+          "length": "24 hours"
+         },
+         {
+          "amount_owed": 60000,
+          "can_terminate": null,
+          "cap_reached": false,
+          "currency": "USD",
+          "hours": 168,
+          "length": "7 days"
+         },
+         {
+          "amount_owed": 60000,
+          "can_terminate": null,
+          "cap_reached": true,
+          "currency": "USD",
+          "hours": 720,
+          "length": "30 days"
+         }
+        ],
+        "caps": [
+         {
+          "amount": 60000,
+          "applies_to": "delay damages",
+          "currency": "USD"
+         }
+        ],
+        "exclusions": [],
+        "missing": [],
+        "provider": "The supplier"
+       }
+      ],
+      "simulated": false,
+      "summary": "If the disruption lasts 24 hours: USD 0 owed; 7 days: USD 60,000 owed; 30 days: USD 60,000 owed.",
+      "suppliers": [
+       {
+        "assumptions": [
+         "The whole disruption falls in one 30-day month.",
+         "The disruption counts in full. Maintenance windows are not applied."
+        ],
+        "caps": [
+         {
+          "amount": 60000,
+          "applies_to": "delay damages",
+          "currency": "USD"
+         }
+        ],
+        "exclusions": [],
+        "missing": [],
+        "scenarios": [
+         {
+          "delay_damages": {
+           "amount": 0,
+           "currency": "USD"
+          },
+          "hours": 24,
+          "length": "24 hours",
+          "lines": [
+           "Delay damages: USD 0 (after 2 days of grace, 0 days x USD 12,000 = USD 0)."
+          ],
+          "owed": {
+           "amount": 0,
+           "currency": "USD"
+          }
+         },
+         {
+          "delay_damages": {
+           "amount": 60000,
+           "currency": "USD"
+          },
+          "hours": 168,
+          "length": "7 days",
+          "lines": [
+           "Delay damages: USD 60,000 (after 2 days of grace, 5 days x USD 12,000 = USD 60,000)."
+          ],
+          "owed": {
+           "amount": 60000,
+           "currency": "USD"
+          }
+         },
+         {
+          "delay_damages": {
+           "amount": 60000,
+           "currency": "USD"
+          },
+          "hours": 720,
+          "length": "30 days",
+          "lines": [
+           "Delay damages: USD 60,000 (after 2 days of grace, 28 days x USD 12,000 = USD 336,000, held at the USD 60,000 cap)."
+          ],
+          "owed": {
+           "amount": 60000,
+           "currency": "USD"
+          }
+         }
+        ],
+        "supplier": "The supplier"
+       }
+      ],
+      "totals": [
+       {
+        "can_terminate": [],
+        "hours": 24,
+        "length": "24 hours",
+        "owed": [
+         {
+          "amount": 0,
+          "currency": "USD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [],
+        "hours": 168,
+        "length": "7 days",
+        "owed": [
+         {
+          "amount": 60000,
+          "currency": "USD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [],
+        "hours": 720,
+        "length": "30 days",
+        "owed": [
+         {
+          "amount": 60000,
+          "currency": "USD"
+         }
+        ]
+       }
+      ],
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 952,
+     "timestamp": "2026-12-24T13:29:08.182115713Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xefccc01125416167caa8efda7d657d44b52d8efdd06b86381cd0194c50740534",
+   "kind": "direct_result",
+   "signal": {
+    "id": "0260de47-33c9-4023-ae4e-308fb8404d04",
+    "signal_hash": "0xefccc01125416167caa8efda7d657d44b52d8efdd06b86381cd0194c50740534",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-invoice-match",
+    "subnet_id": "7044",
+    "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+    "result_id": "6472db3c-cc8e-4a32-8266-8007ecebb633",
+    "created_at": "2026-12-24T13:29:14.157411Z"
+   },
+   "payload": {
+    "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+    "miner_slug": "sensei-invoice-match",
+    "subnet_id": "7044",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] INVOICE_LEDGER_RECONCILE_GENERAL \u2192 {\"invoice\":\"Invoice: 40 desks at $125, total $5,000.\",\"ledger\":\"PO: 40 desks at $120. Receipt: 38 desks received.\"}",
+    "response": {
+     "as_of": "2026-12-24T13:29:11Z",
+     "confidence": 0.9,
+     "discrepancies": [
+      {
+       "amount": 250,
+       "detail": "Desks: 40 invoiced against 38 received.",
+       "item": "Desks",
+       "type": "quantity_vs_receipt"
+      },
+      {
+       "amount": 200,
+       "detail": "Desks: unit price $125.00 invoiced against $120.00 ordered.",
+       "item": "Desks",
+       "type": "unit_price"
+      }
+     ],
+     "discrepancy": "Desks: 40 invoiced against 38 received; Desks: unit price $125.00 invoiced against $120.00 ordered",
+     "explanation": "The documents do not reconcile. 2 mismatches: Desks: 40 invoiced against 38 received. Desks: unit price $125.00 invoiced against $120.00 ordered. Overbilled before tax: $440.00.",
+     "matched": [
+      "Desks: quantity 40 matches the purchase order."
+     ],
+     "miner": "invoice-match/1.0",
+     "missing": [],
+     "overbilled": 440,
+     "reconciled": false,
+     "verdict": "Not reconciled"
+    },
+    "timestamp": "2026-12-24T13:29:12.084083127Z"
+   },
+   "result": {
+    "id": "6472db3c-cc8e-4a32-8266-8007ecebb633",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:29:14.153317Z",
+    "signal_hash": "0xefccc01125416167caa8efda7d657d44b52d8efdd06b86381cd0194c50740534",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "3b971b4cff641e85583575387ba7068b6a394f9bdc9b33caa765dd6797607235",
+     "text": "[intent] INVOICE_LEDGER_RECONCILE_GENERAL \u2192 {\"invoice\":\"Invoice: 40 desks at $125, total $5,000.\",\"ledger\":\"PO: 40 desks at $120. Receipt: 38 desks received.\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7044",
+     "subnet_name": "Sensei Invoice Match",
+     "miner_slug": "sensei-invoice-match",
+     "reasoning": "Intent: miner sensei-invoice-match given by the caller\nMiner: The user wants to reconcile an invoice and a purchase order/receipt. The Sensei Invoice Match miner has an endpoint /invoice-match that is designed for INVOICE_LEDGER_RECONCILE_GENERAL intent. The 'ledger' parameter accepts a string containing all relevant documents and figures, which perfectly matches the provided invoice and ledger information.",
+     "intent": "INVOICE_LEDGER_RECONCILE_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "as_of": "2026-12-24T13:29:11Z",
+      "confidence": 0.9,
+      "discrepancies": [
+       {
+        "amount": 250,
+        "detail": "Desks: 40 invoiced against 38 received.",
+        "item": "Desks",
+        "type": "quantity_vs_receipt"
+       },
+       {
+        "amount": 200,
+        "detail": "Desks: unit price $125.00 invoiced against $120.00 ordered.",
+        "item": "Desks",
+        "type": "unit_price"
+       }
+      ],
+      "discrepancy": "Desks: 40 invoiced against 38 received; Desks: unit price $125.00 invoiced against $120.00 ordered",
+      "explanation": "The documents do not reconcile. 2 mismatches: Desks: 40 invoiced against 38 received. Desks: unit price $125.00 invoiced against $120.00 ordered. Overbilled before tax: $440.00.",
+      "matched": [
+       "Desks: quantity 40 matches the purchase order."
+      ],
+      "miner": "invoice-match/1.0",
+      "missing": [],
+      "overbilled": 440,
+      "reconciled": false,
+      "verdict": "Not reconciled"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 968,
+     "timestamp": "2026-12-24T13:29:12.084083127Z"
     }
    },
    "verification": {

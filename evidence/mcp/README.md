@@ -85,4 +85,11 @@ What the run changed:
 1. The wrong answer above is fixed in the code, with a test for it.
 2. Five calls were refused before they reached a Miner, at no cost. `CONTRACT_OBLIGATION_AUDIT_GENERAL` takes only `contract`,
    so questions for #7040 go in that field. `INVOICE_LEDGER_RECONCILE_GENERAL` needs both `invoice` and `ledger`. Our server
-   read only `ledger` when both came, which lost the invoice. That is fixed too, and the invoice question waits for a later run.
+   read only `ledger` when both came, which lost the invoice. That is fixed too.
+
+Both fixes went live at about 13:27 UTC, and we asked again through Telegraph (2 answers, 0.02 test USDC):
+
+| Question | Correct answer | Miner | Its answer |
+|---|---|---|---|
+| The same delay damages question | USD 0, 60,000 and 60,000 | #7040 | Same [0x8229419f](https://devnode.telegraphprotocol.com/engine/v1/signal/0x8229419f4886f9cc3da143f7766a97df35fd6c388e6f17e7bfe3104c3211541e) |
+| 40 desks invoiced at USD 125; 40 ordered at USD 120, 38 received | Overbilled USD 440 | #7044 | Overbilled USD 440 [0xefccc011](https://devnode.telegraphprotocol.com/engine/v1/signal/0xefccc01125416167caa8efda7d657d44b52d8efdd06b86381cd0194c50740534) |
