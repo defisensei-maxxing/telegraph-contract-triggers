@@ -65,7 +65,7 @@
    "miner": "sensei-disruption-cost",
    "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
    "params": {
-    "question": "Monthly fee AUD 80,000. If uptime falls below 99.5% in a month the customer gets a 10% service credit; below 98% it gets 25%, which is the cap. The customer may terminate if an outage lasts more than 14 days. What is owed if the disruption lasts 24 hours, 7 days or 30 days?"
+    "question": "Monthly fee AUD 80,000. If uptime falls below 99.5% in a month the customer gets a 10% service credit; below 98% it gets a 25% service credit. The customer may terminate if an outage lasts more than 14 days. What is owed if the disruption lasts 24 hours, 7 days or 30 days?"
    }
   }
  },
