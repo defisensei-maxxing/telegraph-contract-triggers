@@ -268,6 +268,11 @@ def from_json(o):
 
 # ------------------------------------------------------------------ checks
 def reconcile(text):
+    """Texts of a known form first (invoice_forms), then the general reader."""
+    import invoice_forms
+    return invoice_forms.forms(text or "") or _reconcile(text)
+
+def _reconcile(text):
     """reconciled is True, False, or None when a figure or a document is missing."""
     raw = (text or "").strip(); docs = notes = None; global HEAD; HEAD = None
     a, b = raw.find("{"), raw.rfind("}")

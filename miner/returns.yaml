@@ -5,7 +5,7 @@ protocol: generic
 name: Sensei Return Policy Check
 description: >-
   Can this still be returned, by when and at what fee? Uses the policy in the request, or the published
-  policy of 18 large US, UK and Australian retailers, each with its page and the date it was read. Works
+  policy of 18 large US, UK and Australian retailers, a US camera store and three VPN services, each with its page and the date it was read. Works
   out the last return day, days left or late, holiday extensions, opened-item and category exceptions
   and restocking fees in code. An unknown shop gets Unclear, not a guess.
 base_url: https://34-153-169-35.sslip.io
@@ -34,7 +34,7 @@ endpoints:
     content_type: application/json
     description: >-
       Can this still be returned, by when and at what fee? Uses the policy in the request, or the
-      published policy of 18 large US, UK and Australian retailers, each with its page and the date it
+      published policy of 18 large US, UK and Australian retailers, a US camera store and three VPN services, each with its page and the date it
       was read. Works out the last return day, days left or late, holiday extensions, opened-item and
       category exceptions and restocking fees in code. An unknown shop gets Unclear, not a guess.
     intents: [RETURN_POLICY_VERIFY_GENERAL]

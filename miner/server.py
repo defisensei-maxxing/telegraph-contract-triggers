@@ -20,7 +20,7 @@ GET  /status             requests, errors and response times since logging began
 Each answered request is logged (time, input hash, verdict and the first 4000 characters) as
 evidence of use and for debugging.
 """
-import hashlib, json, os, sys, threading, time, urllib.parse
+import hashlib, json, os, re, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from engine import audit
@@ -34,7 +34,11 @@ from live_engine import check_uptime, check_email, check_cve, keep_kev
 
 def cost(text, contracts=None, lasts=None):
     """The disruption cost, or the ordinary contract audit when the text asks something else."""
-    r = impact(text, contracts, lasts)
+    r = impact(text, contracts, lasts); rep = check(text) if not contracts and re.search(r"(?i)\bregulator|\breports? (?:is |are |may be |might be )?due|\bwhich (?:\w+ ){0,4}reports?\b", text) else None
+    if rep and rep["deadlines"]:
+        if r and r["totals"]: return {**r, "summary": r["summary"] + " Regulator reports: " + rep["answer"], "answer": r["summary"] + " Regulator reports: " + rep["answer"]}
+        return {"verdict": rep["verdict"], "summary": rep["answer"], "answer": rep["answer"], "obligations": [f"{x['report']} ({x['report_to']})" for x in rep["deadlines"]], "totals": [], "providers": [], "suppliers": [], "reporting": {k: rep[k] for k in ("answer", "deadlines", "missing", "checked_on")},
+                "missing": rep["missing"], "confidence": 0.85 if rep["verdict"] != "Unclear" else 0.6, "clauses": [], "engine": "reporting"}
     if contracts or r and r["verdict"] != "Unclear": return r or audit(text)
     x = audit(text)  # a single clause the cost calculator could not price
     return x if not r or x.get("engine", "").startswith("clause_") and x["verdict"] != "Unclear" else r

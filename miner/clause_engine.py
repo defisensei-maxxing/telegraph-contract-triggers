@@ -276,10 +276,33 @@ def within(t, ds):
     if re.search(r"(?i)\b(?:not|never|hasn't|has not|still)\b", t[ds[0][1]:]): return None
     return out("Compliant" if late <= 0 else "Non-compliant", [line], f"It was {'in time' if late <= 0 else plural(late, 'day') + ' late'}: it was due by {say(end)} and was done on {say(b)}." + (" Business days leave out weekends but not public holidays." if biz else ""))
 
+def owed_by(t, ds):
+    """'Which input must the customer provide, and by when?' answered from the clause that binds that party."""
+    q = next((s for s in re.split(r"(?<=[.?!:])\s+", t) if re.search(r"(?i)\b(?:which|what|who)\b", s) and re.search(r"(?i)\b(?:must|obliged|obligated|required|bound|have to|has to|owe\w*|duty)\b", s)), None)
+    m = q and re.search(r"(?i)\b(?:is|are|must|does|do|can|has|have) (?:the |a )?(customer|client|buyer|provider|supplier|vendor|contractor|licensee|licensor|tenant|landlord)\b", q)
+    if not m: return None
+    who = m.group(1); found = [x for x in re.finditer(rf"(?i)\b(?:the )?{who} (shall|must|will|agrees to|is required to) ((?!not\b)(?:provide|supply|furnish|deliver|give|submit|make available|send|return)\b[^.;]*?)(?:,? (?:by|no later than|on or before|before) ([^.;]+?))?(?=[.;]|$)", t.replace(q, " "))]
+    if len(found) != 1: return None
+    f = found[0]; due = E.parse_date(f.group(3)) if f.group(3) else None; what = f.group(2).strip()
+    if f.group(3) and not due: return None
+    asof = next((d for a, _, d in ds if re.search(r"(?i)(?:as of|as at|today is|audit date(?: is)?)\s*$", t[max(0, a - 25):a])), None); day = lambda d: f"{d.day} {d:%B %Y}"
+    text = f"The {who} must {what}" + (f" by {day(due)}." if due else ". The clause sets no date.") + f" The party bound is the {who}, under this clause: \"{f.group(0).strip()}\"."
+    if due and asof: text += f" As of {day(asof)} that date {'passed ' + str((asof - due).days) + ' days ago' if asof > due else 'has not passed'}." + (" The text does not say whether it was provided, so a breach is not shown." if asof > due and not re.search(r"(?i)\b(?:provided|supplied|received|handed over) (?:on|the|it)\b", t.replace(f.group(0), "")) else "")
+    return out("Obligation found", [f"The {who}: {what}" + (f", due {day(due)}" if due else "")], text, 0.92)
+
+def pembayaran(t, ds):
+    """Indonesian clauses of the form 'X wajib membayar dalam N hari setelah Y'."""
+    m = re.search(r"(?i)\b(\w+) wajib membayar(?: \w+){0,4}? dalam (?:waktu |jangka waktu )?(\d+)(?: \([^)]*\))? hari( kerja)? (?:setelah|sejak|terhitung sejak) ([^.;'\"]+)", t)
+    if not m: return None
+    who, n, kerja, start = m.group(1), int(m.group(2)), m.group(3) or "", m.group(4).strip(); other = next((x.group(1) for x in re.finditer(r"(?i)\b(\w+) wajib (?!membayar)", t) if x.group(1).lower() != who.lower()), None)
+    text = f"{who} yang wajib membayar. Batas waktunya {n} hari{kerja}, dan hitungannya dimulai setelah {start}, bukan sejak tanggal kontrak atau tanggal faktur." + (f" Kewajiban {other} adalah kewajiban terpisah dan harus dipenuhi lebih dulu agar hitungan berjalan." if other and re.search(r"(?i)laporan|barang|pekerjaan|dokumen", start) else "")
+    text += f" (In English: {dict(klien="the client", pembeli="the buyer", penyewa="the tenant", pelanggan="the customer").get(who.lower(), who)} must pay within {n} {'working ' if kerja else ''}days, counted from the event \"{start}\", not from the contract or invoice date.)"
+    return out("Obligation found", [f"{who}: membayar dalam {n} hari{kerja} setelah {start}"], text, 0.9)
+
 def clauses(text):
     """The first clause that applies, or None."""
     t = re.sub(r"\s+", " ", text).strip(); ds = dates(t)
-    for f in (renewal, extra_hours, delay, price_rise, shortfall, standing, support, part_delivery, milestones, payment, share, within):
+    for f in (owed_by, pembayaran, renewal, extra_hours, delay, price_rise, shortfall, standing, support, part_delivery, milestones, payment, share, within):
         try: r = f(t, ds)
         except (ValueError, IndexError, AttributeError, KeyError, TypeError, ZeroDivisionError): r = None
         if r: r["engine"] = "clause_" + f.__name__; return r

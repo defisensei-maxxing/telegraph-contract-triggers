@@ -30,7 +30,7 @@ FARES = [
  ("Qantas Flex (Australian domestic)", r"qantas", r"flex", True, None, ["Refund allowed, less a cancellation fee", "Changes and refunds allowed until 30 minutes before departure"], QF, "2026-12-23"),
  ("Qantas Business (Australian domestic)", r"qantas", r"business", True, None, ["Refund allowed, less a cancellation fee", "Changes and refunds allowed until 30 minutes before departure"], QF, "2026-12-23"),
 ]
-NOREF = r"(?i)\bnon-?refundable|not refundable|no refunds?\b|refunds? (?:is |are )?(?:not (?:allowed|permitted|available|possible|given)|unavailable)|cannot be refunded|forfeit\w*"
+NOREF = r"(?i)\bnon-?refundable|(?:[$€£]|USD|EUR|GBP|AUD) ?0(?:\.00)? refund|refunds?:? (?:is |of )?(?:[$€£]|USD |EUR |GBP |AUD )0(?:\.00)?(?!\d|[.,]\d)|not refundable|no refunds?\b|refunds? (?:is |are )?(?:not (?:allowed|permitted|available|possible|given)|unavailable)|cannot be refunded|forfeit\w*"
 YESREF = r"(?i)(?<!non-)(?<!non)(?<!not )(?<!is it )(?<!it )\b(?:fully |partially )?refundable\b(?!\?)|refunds? (?:is |are )?(?:allowed|permitted|available|given)|(?:can|may) be refunded|refund(?:ed)? (?:less|minus|with|for a)|full refund"
 US = r"(?i)\bUS\b|\bU\.S\.|\bUSA\b|united states|american|\bdelta\b|\bunited\b|southwest|jetblue|alaska air|spirit|frontier|hawaiian air|\bDOT\b|new york|\bJFK\b|\bLAX\b|\bORD\b|chicago|dallas|atlanta|boston|seattle|san francisco|los angeles|miami"
 
@@ -45,23 +45,29 @@ def check_fare(text, today=None):
     t = re.sub(r"[ \t]+", " ", currencies(text.replace("’", "'"))).strip(); lines, missing, rules, src = [], [], [], []
     row = next((f for f in FARES if re.search(rf"(?i)\b(?:{f[1]})", t) and re.search(rf"(?i)\b(?:{f[2]})\b", t)), None)
     fm = next((m for m in re.finditer(r"(?i)(?:\b(?:fare|ticket|paid|price|booking|cost)\b[^.;,]{0,25}?)((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|\$|€|£|₹)\s?\d[\d,]*(?:\.\d+)?)|((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|\$|€|£|₹)\s?\d[\d,]*(?:\.\d+)?) (?!plus|and|or)(?:[\w-]+ ){0,2}(?:fare(?! difference)|ticket)\b", t) if not re.search(r"(?i)fee|charge|penalt|chang|cancel|refund|difference|new", t[m.start():m.end()] + t[m.end():m.end() + 5])), None)
-    fare = money(fm.group(1) or fm.group(2))[0] if fm else None
-    refundable = change = cancel = None; diff = False
-    clauses = [c for s in sentences(t) for c in re.split(r"(?i);|, (?:and |but )?(?=(?:the |a |any )?(?:change|cancel\w*|refund|non-?refund|no-?show|name|first|one|two|bag|check|carry))| but | and (?=(?:the |a |any )?(?:change|cancel\w*|refund|non-?refund|no-?show)s? )", s)]
+    fare = money(fm.group(1) or fm.group(2))[0] if fm else None; bare = None
+    if not fare and (bare := re.search(r"(?i)\b(?:fare|ticket(?: price)?)(?: (?:is|was|of|cost))? (\d[\d,]*(?:\.\d+)?)\b(?!\s?%| ?(?:days?|hours?))", t)): fare = ("", float(bare.group(1).replace(",", "")))
+    refundable = change = cancel = early = None; diff = False
+    clauses = [c for s in sentences(t) for c in re.split(r"(?i);|, (?:and |but )?(?=(?:the |a |any )?(?:change|cancel\w*|refund|non-?refund|no-?show|name|first|one|two|bag|check|carry|no changes|(?:[$€£]|USD |EUR |GBP |AUD )?0(?:\.00)? )|(?=no changes))| but | and (?=(?:the |a |any )?(?:change|cancel\w*|refund|non-?refund|no-?show)s? )", s)]
     said = [c.strip() for c in clauses if not c.strip().endswith("?") and re.search(r"(?i)chang\w*|cancel\w*|refund|no-?show|bag|carry-on", c) and re.search(r"(?i)\bfees?\b|charge|penalt\w*|allow\w*|permit\w*|refundable|refunds?\b|\bfree\b|non-?|includ\w*|forfeit|within|not |credit|less|minus|cost", c)]
     said = [c for c in said if not re.search(r"(?i)\b(?:want\w*|would like|need\w*|asks?|asked|wish\w*) (?:to|a|for)\b", c)]
     for c in said:
         if re.search(NOREF, c) and not re.search(r"(?i)no-?show", c): refundable = False
         elif re.search(YESREF, c) and refundable is None: refundable = True
         if re.search(r"(?i)\bchang\w*|date move|rebook\w*", c) and change is None:
-            if re.search(r"(?i)no change fee|without (?:a )?(?:fee|charge)|free (?:of charge|changes?)|changes? (?:are |is )?free|no fee", c): change = ((fare or ("USD", 0))[0], 0)
+            if re.search(r"(?i)\bno (?:date )?changes?\b(?! fee| charge| penalt| cost)", c): change = "no"
+            elif re.search(r"(?i)no change fee|without (?:a )?(?:fee|charge)|free (?:of charge|changes?)|changes? (?:are |is )?free|no fee", c): change = ((fare or ("USD", 0))[0], 0)
             elif re.search(r"(?i)(?:not|no) (?:changes?|allowed|permitted|changeable)|cannot be changed|non-?changeable", c) and not money(c): change = "no"
             else: change = _amount(c, fare)
         elif re.search(r"(?i)cancel\w*|refund\w*", c) and cancel is None and not re.search(r"(?i)no-?show", c):
             if re.search(r"(?i)no cancel\w* fee|free cancel\w*|cancel\w* (?:is |are )?free|full(?:y)? refund|without (?:a )?(?:fee|charge)", c): cancel = ((fare or ("USD", 0))[0], 0)
             else: cancel = _amount(c, fare)
+            low = re.search(r"(?i)\b(?:at least|minimum(?: of)?|min\.?|not less than|no less than)\s*(?:(?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|[$€£₹])\s?)?(\d[\d,]*(?:\.\d+)?)(?!\s?%)", c); pc = re.search(r"(\d+(?:\.\d+)?)\s?%", c)
+            if low and pc and fare: x, y = round(fare[1] * float(pc.group(1)) / 100, 2), float(low.group(1).replace(",", "")); cancel = (fare[0], max(x, y)); lines.append(f"{pc.group(1)}% of {fmt_money(*fare)} is {fmt_money(fare[0], x)}, and the minimum is {fmt_money(fare[0], y)}, so the fee kept is {fmt_money(*cancel)}."); early = lines.pop()
+            elif bare and pc and fare: cancel = (fare[0], round(fare[1] * float(pc.group(1)) / 100, 2))
             if cancel and cancel[1] and refundable is None and not re.search(r"(?i)credit|voucher", c): refundable = True
         diff = diff or bool(re.search(r"(?i)fare difference|difference in fare", c))
+    if change is None and re.search(r"(?i)\bno (?:date )?changes?\b(?! fee| charge| penalt| cost)", t): change = "no"; said = said or [t]
     own = bool(said) and (refundable is not None or change is not None or cancel is not None or re.search(r"(?i)\bbags?\b|baggage|carry-on", " ".join(said)))
     if own: rules = said; src = ["the fare rules in the request"]
     elif row:
@@ -98,6 +104,7 @@ def check_fare(text, today=None):
     back = None
     if own:
         if refundable is not None: lines.insert(0, "The ticket is refundable" + (f", less a {fmt_money(*cancel)} charge" if cancel and cancel[1] else "") + "." if refundable else "The ticket is not refundable" + (" under its own rules." if law else "."))
+        if early: lines.append(early)
         if change == "no": lines.append("Changes are not allowed.")
         elif change: lines.append(("There is no change fee" if not change[1] else f"Changing it costs {fmt_money(*change)}") + (" plus any fare difference." if diff else "."))
         if noshow and any(re.search(r"(?i)no-?show", c) for c in said): c = next(c for c in said if re.search(r"(?i)no-?show", c)); lines.append(f"This was a no-show, so this rule decides: \"{c}\".")
@@ -107,9 +114,12 @@ def check_fare(text, today=None):
             n = money(new.group(1))[0]
             if n[0] == fare[0] == change[0] or not change[1]: gap = max(0, n[1] - fare[1]); lines.append(f"Moving to the {fmt_money(*n)} fare costs {fmt_money(fare[0], round(change[1] + gap, 2))} in all: {fmt_money(fare[0], change[1])} fee and {fmt_money(fare[0], round(gap, 2))} fare difference.")
         bag = [c for c in said if re.search(r"(?i)\bbags?\b|baggage|carry-on", c)]
-        if bag and re.search(r"(?i)\bbags?\b|baggage|luggage", t): lines.append("Bags: " + "; ".join(bag).rstrip(".") + ".")
+        none = re.search(r"(?i)\b(?:0|no|zero) (?:free )?(?:checked|hold) (?:bags?|baggage|luggage)", t)
+        if none: lines.append("No checked bag is included.")
+        elif bag and re.search(r"(?i)\bbags?\b|baggage|luggage", t): lines.append("Bags: " + "; ".join(bag).rstrip(".") + ".")
         if refundable is None and not law: missing.append("whether the fare is refundable")
     if law: refundable = True
+    if bare: lines = [re.sub(r" +", " ", x) for x in lines]
     v = "Refundable" if refundable else "Not refundable" if refundable is False else "Rules found"
     return _out(row[0] if row else None, refundable, change, cancel, rules, src, v, " ".join(lines), 0.85 if not missing else 0.7, missing, back)
 

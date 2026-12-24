@@ -84,7 +84,29 @@ RECON = [
  ("Invoice 501 is $1,000. A credit note of $150 was issued. We paid $850. Is it settled?", True, None),
  ("Invoice 501 is $1,000. A credit note of $150 was issued. We paid $900. Is it settled?", False, "$900.00"),
 ]
+
+VARIANTS = [  # (run, question, verdict or reconciled, words in the answer)
+ (audit, "Which document must the supplier furnish and by when? Supplier shall submit the safety file by 3 March 2026. Buyer shall pay within 30 days of invoice. Audit as of 1 March 2026.", "Obligation found", "safety file by 3 March 2026"),
+ (audit, "Klausul 2: 'Penjual wajib mengirim barang; Pembeli wajib membayar dalam 21 hari kerja setelah barang diterima.' Siapa yang membayar dan sejak kapan?", "Obligation found", "21 hari kerja"),
+ (cost, "Monthly fee AUD 200,000. Service credit is 4% of the monthly fee for each full day of outage, capped at 20% of the monthly fee. What is owed for an outage of 3 days or 10 days?", "Non-compliant", "3 days: AUD 24,000 owed; 10 days: AUD 40,000"),
+ (cost, "Coles Group had a cyber incident on 2 March 2026 that suspended online ordering. Customer personal information was accessed. Which regulator reports are due and when?", "Reports due", "by 5 March 2026"),
+ (cost, "A supplier to Coles had a cyber incident on 2 March 2026 in Australia. Which regulator reports are due?", "Unclear", "only if it is the responsible entity"),
+ (reconcile, "Reconcile INV-31 ($1,100.00 incl. 10% GST) against GL-88 ($1,000.00) and PO-31 (20 units @ $50.00 + 10% GST = $1,100.00).", False, "$100.00"),
+ (reconcile, "Reconcile INV-31 ($1,100.00 incl. 10% GST) against GL-88 ($1,100.00) and PO-31 (20 units @ $50.00 + 10% GST = $1,100.00).", True, "None"),
+ (reconcile, "Three-way match INV-7 (50x lamps @ $8.00 = $400.00 + $20.00 freight = $420.00) against PO-7 (50x @ $8.00 = $400.00 + $20.00 freight = $420.00) and GRN-7 (50 intact).", True, "None"),
+ (reconcile, "Three-way match INV-7 (50x lamps @ $8.00 = $400.00 + $20.00 freight = $420.00) against PO-7 (50x @ $8.00 = $400.00 + $20.00 freight = $420.00) and GRN-7 (45 intact; 5 broken units rejected).", False, "45 accepted"),
+ (reconcile, "INV-60 (Acme): reconcile 4 units at $25.00 plus 10% tax against ledger payment $110.00.", True, "None"),
+ (reconcile, "INV-60 (Acme): reconcile 4 units at $25.00 plus 10% tax against ledger payment $100.00.", False, "$10.00"),
+ (reconcile, "Invoice INV-9: net USD 500.00, tax 10%, total USD 550.00. The ledger shows two receipts against INV-9, each of USD 275.00. Does it reconcile?", True, "None"),
+ (reconcile, "Invoice INV-9: net USD 500.00, tax 10%, total USD 550.00. The ledger shows two receipts against INV-9, each of USD 550.00. Does it reconcile?", False, "USD 550.00"),
+ (reconcile, "Compare invoice QX-2 with ledger AP-JUN. Invoice QX-2 is CAD 300. AP-JUN includes posted D1 for 200 and posted D2 for 100. Only posted credits count.", True, "None"),
+ (reconcile, "Seller A quotes $12.00 per box of 10 pens; Seller B quotes $1.10 per single pen. Compare the unit price.", None, "$1.10 to $1.20"),
+ (reconcile, "Order placed 1 May 2026 for 10 x mugs, box at 4.00; 5 x plates, box at 6.00, due 9 May 2026. Invoice INV-5 was issued for 10 x mugs, box at 4.00; 5 x plates, box at 6.60, and is booked at a total of 73.00 EUR. Rules: price tolerance 1% per line.", False, "plates"),
+]
 bad = 0
+for run, q, v, w in VARIANTS:
+    r = run(q); got = r["reconciled"] if run is reconcile else r["verdict"]; s = r["discrepancy"] if run is reconcile else r.get("answer") or r["summary"]
+    if got != v or w not in s: bad += 1; print("FAIL", q, "\n  want", v, "|", w, "\n  got ", got, "|", s[:500])
 for run, cases in ((audit, CASES), (cost, COST)):
     for q, v, w in cases:
         r = run(q); s = r.get("answer") or r["summary"]
@@ -92,4 +114,4 @@ for run, cases in ((audit, CASES), (cost, COST)):
 for q, v, w in RECON:
     r = reconcile(q)
     if r["reconciled"] is not v or w and w not in r["discrepancy"]: bad += 1; print("FAIL", q, "\n  want", v, "|", w, "\n  got ", r["reconciled"], "|", r["explanation"][:400])
-n = len(CASES) + len(COST) + len(RECON); print(f"{n - bad}/{n} passed"); sys.exit(bool(bad))
+n = len(VARIANTS) + len(CASES) + len(COST) + len(RECON); print(f"{n - bad}/{n} passed"); sys.exit(bool(bad))

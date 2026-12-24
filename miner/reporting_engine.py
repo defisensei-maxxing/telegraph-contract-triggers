@@ -13,6 +13,10 @@ SRC = {
     "ndb": ("Privacy Act 1988, Part IIIC (s 26WH, 26WK)", "https://www.oaic.gov.au/privacy/notifiable-data-breaches/preventing-preparing-for-and-responding-to-data-breaches/data-breach-preparation-and-response/part-4-notifiable-data-breach-ndb-scheme"),
 }
 CITY = {"sydney": "Australia/Sydney", "melbourne": "Australia/Melbourne", "canberra": "Australia/Sydney", "hobart": "Australia/Hobart", "brisbane": "Australia/Brisbane", "adelaide": "Australia/Adelaide", "darwin": "Australia/Darwin", "perth": "Australia/Perth"}
+# Named in the Security of Critical Infrastructure (Definitions) Rules (LIN 21/039) 2021 as critical food and grocery assets.
+GROCER = r"\b(?:Woolworths|Coles|Aldi|Metcash)\b"
+GROCER_SRC = "https://www.cisc.gov.au/information-for-your-industry/food-and-grocery/legislation-regulation-and-compliance/soci-act-2018"
+STOPPED = r"(?i)\b(?:disrupt(?:ed|ing)|stopp(?:ed|ing)|suspend(?:ed|ing)|halt(?:ed|ing)|affecting|shut(?:ting)? down|knocked out|took down)\b[^.;]{0,80}\b(?:cent(?:re|er)s?|shopping|order(?:ing|s)|deliver\w+|operations?|services?|supply|stores?|systems?|production|payments?|warehouses?)\b|\b(?:shopping|order(?:ing|s)|deliver\w+|services?|stores?|cent(?:re|er)s?|warehouses?)\b[^.;]{0,30}(?:\((?:suspended|down|offline|stopped|recovering)\)|\b(?:was|were|is|are|been) (?:suspended|stopped|halted|disrupted|down|offline))"
 SYD, UTC = ZoneInfo("Australia/Sydney"), dt.timezone.utc
 NO = r"(?i)\b(?:no|not|never|without|isn't|wasn't|weren't|didn't|neither|nor|none)\b[^.;,]{0,45}$"
 
@@ -86,7 +90,9 @@ def check(text, **f):
             for m in list(at.values()) + [m for m, _ in reps]:
                 if m["timed"]: m["lo"] = m["hi"] = m["lo"].replace(tzinfo=z).astimezone(UTC).replace(tzinfo=None)
     ci = f.get("critical_infrastructure"); ci = said(t, r"critical[- ]infrastructure|SOCI\b", True) if ci is None else ci
+    g = re.search(rf"(?i:{GROCER})", t); grocer = bool(g) and not re.search(r"(?i)\b(?:supplier|vendor|provider|contractor)s? (?:to|of|for|used by) (?:\w+ ){0,3}$", t[:g.start()]); ci = True if ci is None and grocer else ci
     fin = f.get("apra_regulated"); fin = said(t, r"APRA[- ]regulated|regulated by APRA|(?<!data )(?<!food )banks?\b(?! account| detail| transfer)|insurer|insurance company|superannuation fund|super fund|RSE licensee|authori[sz]ed deposit", True) if fin is None else fin
+    if fin is None and re.search(r"(?i)\bsupermarket|\bgrocer", t): fin = False
     paid = f.get("ransom_paid"); paid = said(t, r"paid it\b|(?:have|has|had)(?: not|n't)(?: yet)? paid|paid (?:a |the |an )?(?:\w+ ){0,3}(?:ransom|extortion|demand|attackers?|hackers?)|ransom(?:ware)? (?:payment )?(?:was |had been )?(?:paid|made)|(?:ransom|extortion) payment|paid (?:the )?(?:AUD|A\$|\$|USD|US\$)[^.;]{0,30}(?:ransom|attackers?|hackers?)") if paid is None else paid
     pii = f.get("personal_information"); pii = said(t, r"personal (?:information|data|details)|(?:customer|patient|employee|staff|member|client|passenger|donor|citizen|subscriber)s?'? (?:records|data|details|information|accounts)|(?:passport|licence|medicare|tax file) numbers?|identity documents?") if pii is None else pii
     avail = f.get("availability_impact")
@@ -95,7 +101,8 @@ def check(text, **f):
     big = f.get("turnover_aud"); tm = re.search(r"(?i)(?:turnover|turns? over|turned over|revenue)[^.;]{0,40}?(?:AUD|A\$|\$)\s?([\d,.]+)\s?(billion|million|bn|m|k)?\b|(?:AUD|A\$|\$)\s?([\d,.]+)\s?(billion|million|bn|m|k)?\b[^.;]{0,25}(?:turnover|revenue)", t)
     if big is None and tm:
         n, u = (tm.group(1), tm.group(2)) if tm.group(1) else (tm.group(3), tm.group(4)); big = float(n.rstrip(".").replace(",", "")) * {"b": 1e9, "m": 1e6, "k": 1e3}.get((u or " ")[0].lower(), 1)
-    over = None if big is None else big > 3e6
+    over = (True if grocer else None) if big is None else big > 3e6
+    partly = avail is None and bool(re.search(STOPPED, t))
     if over is None and said(t, r"government agency|federal department|Department of"): gov = True
     else: gov = None
     state = bool(re.search(r"(?i)\b(?:NSW|New South Wales|Victorian?|Queensland|Tasmanian?|Western Australian?|South Australian?|Northern Territory|state|local|ACT) (?:government|council|health district|police)\b", t)); gov = None if state else gov
@@ -124,10 +131,10 @@ def check(text, **f):
     A = "when the entity became aware of the incident"
     if ci is not False:
         c12 = ci and avail if ci is not None else (None if avail is not False else False); q = ([] if ci else ["whether it is the responsible entity for a critical infrastructure asset"])
-        if avail is None: c12 = None; q = q + ["whether the incident materially disrupted an essential service"]
+        if avail is None: c12 = None; q = q + ["whether the incident materially disrupted an essential service, such as the supply of food"]
         if ci is None: rows.append({"rule": SRC["soci"][0], "report_to": "ASD (Australian Cyber Security Centre)", "report": "Critical infrastructure incident, 12 or 72 hours from awareness", "applies": None, "needs": q[:1], "source": SRC["soci"][1]}); need(q[0])
         elif avail is not False: row("soci", "ASD (Australian Cyber Security Centre)", "Critical cyber security incident", c12 if c12 is None else bool(c12), aware, 12, q, A)
-        if ci and not avail: row("soci", "ASD (Australian Cyber Security Centre)", "Other cyber security incident with a relevant impact", None, aware, 72, q or ["whether the incident affected the asset's integrity, reliability or confidentiality"], A)
+        if ci and not avail: row("soci", "ASD (Australian Cyber Security Centre)", "Other cyber security incident with a relevant impact", True if partly or pii else None, aware, 72, [] if partly or pii else q or ["whether the incident affected the asset's integrity, reliability or confidentiality"], A)
     if paid is not False and (paid or said(t, r"ransom\w*|extortion")):
         ok = True if over or ci else False if over is False and ci is False else None
         q = [] if paid else ["whether a ransom was paid"]
@@ -149,13 +156,25 @@ def check(text, **f):
     if not re.search(r"(?i)cyber|ransom|breach|hack|incident|attack|malware|outage|intrusion|unauthori[sz]ed|leak|stole|exposed|encrypted", t): return {"verdict": "Unclear", "answer": "This does not describe a cyber incident. Send who was hit, what happened and when they became aware.", "deadlines": [], "missing": ["the incident"], "checked_on": CHECKED}
     if re.search(r"\b(?:US|USA|UK|EU|United States|United Kingdom|Texas|California|London|Germany|France|India|Canada|New Zealand|Singapore)\b", t) and not re.search(rf"(?i)\bAustralia|\bAPRA\b|\bASD\b|ACSC|OAIC|SOCI\b|\b(?:{'|'.join(CITY)})\b|\bA[CEW][SD]?[SD]?T\b|\bAUD\b", t):
         return {"verdict": "Unclear", "answer": "This covers Australian reporting rules only, and nothing in the text links the entity to Australia.", "deadlines": [], "missing": ["whether the entity carries on business in Australia"], "checked_on": CHECKED}
+    # With no stated moment of awareness, a date given for the incident or its disclosure shows what the deadlines would be.
+    day = None if aware else next((m["day"] for m in ([at["start"]] if "start" in at else []) + [m for m, w in reps if not w] + T.moments(t)), None)
+    def soon(r):
+        n = re.match(r"(\d+) (\S+)", r.get("limit", ""))
+        if not day or not n or "aware" not in r["clock_starts"]: return ""
+        lo = day + dt.timedelta(days=int(n.group(1)) if n.group(2) == "calendar" else int(n.group(1)) // 24); on = lambda d: f"{d.day} {d:%B %Y}"
+        return f" (if it became aware on {on(day)}: " + (f"by {on(lo)})" if n.group(2) == "calendar" else f"by {on(lo)}, at the same time of day)" if int(n.group(1)) % 24 == 0 else f"on {on(lo)} or {on(lo + dt.timedelta(1))}, depending on the time of day)")
     def line(r):
         if r.get("due"): d = dt.datetime.fromisoformat(r["due"].rstrip("Z")); w = f"by {show(d, 'T' in r['due'], r['due'].endswith('Z'))}"
-        elif r.get("due_date"): w = f"{r['working'].split(' from')[0]} from the exact time of day, so on {show(dt.datetime.fromisoformat(r['due_date']), False)} or the next day"
-        else: w = f"within {r['limit']} of {r['clock_starts'].replace('when ', 'the time ', 1)}"
-        return f"{r['report']}: {r['report_to']}, {w}" + (f" ({r['status']})" if r.get("status") else "")
+        elif r.get("due_date"): w = f"{r['working'].split(' from')[0]} from the exact time of day, so on {show(dt.datetime.fromisoformat(r['due_date']), False)}" + ("" if r["working"].startswith("72") or r["working"].startswith("24") else " or the next day")
+        elif "limit" in r: w = f"within {r['limit']} of {r['clock_starts'].replace('when ', 'the time ', 1)}" + soon(r)
+        else: w = "within 12 hours of becoming aware for a critical incident, or 72 hours for another incident with a relevant impact" if "12 or 72" in r["report"] else ""
+        return f"{r['report'].split(', 12 or')[0]}: {r['report_to']}" + (f", {w}" if w else "") + (f" ({r['status']})" if r.get("status") else "")
     maybe = [r for r in live if r["applies"] is None]
+    def cond(r): return " and ".join(re.sub(r"^whether (?:the )?", lambda m: "the " if m.group(0).endswith("the ") else "", x) for x in r["needs"])
     ans = ("Due: " + "; ".join(line(r) for r in sure) + "." if sure else "No report is confirmed as due on the facts given.")
-    if maybe: ans += " May also apply: " + "; ".join(f"{r['report']} ({r['report_to']})" for r in maybe) + "."
+    if maybe: ans += (" Also due if a condition is met: " if sure else " These are due if the condition is met: ") + "; ".join(f"{line(r)}, only if {cond(r)}" for r in maybe) + "."
+    if ci and grocer: ans += f" {g.group(0)} is named in the federal rules as a critical food and grocery business, so ASD reporting covers it for its critical assets."; sure and live[0].update(asset_source=GROCER_SRC)
+    if any("then" in r for r in live): ans += " If serious harm to people is likely, the OAIC and those people must be told as soon as practicable."
+    if len(set(re.findall(r"(?i)\b\d+ (?:hours|days)\b", t))) > 1 and re.search(r"(?i)\blasts?\b", t): ans += " These clocks run from awareness, not from how long the disruption lasts, so they are the same for each length; a longer disruption to supply makes the 12-hour report more likely."
     late = [r for r in sure if str(r.get("status", "")).startswith("late")]
     return {"verdict": "Late" if late else "Reports due" if sure else "Unclear", "answer": ans, "deadlines": live, "missing": miss, "checked_on": CHECKED, "basis": "Rules read from the linked official pages. Dates computed in code. Not legal advice."}

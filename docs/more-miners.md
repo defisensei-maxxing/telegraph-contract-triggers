@@ -8,7 +8,7 @@ Requests are logged, so send example data only.
 
 | Route | Intent | It answers | What it relies on |
 | --- | --- | --- | --- |
-| `/return-policy` | `RETURN_POLICY_VERIFY_GENERAL` | Can this still go back, by when, at what fee? | The policy in the request, or 18 retailers' published pages |
+| `/return-policy` | `RETURN_POLICY_VERIFY_GENERAL` | Can this still go back, by when, at what fee? | The policy in the request, or 22 shops' and services' published pages |
 | `/delivery-window` | `DELIVERY_WINDOW_VERIFY_GENERAL` | When was it due, and was it late? | The promise in the request, or carriers' published times |
 | `/fare-rules` | `FARE_RULE_VERIFY_GENERAL` | Is this air ticket refundable, and what does a change cost? | The rules in the request, 15 published fares, US DOT refund rules |
 | `/server-uptime` | `SERVER_UPTIME_MONITOR_GENERAL` | Is this site up right now, and if not, why? | Three live requests from London |
@@ -37,4 +37,4 @@ Requests are logged, so send example data only.
 - **DKIM selectors cannot be listed.** Common ones are tried, so "no key found" does not prove there is none.
 - **Only CVSS v3 is given as the score.** If a CVE has only a v2 or v4 score, the score field is empty and the text says so.
 
-Tests: `python3 miner/test_checks.py`, 137 written cases. The three live checks are tested with stand-ins for the network.
+Tests: `python3 miner/test_checks.py`, 157 written cases. The three live checks are tested with stand-ins for the network.

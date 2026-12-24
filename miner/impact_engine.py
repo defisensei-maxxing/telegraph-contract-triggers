@@ -72,6 +72,20 @@ def delay_damages(sents, h):
         return {"currency": c, "amount": got, "cap": cap, "working": (f"after {name(free)} of grace, " if free else "") + f"{k} {parts[2].lower()}{'' if k == 1 else 's'} x {fmt(c, each)} = {fmt(c, raw)}" + (f", held at the {fmt(c, cap)} cap" if cap is not None and raw > cap else "")}
     return None
 
+def time_credit(terms, h):
+    """A credit of so much per cent of the fee for each hour, day or week of outage, up to the credit cap."""
+    for s in terms:
+        m = re.search(r"(?i)(\d+(?:\.\d+)?)\s?% of (?:the |its )?(?:total )?(?:monthly )?(?:fees?|charges?)\b[^.;%]{0,20}?\b(?:for each|for every|per|each|every)\s+(full |started |part |whole |complete )?(?:\w+ )?(day|week)\b", s)
+        if not m or not re.search(r"(?i)credit|rebate|refund", s) or re.search(r"(?i)\bbelow\b", s): continue
+        fee = T.fee_of(" ".join(terms))
+        if not fee: return {"missing": "the monthly fee"}
+        rate, how, unit = float(m.group(1)), (m.group(2) or "").strip().lower(), m.group(3).lower(); q = h / {"hour": 1, "day": 24, "week": 168}[unit]
+        if q != int(q) and not how: return {"missing": f"whether a part {unit} of outage counts"}
+        k = int(-q // 1 * -1) if how in ("started", "part") else int(q); raw = k * rate / 100 * fee[1]; lim = credit_cap(terms)
+        top = None if not lim else lim["amount"] if "amount" in lim else lim["percent_of_fee"] / 100 * fee[1]; got = raw if top is None else min(raw, top)
+        return {"currency": fee[0], "amount": round(got, 2), "working": f"{k} {unit}{'' if k == 1 else 's'} x {rate:g}% of {fmt(fee[0], fee[1])} = {fmt(fee[0], raw)}" + (f", held at the {fmt(fee[0], top)} cap" if top is not None and raw > top else "")}
+    return None
+
 def exit_right(term, h):
     """A plain 'may terminate if an outage lasts longer than 14 days' rule, or None when the clause needs the full calculator."""
     m = re.search(rf"(?i)\b(longer than|more than|exceed\w*|over|at least)\s+{LEN}", term) or re.search(rf"(?i)\b(?:lasts?|continues? for)\s+()(?:for )?{LEN}\s+or (?:more|longer)", term)
@@ -125,7 +139,10 @@ def supplier(label, text, spans, month, context=""):
     gone = next((s for s in terms if re.search(r"(?i)\b(?:exclud\w+|not (?:be )?liable for|no liability for)\b[^.;]{0,60}\b(?:revenue|profits?|sales|indirect|consequential)", s)), None)
     for h in spans:
         r = {"length": name(h), "hours": h, "lines": []}; owed = {}
-        if re.search(r"(?i)credit|rebate|refund", cred) and re.search(r"\d", cred):
+        tc = time_credit(terms, h)
+        if tc and tc.get("missing"): need(tc["missing"])
+        elif tc: owed["service credit"] = (tc["currency"], tc["amount"]); r["service_credit"] = {k: tc[k] for k in ("currency", "amount")}; r["lines"].append(f"Service credit: {fmt(tc['currency'], tc['amount'])} ({tc['working']}).")
+        elif re.search(r"(?i)credit|rebate|refund", cred) and re.search(r"\d", cred):
             if h > days * 24: need(f"how the {name(h)} outage splits across months, because credits are worked out monthly")
             else:
                 a = T.triggers(f"{cred} In {dt.date(*(month or (2026, 11)), 1):%B %Y} the service was down for {h:g} hours. What service credit is due?")

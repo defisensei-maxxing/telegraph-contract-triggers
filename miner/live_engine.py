@@ -61,7 +61,45 @@ def _try(scheme, host, port, path):
     except ConnectionRefusedError: return {"error": "the connection was refused", "kind": "refused"}
     except (OSError, http.client.HTTPException) as e: return {"error": f"the connection failed ({type(e).__name__})", "kind": "error"}
 
+def sample_stat(text):
+    """A percentile, median or mean of timings listed in the text, for the region asked about. None if there is no list."""
+    groups = [(m.group(1), [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", m.group(2))]) for m in re.finditer(r"[\"']?([A-Za-z][\w .()/-]{1,60}?)[\"']?\s*[:=]\s*\[([\d\s.,-]+)\]", text)]
+    groups = [g for g in groups if len(g[1]) > 1]; ask = text[:text.index("[")] if "[" in text else text
+    p = re.search(r"(?i)\bp(\d{2}(?:\.\d+)?)\b|\b(\d{1,2}(?:\.\d+)?)(?:st|nd|rd|th)[- ]percentile", ask); other = re.search(r"(?i)\b(median|average|mean|max(?:imum)?|min(?:imum)?|slowest|fastest)\b", ask)
+    if not groups or not (p or other): return None
+    head = re.split(r"[{\[]", text)[0].lower(); named = [g for g in groups if g[0].lower() in head] or [g for g in groups if re.sub(r"\s*\(.*", "", g[0]).lower() in head]
+    if len(named) != 1 and len(groups) > 1: return _up("Unclear", None, None, "The text lists more than one sample and does not say which one to use.", 0.4, missing=["which region or sample"])
+    label, v = (named or groups)[0]; v = sorted(v); n = len(v); unit = " ms" if re.search(r"(?i)\bms\b|millisecond", text) else " s" if re.search(r"(?i)\bseconds?\b", text) else ""
+    if p:
+        q = float(p.group(1) or p.group(2)); k = max(1, -int(-(q * n / 100) // 1)); x = v[k - 1]; how = f"nearest rank: position {k} of {n} sorted values"; what = f"p{q:g}"
+    else:
+        w = other.group(1).lower(); what = w; how = f"{n} values"
+        x = (v[(n - 1) // 2] + v[n // 2]) / 2 if w == "median" else sum(v) / n if w in ("average", "mean") else v[-1] if w[:3] == "max" or w == "slowest" else v[0]
+    r = _up("Computed", None, None, f"The {what} for {label} is {round(x, 2):g}{unit} ({how}). The sample runs from {v[0]:g} to {v[-1]:g}{unit}. This comes from the figures in the request; no live check was made.", 0.95)
+    return {**r, "value": round(x, 2), "sample_size": n}
+
+def past_date(text):
+    """A date before today that the question asks about, or None."""
+    from dates import found_dates, say
+    today = dt.datetime.now(dt.timezone.utc).date(); t = re.sub(r"https?://\S+", " ", text)
+    if not re.search(r"(?i)\b(?:did|was|were|had|on|yesterday|as of|between)\b|\d{4}-\d\d-\d\d", t): return None
+    if re.search(r"(?i)\b(?:last|past|yesterday|previous) (?:night|week|month|year|\d+ (?:hours|days))\b|\byesterday\b", t): return "the period you ask about"
+    d = next((d for *_, d, given in found_dates(t, today) if given and d < today), None)
+    return say(d) if d else None
+
 def check_uptime(text, probes=3):
+    s = sample_stat(text)
+    if s: return s
+    r = _check_uptime(text, probes); d = past_date(text) if r["checked_at"] else None
+    if d:
+        r["answer"] = f"A live check cannot confirm what happened on {d}; only a monitoring record from then can. What it shows now: " + r["answer"] if d != "the period you ask about" else "A live check cannot confirm the past; only a monitoring record from then can. What it shows now: " + r["answer"]
+        r["missing"] = [*r["missing"], "a monitoring record for the date asked about"]
+        if re.search(r"(?i)^\W*(?:did|was|were|had)\b", text.strip()): r["verdict"], r["is_up"], r["confidence"] = "Unclear", None, 0.5
+    if r["timings_ms"] and re.search(r"(?i)timing|\btls\b|\bconnect\b|latency|numbers|phase|breakdown", text):
+        r["answer"] += " Timings: " + ", ".join(f"{k.replace('_', ' ').replace('dns', 'DNS').replace('tls', 'TLS')} {v} ms" for k, v in r["timings_ms"].items()) + f", total {r['response_ms']} ms."
+    return r
+
+def _check_uptime(text, probes=3):
     m = re.search(rf"(?i)\b(https?)://({HOST}|\d{{1,3}}(?:\.\d{{1,3}}){{3}}|\[[0-9a-f:]+\]|localhost)(?::(\d+))?(/[^\s\"'<>)\]]*)?", text)
     if m: scheme, host, port, path = m.group(1).lower(), m.group(2).lower().strip("[]"), int(m.group(3) or 0), (m.group(4) or "/").rstrip(".,;?!") or "/"
     else:
@@ -131,7 +169,52 @@ def spf_lookups(rec, depth=0, seen=None):
 
 SELECTORS = ["google", "selector1", "selector2", "default", "k1", "k2", "s1", "s2", "dkim", "mail", "smtp", "mxvault", "zoho", "protonmail", "fm1"]
 
+BRANDS = {"instagram": ["instagram.com", "mail.instagram.com"], "facebook": ["facebook.com", "facebookmail.com"], "microsoft": ["microsoft.com", "office.com", "outlook.com"], "office 365": ["microsoft.com", "office.com"], "google": ["google.com"], "gmail": ["google.com"], "apple": ["apple.com"], "icloud": ["apple.com", "icloud.com"], "paypal": ["paypal.com"], "amazon": ["amazon.com", "amazon.co.uk"], "netflix": ["netflix.com"],
+          "linkedin": ["linkedin.com"], "docusign": ["docusign.com", "docusign.net"], "dropbox": ["dropbox.com", "dropboxmail.com"], "github": ["github.com"], "whatsapp": ["whatsapp.com"], "coinbase": ["coinbase.com"], "binance": ["binance.com"], "chase": ["chase.com"], "wells fargo": ["wellsfargo.com"], "dhl": ["dhl.com"], "fedex": ["fedex.com"], "ups": ["ups.com"], "usps": ["usps.com"], "hsbc": ["hsbc.com", "hsbc.co.uk"], "barclays": ["barclays.co.uk", "barclays.com"]}
+LURE = [(r"log ?in|sign ?in|password|credential", "asks for a sign-in"), (r"confirm your identity|verify your (?:identity|account)", "asks to confirm an identity"), (r"download|attachment|open the", "asks to open or download something"), (r"wire|payment|invoice|gift cards?|bank details|transfer", "asks for money or payment details"),
+        (r"urgent|immediately|avoid (?:deletion|suspension|closure)|flagged|suspend\w*|within \d+ hours|quota|maintain service", "presses for quick action")]
+
+def triage(text):
+    """Is a described message genuine? Reads the sender's domain, the name shown and the SPF, DKIM and DMARC results. None if no message is described."""
+    t = re.sub(r"\s+", " ", text); frm = re.search(rf"(?i)[\w.+-]+@({HOST})", t)
+    res = {m.group(1).lower(): m.group(2).lower() for m in re.finditer(r"(?i)\b(spf|dkim|dmarc)\b\s*(?:=|:|is |was |shows? |result |check )?\s*\(?(pass|fail|softfail|none|neutral)\w*", t)}
+    for m in re.finditer(r"(?i)\b(spf|dkim|dmarc)(?:,? (?:and|&) |, )(spf|dkim|dmarc)(?:,? and (dmarc))? (?:both |all )?(?:are |is )?(pass|fail)\w*", t):
+        for k in m.groups()[:3]:
+            if k: res[k.lower()] = m.group(4).lower()
+    if not frm or not re.search(r"(?i)\b(?:e-?mail|message|sender|display name|from)\b", t) or not (re.search(r"(?i)display name|the body|says|asks you|link points|claims to be|pretend|is this (?:a )?(?:spoof|phish|legit|genuine|real|scam)|threat|suspicious|lookalike|receives an e?-?mail", t)): return None
+    dom = frm.group(1).lower(); shown = " ".join(re.findall(r"(?i)display name (?:is |of |reads |shows )?['\"“]([^'\"”]{2,60})|from:? ['\"“]([^'\"”@]{2,60})['\"”]", t) and [x for m in re.findall(r"(?i)display name (?:is |of |reads |shows )?['\"“]([^'\"”]{2,60})|from:? ['\"“]([^'\"”@]{2,60})['\"”]", t) for x in m if x])
+    real = lambda ds: any(dom == d or dom.endswith("." + d) for d in ds)
+    flat = re.sub(r"[^a-z0-9]", "", dom.rsplit(".", 1)[0].replace("0", "o").replace("1", "l")); brand = next((b for b in BRANDS if re.search(rf"(?i)\b{b}\b", shown) or b.replace(" ", "") in flat), None)
+    said = re.search(rf"(?i)\breal\b[^.]{{0,60}}?(?:from|is|use)\s+['\"“]?({HOST})", t); owners = [said.group(1).lower()] if said else BRANDS.get(brand, []); fake = bool(owners) and not real(owners) or bool(re.search(r"(?i)\blookalike|look-alike", t)) and not real(owners)
+    lures = [w for r, w in LURE if re.search(rf"(?i)\b(?:{r})\b", t)]; bad = [k.upper() for k in ("spf", "dkim", "dmarc") if res.get(k) in ("fail", "softfail")]; ok = [k.upper() for k in ("spf", "dkim", "dmarc") if res.get(k) == "pass"]
+    links = [h for h in hosts(re.sub(r"[\w.+-]+@\S+", " ", t)) if h != dom and not (owners and any(h == o or h.endswith("." + o) for o in owners))]
+    why = []; who = (brand or "the brand").title() if brand else "the organisation it names"
+    if fake:
+        why.append(f"{dom} is not {who}'s domain" + (f" ({owners[0]})" if owners else "") + ", it only contains the name")
+        if ok: why.append(f"{' and '.join(ok)} passing proves only that the mail was sent with the approval of whoever controls {dom}, not that {who} sent it")
+        if lures: why.append("the message " + " and ".join(lures[:3]))
+        exact = f" It is a lookalike domain with a borrowed display name, which is impersonation, rather than forgery of {owners[0] if owners else 'the real domain'} itself."
+        v, act, conf = "Phishing", f"Treat it as phishing. Do not click, reply or sign in. Report it, block {dom}, and open {who}'s site or app yourself to check the account. If anyone entered a password, change it and turn on two-step sign-in.", 0.95
+        a = f"Treat this as phishing: {why[0]}." + (f" {why[1][0].upper() + why[1][1:]}." if len(why) > 1 else "") + (f" Also, {why[2]}." if len(why) > 2 else "") + exact + " " + act.split(". ", 1)[1]
+    elif bad:
+        dm = res.get("dmarc") in ("fail",)
+        a = f"Treat this as {'probably spoofed' if dm else 'suspicious'}: high risk until checked. The address shows {dom}, but {' and '.join(bad)} failed" + (f", so the mail is not proven to come from {dom}" if dm else "") + "."
+        if ok and dm: a += f" {' and '.join(ok)} passing does not rescue it: with DMARC failing, the domain that passed does not match the one shown in From, or the check would have succeeded." if "SPF" in ok else ""
+        a += " A display name, address or link that looks right can be forged, so a match is not proof." + (f" The message also {' and '.join(lures[:2])}." if lures else "") + f" Forwarding or a faulty mail set-up can cause the same result, so it is not certain. Do not open the file or link; go to {dom} by typing the address, or call the number on your card or contract, and report the message."
+        v, conf = "Suspicious", 0.9; act = "Do not open it; verify by a known channel and report it."
+    elif ok and "DMARC" in ok:
+        a = f"The mail is authenticated as coming from {dom}: {' and '.join(ok)} passed." + (f" That is {who}'s own domain." if owners else " That shows the domain is genuine, not that its owner can be trusted.") + (f" The message {' and '.join(lures[:2])}, so still open the site yourself instead of using its link." if lures else ""); v, conf, act = "Authenticated", 0.8, "Check the domain is the one you expect."
+    else: return None
+    r = _mail(v, dom, None, {"message_results": res or None, "impersonates": brand if fake else None, "real_domains": owners or None}, a, conf); r["sources"] = ["the message described in the request"]; r["action"] = act; return r
+
 def check_email(text):
+    x = triage(text)
+    if x: return x
+    r = _check_email(text); p = r.get("dmarc_policy")
+    if r["lookup_ok"] and re.search(r"(?i)dmarc policy", text): r["answer"] = (f"The DMARC policy of {r['domain']} is {p}. " if p else f"{r['domain']} has no working DMARC policy. ") + r["answer"]
+    return r
+
+def _check_email(text):
     hdr = re.search(r"(?i)\b(spf|dkim|dmarc)\s*=\s*(pass|fail|softfail|none|neutral|permerror|temperror|quarantine|reject)", text)
     hs = [h for h in hosts(text) if not re.search(FILE, h)]; frm = re.search(rf"(?im)^\s*from:.*?@({HOST})", text) or re.search(rf"(?i)[\w.+-]+@({HOST})", text)
     if not hs: return _mail("Unclear", None, None, {}, "No email domain was given.", 0.3, missing=["the domain to check"])
