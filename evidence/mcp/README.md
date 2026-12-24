@@ -56,8 +56,33 @@ A third question, on response and resolution times, was refused for both Miners 
 this Intent takes only `service` and `period`. So an SLA question sent this way must name the service and the
 month in its own wording. We wrote the questions, so this is a check of our own work and not an independent test.
 
-The contract trigger Miner (#6893) was still queued, so its questions in `day2-calls.json` wait for a later run.
+The contract trigger Miner (#6893) was still queued on this date. Its questions were sent on day 3.
 
 ## Run it again
 
 `TELEGRAPH_PRIVATE_KEY=<testnet key with escrow> node run.mjs day1-calls.json results.json`
+
+## Day 3: 24 December 2026, 13:15 to 13:18 UTC
+
+`sensei-contract-triggers` (#6893), `sensei-disruption-cost` (#7040) and `sensei-cve-lookup` (#7073) were active, so they
+could be asked through Telegraph for the first time. 8 answers, 0.08 test USDC. Receipts are in `day3-signals.json`.
+
+| Question | Correct answer | Miner | Its answer |
+|---|---|---|---|
+| Credit for 3 hours down | 10%, USD 1,800 | #6893 | USD 1,800 [0x4201b0db](https://devnode.telegraphprotocol.com/engine/v1/signal/0x4201b0dbf7bd01ad9c917944805d88ef1513a093e8cb1e5cd9f389f444f8b164) |
+| Claim within 10 business days of 24 Nov, sent 10 Dec | Late by 2 days, due 8 Dec | #6893 | Same [0xef33b256](https://devnode.telegraphprotocol.com/engine/v1/signal/0xef33b2560128325e1eb23edd60a909aff6e3309b2af5011031f205571199d6b7) |
+| Report within 24 hours of 6 pm AEDT, 12 Nov; sent 9 am UTC, 13 Nov | Late by 2 hours, due 07:00 UTC | #6893 | Same [0xbd5342e1](https://devnode.telegraphprotocol.com/engine/v1/signal/0xbd5342e1f3bf1b12d71246f4123386bfda6737bc417508761b2ac98963fe1e37) |
+| Terminate after two consecutive months under 99.5% | Yes, October and November | #6893 | Yes [0x7d49dcf0](https://devnode.telegraphprotocol.com/engine/v1/signal/0x7d49dcf0ce3ab48096857216631e44a674b423e81ac018d89fd9704b4d8e5424) |
+| Recover USD 310,000 under a cap of 125% of annual fees | USD 270,000 | #6893 | USD 270,000 [0x2a6f9293](https://devnode.telegraphprotocol.com/engine/v1/signal/0x2a6f9293bb0949a74bd744bc4215f5083edfe320c310bae16eb7185ae2c23cb7) |
+| Credits and exit for 24 hours, 7 days or 30 days | AUD 20,000 each time; exit only after 30 days | #7040 | Same [0xbb593a79](https://devnode.telegraphprotocol.com/engine/v1/signal/0xbb593a79c79e0210cd2a56169b6bfa24084ceaf34b523c72f081df216397e720) |
+| Delay damages of USD 12,000 a day after 2 days of grace, cap USD 60,000 | USD 0, 60,000 and 60,000 | #7040 | **Wrong for 24 hours**: USD 12,000, because it missed the grace period [0xfc4cbf54](https://devnode.telegraphprotocol.com/engine/v1/signal/0xfc4cbf5486c23055787157994ee3c2ac5e1fb84c0f1551f6ecabb598dcd056f2) |
+| CVSS score of CVE-2023-4863 | 8.8 | #7073 | 8.8, and known to be exploited [0xb69b200b](https://devnode.telegraphprotocol.com/engine/v1/signal/0xb69b200b263ba2a7b0cd59daba75fde6aa12b25abe82b83626d1c4e7ca478ec5) |
+
+The five questions to #6893 are the ones from day 1, so they can be compared with the two Miners asked then.
+
+What the run changed:
+
+1. The wrong answer above is fixed in the code, with a test for it.
+2. Five calls were refused before they reached a Miner, at no cost. `CONTRACT_OBLIGATION_AUDIT_GENERAL` takes only `contract`,
+   so questions for #7040 go in that field. `INVOICE_LEDGER_RECONCILE_GENERAL` needs both `invoice` and `ledger`. Our server
+   read only `ledger` when both came, which lost the invoice. That is fixed too, and the invoice question waits for a later run.

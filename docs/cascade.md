@@ -167,4 +167,4 @@ Send the invoice, purchase order and receipt, or an invoice list and a ledger. T
 
 `reconciled` is true, false or null. `discrepancies` lists each mismatch with its type and amount. A figure it cannot place is
 named in `missing`, and the set is then not called reconciled. It works only from the documents sent: it cannot look one up.
-Tests: 103 invented cases (`python3 miner/test_recon.py`).
+Tests: 107 invented cases (`python3 miner/test_recon.py`).

@@ -327,7 +327,7 @@ def check_cve(text):
          "known_exploited": bool(hit) if kev else None, "kev_added": hit.get("dateAdded") if hit else None, "epss": float(ep["epss"]) if ep else None, "published": info["published"], "summary": info["text"][:400]}
     a = f"{cve} has a CVSS v{d['cvss_version']} base score of {score:g} out of 10 ({band(score)}), from {pick[2]}." if pick else f"{cve} is published but has no CVSS v3 score" + (f"; its CVSS v{other[0]} score is {other[1][0]:g}, on a different scale." if other else " yet.")
     a += f" It is on CISA's list of vulnerabilities known to be exploited, added {hit['dateAdded']}, so patch it now whatever the score." if hit else " It is not on CISA's list of known exploited vulnerabilities." if kev else " CISA's exploited list could not be read."
-    if ep: a += f" EPSS puts the chance of exploitation in the next 30 days at {float(ep['epss']) * 100:.1f}%."
+    if ep: a += f" EPSS puts the chance of exploitation in the next 30 days at {'over 99.9' if float(ep['epss']) >= 0.9995 else format(float(ep['epss']) * 100, '.1f')}%."
     return _cve(band(score) if pick else "Unclear", cve, d, a, 0.95 if pick else 0.7, src, [] if pick else ["a CVSS v3 score, which has not been published"])
 
 def _cve(verdict, cve, d, answer, conf, sources=(), missing=()):

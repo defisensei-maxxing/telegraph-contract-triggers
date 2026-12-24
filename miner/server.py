@@ -43,6 +43,15 @@ def cost(text, contracts=None, lasts=None):
     x = audit(text)  # a single clause the cost calculator could not price
     return x if not r or x.get("engine", "").startswith("clause_") and x["verdict"] != "Unclear" else r
 
+def documents(body, c):
+    """Invoice, ledger, order and receipt as sent: one text, several texts, or JSON objects. No field that was sent is left out."""
+    parts = {k: v for k, v in body.items() if v and k not in ("query", "question", "prompt", "text", "contract")}
+    if len(parts) < 2 or not all(isinstance(v, str) for v in parts.values()): return c or (next(iter(parts.values())) if len(parts) == 1 and isinstance(next(iter(parts.values())), str) else body or "")
+    said = [c] if c and c not in parts.values() else []
+    for k, v in parts.items():
+        if not any(v.strip() in x for x in said): said.append(v if re.match(rf"(?i)\W*(?:{k}|PO\b|GRN\b|INV\b)", v) else f"{k.replace('_', ' ').capitalize()}: {v}")
+    return " ".join(x if x.rstrip().endswith((".", "?")) else x.rstrip() + "." for x in said)
+
 LOG_DIR = os.environ.get("MINER_LOG", "/var/log/contract-triggers")
 VERSION = "contract-triggers/1.0"
 MAX_CHARS = 20000
@@ -146,7 +155,7 @@ class H(BaseHTTPRequestHandler):
             c = c if isinstance(c, str) else json.dumps(c)
             more = [f"{k.replace('_', ' ')}: {body[k]}" for k in EXTRA[route] if isinstance(body.get(k), (str, int)) and str(body[k]).strip() and str(body[k]).lower() not in c.lower()]
             c = "\n".join([c] * bool(c) + more)
-        if route == "/invoice-match" and not c: c = body or ""  # the documents sent as JSON fields
+        if route == "/invoice-match": c = documents(body, c)
         self._answer(route, json.dumps(c) if isinstance(c, (list, dict)) else str(c))
 
 class Server(ThreadingHTTPServer):

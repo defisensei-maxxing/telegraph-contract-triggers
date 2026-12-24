@@ -53,8 +53,8 @@ def delay_damages(sents, h):
         else: parts = m and m.groups()
         if not m or not re.search(r"(?i)delay|late\b|liquidated|damages|penalt", s) or re.search(r"(?i)\bcredit", s): continue
         c, each = cash(parts[0]); unit = {"hour": 1, "day": 24, "week": 168}[parts[2].lower()]; q = h / unit
-        g = re.search(rf"(?i)\bgrace (?:period )?(?:of )?{LEN}|\bafter (?:the first |an initial ){LEN.replace('<n>', '<n2>').replace('<u>', '<u2>')}", " ".join(sents)); free = 0
-        if g: free = hours(g) if g.group("n") else float(NUM.get(g.group("n2").lower()) or g.group("n2")) * {"h": 1, "d": 24, "w": 168}[g.group("u2")[0].lower()]
+        g = re.search(rf"(?i)\b{LEN} (?:of )?grace\b", " ".join(sents)) or re.search(rf"(?i)\bgrace (?:period )?(?:of )?{LEN}|\bafter (?:the first |an initial ){LEN.replace('<n>', '<n2>').replace('<u>', '<u2>')}", " ".join(sents)); free = 0
+        if g: free = hours(g) if g.groupdict().get("n") else float(NUM.get(g.group("n2").lower()) or g.group("n2")) * {"h": 1, "d": 24, "w": 168}[g.group("u2")[0].lower()]
         q = max(0, h - free) / unit
         how = (parts[1] or "").strip().lower(); k = int(q) if how == "full" else -int(-q // 1) if how in ("started", "part") else q
         if k != int(k): return {"missing": f"whether a part {parts[2].lower()} of delay counts"}

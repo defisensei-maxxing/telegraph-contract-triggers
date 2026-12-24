@@ -1,0 +1,1358 @@
+{
+ "source": "https://devnode.telegraphprotocol.com/engine/v1/signal/<signal_hash>",
+ "run": "2026-12-24T13:15:58 to 2026-12-24T13:18:19 UTC, node run.mjs with day3-calls.json and day3-retry-calls.json",
+ "records": [
+  {
+   "signal_hash": "0x4201b0dbf7bd01ad9c917944805d88ef1513a093e8cb1e5cd9f389f444f8b164",
+   "kind": "direct_result",
+   "signal": {
+    "id": "2ddd699b-f425-41c7-b083-a38e67756bb3",
+    "signal_hash": "0x4201b0dbf7bd01ad9c917944805d88ef1513a093e8cb1e5cd9f389f444f8b164",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "53f1e8e1-85ab-4be3-81dc-ba873586daa9",
+    "created_at": "2026-12-24T13:15:58.903306Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%. The SLA is 99.95% uptime. The monthly fee is USD 18,000. In November 2026 the platform was down for 3 hours. What credit is owed?\"}",
+    "response": {
+     "answer": "Non-compliant: The provider missed the uptime level and owes a 10% service credit, which is USD 1,800 on a monthly fee of USD 18,000, because 3 h of downtime less 21.6 minutes gives 5 chargeable units of 30 minutes at 2% each.",
+     "as_of": "2026-12-24T13:15:58Z",
+     "clauses": [
+      "Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%.",
+      "The SLA is 99.95% uptime."
+     ],
+     "confidence": 0.92,
+     "engine": "trigger_credits",
+     "miner": "contract-triggers/1.0",
+     "missing": [],
+     "obligations": [
+      "Uptime for November 2026 (30 days = 43,200 minutes): 3 h down gives 99.5833% against 99.95%. The limit is 21.6 minutes of downtime, so it is 2 h 38.4 min over.",
+      "Service credit: 3 h of downtime less 21.6 minutes gives 5 chargeable units of 30 minutes at 2% each -> 10%, which is USD 1,800 on a monthly fee of USD 18,000."
+     ],
+     "reason": "The provider missed the uptime level and owes a 10% service credit, which is USD 1,800 on a monthly fee of USD 18,000, because 3 h of downtime less 21.6 minutes gives 5 chargeable units of 30 minutes at 2% each.",
+     "summary": "The provider missed the uptime level and owes a 10% service credit, which is USD 1,800 on a monthly fee of USD 18,000, because 3 h of downtime less 21.6 minutes gives 5 chargeable units of 30 minutes at 2% each.",
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-24T13:15:58.898203803Z"
+   },
+   "result": {
+    "id": "53f1e8e1-85ab-4be3-81dc-ba873586daa9",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:15:58.898751Z",
+    "signal_hash": "0x4201b0dbf7bd01ad9c917944805d88ef1513a093e8cb1e5cd9f389f444f8b164",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "0a169153b27b632bb8f034b736e5e80273660303a29b6575e0f1530f8973369f",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%. The SLA is 99.95% uptime. The monthly fee is USD 18,000. In November 2026 the platform was down for 3 hours. What credit is owed?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6893",
+     "subnet_name": "Sensei Contract Trigger Calculator",
+     "miner_slug": "sensei-contract-triggers",
+     "reasoning": "Intent: miner sensei-contract-triggers given by the caller\nMiner: The user is asking to audit a contract obligation related to service credits based on downtime. The Sensei Contract Trigger Calculator miner's /contract-triggers endpoint is designed for auditing contract obligations, including service credits, and explicitly lists CONTRACT_OBLIGATION_AUDIT_GENERAL as a supported intent. The provided 'contract' parameter contains the necessary contract text and status facts to fulfill the request.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Non-compliant: The provider missed the uptime level and owes a 10% service credit, which is USD 1,800 on a monthly fee of USD 18,000, because 3 h of downtime less 21.6 minutes gives 5 chargeable units of 30 minutes at 2% each.",
+      "as_of": "2026-12-24T13:15:58Z",
+      "clauses": [
+       "Service credits: 2% of the monthly fee for each full 30 minutes of downtime above the allowance, capped at 20%.",
+       "The SLA is 99.95% uptime."
+      ],
+      "confidence": 0.92,
+      "engine": "trigger_credits",
+      "miner": "contract-triggers/1.0",
+      "missing": [],
+      "obligations": [
+       "Uptime for November 2026 (30 days = 43,200 minutes): 3 h down gives 99.5833% against 99.95%. The limit is 21.6 minutes of downtime, so it is 2 h 38.4 min over.",
+       "Service credit: 3 h of downtime less 21.6 minutes gives 5 chargeable units of 30 minutes at 2% each -> 10%, which is USD 1,800 on a monthly fee of USD 18,000."
+      ],
+      "reason": "The provider missed the uptime level and owes a 10% service credit, which is USD 1,800 on a monthly fee of USD 18,000, because 3 h of downtime less 21.6 minutes gives 5 chargeable units of 30 minutes at 2% each.",
+      "summary": "The provider missed the uptime level and owes a 10% service credit, which is USD 1,800 on a monthly fee of USD 18,000, because 3 h of downtime less 21.6 minutes gives 5 chargeable units of 30 minutes at 2% each.",
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 1377,
+     "timestamp": "2026-12-24T13:15:58.898203803Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xef33b2560128325e1eb23edd60a909aff6e3309b2af5011031f205571199d6b7",
+   "kind": "direct_result",
+   "signal": {
+    "id": "57551066-8314-43c2-81c4-bb148400ac34",
+    "signal_hash": "0xef33b2560128325e1eb23edd60a909aff6e3309b2af5011031f205571199d6b7",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "ee31e59e-85a1-45e5-bf4d-5c6827ed377f",
+    "created_at": "2026-12-24T13:16:02.181574Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"A service credit must be claimed in writing within 10 business days of the outage or it is lost. The outage was on Tuesday 24 November 2026. The customer claimed on Thursday 10 December 2026. Was the claim in time?\"}",
+    "response": {
+     "answer": "Non-compliant: The credit claim was late by 2 days: it was due by 8 December 2026 and was given on 10 December 2026.",
+     "as_of": "2026-12-24T13:16:02Z",
+     "clauses": [
+      "A service credit must be claimed in writing within 10 business days of the outage or it is lost."
+     ],
+     "confidence": 0.9,
+     "engine": "trigger_notices",
+     "miner": "contract-triggers/1.0",
+     "missing": [],
+     "obligations": [
+      "Credit claim: due within 10 business days of the event (24 November 2026), so by 8 December 2026. Given on 10 December 2026: late by 2 days.",
+      "Weekends are left out. Public holidays are not known, so check any that fall in the period."
+     ],
+     "reason": "The credit claim was late by 2 days: it was due by 8 December 2026 and was given on 10 December 2026.",
+     "summary": "The credit claim was late by 2 days: it was due by 8 December 2026 and was given on 10 December 2026.",
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-24T13:16:02.178309755Z"
+   },
+   "result": {
+    "id": "ee31e59e-85a1-45e5-bf4d-5c6827ed377f",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:16:02.178825Z",
+    "signal_hash": "0xef33b2560128325e1eb23edd60a909aff6e3309b2af5011031f205571199d6b7",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "35abeb944e1548439d2576dabad274e6417a2344d7e318a38e7aef363b75acdb",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"A service credit must be claimed in writing within 10 business days of the outage or it is lost. The outage was on Tuesday 24 November 2026. The customer claimed on Thursday 10 December 2026. Was the claim in time?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6893",
+     "subnet_name": "Sensei Contract Trigger Calculator",
+     "miner_slug": "sensei-contract-triggers",
+     "reasoning": "Intent: miner sensei-contract-triggers given by the caller\nMiner: The user is asking to audit a contract obligation regarding a service credit claim deadline. The provided miner's endpoint '/contract-triggers' is described as serving the 'CONTRACT_OBLIGATION_AUDIT_GENERAL' intent and is designed to audit contract obligations, including deadlines and whether they were met. The 'contract' parameter is used to pass the contract text and status facts, which directly matches the user's question and the provided parameter value.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Non-compliant: The credit claim was late by 2 days: it was due by 8 December 2026 and was given on 10 December 2026.",
+      "as_of": "2026-12-24T13:16:02Z",
+      "clauses": [
+       "A service credit must be claimed in writing within 10 business days of the outage or it is lost."
+      ],
+      "confidence": 0.9,
+      "engine": "trigger_notices",
+      "miner": "contract-triggers/1.0",
+      "missing": [],
+      "obligations": [
+       "Credit claim: due within 10 business days of the event (24 November 2026), so by 8 December 2026. Given on 10 December 2026: late by 2 days.",
+       "Weekends are left out. Public holidays are not known, so check any that fall in the period."
+      ],
+      "reason": "The credit claim was late by 2 days: it was due by 8 December 2026 and was given on 10 December 2026.",
+      "summary": "The credit claim was late by 2 days: it was due by 8 December 2026 and was given on 10 December 2026.",
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 291,
+     "timestamp": "2026-12-24T13:16:02.178309755Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xbd5342e1f3bf1b12d71246f4123386bfda6737bc417508761b2ac98963fe1e37",
+   "kind": "direct_result",
+   "signal": {
+    "id": "99e19299-c0fe-4ea1-a553-3fe57534b7a7",
+    "signal_hash": "0xbd5342e1f3bf1b12d71246f4123386bfda6737bc417508761b2ac98963fe1e37",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "80bf07ca-efd8-4c78-91ed-9c46c7309684",
+    "created_at": "2026-12-24T13:16:08.368755Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The vendor must report a security incident within 24 hours of discovery. It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026. Was the report in time?\"}",
+    "response": {
+     "answer": "Non-compliant: The incident notice was late by 2 h: it was due by 07:00 UTC on 13 November 2026 and was given at 09:00 UTC on 13 November 2026.",
+     "as_of": "2026-12-24T13:16:08Z",
+     "clauses": [
+      "The vendor must report a security incident within 24 hours of discovery."
+     ],
+     "confidence": 0.9,
+     "engine": "trigger_notices",
+     "miner": "contract-triggers/1.0",
+     "missing": [],
+     "obligations": [
+      "Incident notice: due within 24 hours of the party became aware (07:00 on 12 November 2026), so by 07:00 on 13 November 2026. Given at 09:00 on 13 November 2026: late by 2 h.",
+      "Clock times are converted to UTC."
+     ],
+     "reason": "The incident notice was late by 2 h: it was due by 07:00 UTC on 13 November 2026 and was given at 09:00 UTC on 13 November 2026.",
+     "summary": "The incident notice was late by 2 h: it was due by 07:00 UTC on 13 November 2026 and was given at 09:00 UTC on 13 November 2026.",
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-24T13:16:08.364823371Z"
+   },
+   "result": {
+    "id": "80bf07ca-efd8-4c78-91ed-9c46c7309684",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:16:08.365313Z",
+    "signal_hash": "0xbd5342e1f3bf1b12d71246f4123386bfda6737bc417508761b2ac98963fe1e37",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "d76031a34c45205f15d6c34d297854134291f4bed35270ad583807f9cdba397b",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The vendor must report a security incident within 24 hours of discovery. It discovered the incident at 6 pm AEDT on 12 November 2026 and reported it at 9 am UTC on 13 November 2026. Was the report in time?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6893",
+     "subnet_name": "Sensei Contract Trigger Calculator",
+     "miner_slug": "sensei-contract-triggers",
+     "reasoning": "Intent: miner sensei-contract-triggers given by the caller\nMiner: The user is asking to audit a contract obligation regarding a security incident report deadline. The provided endpoint /contract-triggers is described as serving the CONTRACT_OBLIGATION_AUDIT_GENERAL intent and is designed to audit contract obligations, including deadlines, based on provided contract text and status facts. The 'contract' parameter in the request body directly accepts the contract text and status information, which matches the user's input.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Non-compliant: The incident notice was late by 2 h: it was due by 07:00 UTC on 13 November 2026 and was given at 09:00 UTC on 13 November 2026.",
+      "as_of": "2026-12-24T13:16:08Z",
+      "clauses": [
+       "The vendor must report a security incident within 24 hours of discovery."
+      ],
+      "confidence": 0.9,
+      "engine": "trigger_notices",
+      "miner": "contract-triggers/1.0",
+      "missing": [],
+      "obligations": [
+       "Incident notice: due within 24 hours of the party became aware (07:00 on 12 November 2026), so by 07:00 on 13 November 2026. Given at 09:00 on 13 November 2026: late by 2 h.",
+       "Clock times are converted to UTC."
+      ],
+      "reason": "The incident notice was late by 2 h: it was due by 07:00 UTC on 13 November 2026 and was given at 09:00 UTC on 13 November 2026.",
+      "summary": "The incident notice was late by 2 h: it was due by 07:00 UTC on 13 November 2026 and was given at 09:00 UTC on 13 November 2026.",
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 285,
+     "timestamp": "2026-12-24T13:16:08.364823371Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x7d49dcf0ce3ab48096857216631e44a674b423e81ac018d89fd9704b4d8e5424",
+   "kind": "direct_result",
+   "signal": {
+    "id": "17fd0496-24a4-44db-a9d3-55d5d9060bb8",
+    "signal_hash": "0x7d49dcf0ce3ab48096857216631e44a674b423e81ac018d89fd9704b4d8e5424",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "1ffeff7a-1aa9-47e2-bdc3-15972d98b92d",
+    "created_at": "2026-12-24T13:16:11.066754Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The customer may terminate if uptime is below 99.5% for two consecutive months. Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026. Has the right to terminate arisen?\"}",
+    "response": {
+     "answer": "Non-compliant: The right to terminate has arisen, because the longest run below 99.5% is 2 months and the clause needs 2 in a row.",
+     "as_of": "2026-12-24T13:16:10Z",
+     "clauses": [
+      "The customer may terminate if uptime is below 99.5% for two consecutive months.",
+      "Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026."
+     ],
+     "confidence": 0.9,
+     "engine": "trigger_termination",
+     "miner": "contract-triggers/1.0",
+     "missing": [],
+     "obligations": [
+      "August: 99.2%, below 99.5%.",
+      "September: 99.6%, not below 99.5%.",
+      "October: 99.4%, below 99.5%.",
+      "November: 99.1%, below 99.5%.",
+      "Termination test: the longest run below 99.5% is 2 months and the clause needs 2 in a row."
+     ],
+     "reason": "The right to terminate has arisen, because the longest run below 99.5% is 2 months and the clause needs 2 in a row.",
+     "summary": "The right to terminate has arisen, because the longest run below 99.5% is 2 months and the clause needs 2 in a row.",
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-24T13:16:11.063144062Z"
+   },
+   "result": {
+    "id": "1ffeff7a-1aa9-47e2-bdc3-15972d98b92d",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:16:11.063673Z",
+    "signal_hash": "0x7d49dcf0ce3ab48096857216631e44a674b423e81ac018d89fd9704b4d8e5424",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "4853a01fd532fa48884efb2a6d8219817f1dd88ba9f1802d88311056f3ffe808",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The customer may terminate if uptime is below 99.5% for two consecutive months. Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026. Has the right to terminate arisen?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6893",
+     "subnet_name": "Sensei Contract Trigger Calculator",
+     "miner_slug": "sensei-contract-triggers",
+     "reasoning": "Intent: miner sensei-contract-triggers given by the caller\nMiner: The user is asking to audit a contract obligation based on provided uptime data and a termination clause. The \"Sensei Contract Trigger Calculator\" miner has an endpoint `/contract-triggers` that is specifically designed for \"Audit the obligations in a contract excerpt, including service credits, notice and claim deadlines, termination rights and liability caps, and, when the text states what actually happened (deliveries, payments, downtime, purchases, notices with dates), decide whether each obligation was met, met late, is overdue or pending, with exact day counts and amounts.\" This endpoint directly matches the intent CONTRACT_OBLIGATION_AUDIT_GENERAL and the user's request. The `contract` parameter is populated with the provided contract text and status facts.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Non-compliant: The right to terminate has arisen, because the longest run below 99.5% is 2 months and the clause needs 2 in a row.",
+      "as_of": "2026-12-24T13:16:10Z",
+      "clauses": [
+       "The customer may terminate if uptime is below 99.5% for two consecutive months.",
+       "Uptime was 99.2% in August 2026, 99.6% in September 2026, 99.4% in October 2026 and 99.1% in November 2026."
+      ],
+      "confidence": 0.9,
+      "engine": "trigger_termination",
+      "miner": "contract-triggers/1.0",
+      "missing": [],
+      "obligations": [
+       "August: 99.2%, below 99.5%.",
+       "September: 99.6%, not below 99.5%.",
+       "October: 99.4%, below 99.5%.",
+       "November: 99.1%, below 99.5%.",
+       "Termination test: the longest run below 99.5% is 2 months and the clause needs 2 in a row."
+      ],
+      "reason": "The right to terminate has arisen, because the longest run below 99.5% is 2 months and the clause needs 2 in a row.",
+      "summary": "The right to terminate has arisen, because the longest run below 99.5% is 2 months and the clause needs 2 in a row.",
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 290,
+     "timestamp": "2026-12-24T13:16:11.063144062Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x2a6f9293bb0949a74bd744bc4215f5083edfe320c310bae16eb7185ae2c23cb7",
+   "kind": "direct_result",
+   "signal": {
+    "id": "c961d265-0aa9-460e-8e66-558fa00d4030",
+    "signal_hash": "0x2a6f9293bb0949a74bd744bc4215f5083edfe320c310bae16eb7185ae2c23cb7",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "faa2f94f-c711-42a6-8b90-741a4fc6ce6d",
+    "created_at": "2026-12-24T13:16:13.990361Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-contract-triggers",
+    "subnet_id": "6893",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The provider's total liability is capped at 125% of the annual fees. The monthly fee is USD 18,000. The customer's losses from the outage are USD 310,000. How much can the customer recover?\"}",
+    "response": {
+     "answer": "Non-compliant: At most USD 270,000 can be recovered. The cap is 125% of 12 months of fees (USD 270,000), so USD 40,000 of the USD 310,000 loss is not recoverable.",
+     "as_of": "2026-12-24T13:16:13Z",
+     "clauses": [
+      "The provider's total liability is capped at 125% of the annual fees."
+     ],
+     "confidence": 0.88,
+     "engine": "trigger_liability",
+     "miner": "contract-triggers/1.0",
+     "missing": [],
+     "obligations": [
+      "Cap: 125% of 12 months of fees = USD 270,000.",
+      "Loss of USD 310,000 against the cap: USD 270,000 recoverable."
+     ],
+     "reason": "At most USD 270,000 can be recovered. The cap is 125% of 12 months of fees (USD 270,000), so USD 40,000 of the USD 310,000 loss is not recoverable.",
+     "summary": "At most USD 270,000 can be recovered. The cap is 125% of 12 months of fees (USD 270,000), so USD 40,000 of the USD 310,000 loss is not recoverable.",
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-24T13:16:13.985528726Z"
+   },
+   "result": {
+    "id": "faa2f94f-c711-42a6-8b90-741a4fc6ce6d",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:16:13.986007Z",
+    "signal_hash": "0x2a6f9293bb0949a74bd744bc4215f5083edfe320c310bae16eb7185ae2c23cb7",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "3dc7daf0e67b161574e9998e409568ca09a17b7be4d3540205adc3b4bda61a00",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The provider's total liability is capped at 125% of the annual fees. The monthly fee is USD 18,000. The customer's losses from the outage are USD 310,000. How much can the customer recover?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6893",
+     "subnet_name": "Sensei Contract Trigger Calculator",
+     "miner_slug": "sensei-contract-triggers",
+     "reasoning": "Intent: miner sensei-contract-triggers given by the caller\nMiner: The user is asking a question about a contract's liability cap and potential recovery amount based on provided financial details. The endpoint /contract-triggers is described as serving the CONTRACT_OBLIGATION_AUDIT_GENERAL intent and is designed to audit contract obligations, including liability caps, and calculate amounts based on provided facts. The 'contract' parameter is used to pass the contract text and status facts, which directly matches the user's input.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Non-compliant: At most USD 270,000 can be recovered. The cap is 125% of 12 months of fees (USD 270,000), so USD 40,000 of the USD 310,000 loss is not recoverable.",
+      "as_of": "2026-12-24T13:16:13Z",
+      "clauses": [
+       "The provider's total liability is capped at 125% of the annual fees."
+      ],
+      "confidence": 0.88,
+      "engine": "trigger_liability",
+      "miner": "contract-triggers/1.0",
+      "missing": [],
+      "obligations": [
+       "Cap: 125% of 12 months of fees = USD 270,000.",
+       "Loss of USD 310,000 against the cap: USD 270,000 recoverable."
+      ],
+      "reason": "At most USD 270,000 can be recovered. The cap is 125% of 12 months of fees (USD 270,000), so USD 40,000 of the USD 310,000 loss is not recoverable.",
+      "summary": "At most USD 270,000 can be recovered. The cap is 125% of 12 months of fees (USD 270,000), so USD 40,000 of the USD 310,000 loss is not recoverable.",
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 288,
+     "timestamp": "2026-12-24T13:16:13.985528726Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xbb593a79c79e0210cd2a56169b6bfa24084ceaf34b523c72f081df216397e720",
+   "kind": "direct_result",
+   "signal": {
+    "id": "89b28e48-d0d7-4c77-bb6a-ce4556ca1167",
+    "signal_hash": "0xbb593a79c79e0210cd2a56169b6bfa24084ceaf34b523c72f081df216397e720",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "b3341a4e-422e-47d9-a6b3-fa64a4d6a101",
+    "created_at": "2026-12-24T13:18:12.518071Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"Monthly fee AUD 80,000. If uptime falls below 99.5% in a month the customer gets a 10% service credit; below 98% it gets a 25% service credit. The customer may terminate if an outage lasts more than 14 days. What is owed if the disruption lasts 24 hours, 7 days or 30 days?\"}",
+    "response": {
+     "as_of": "2026-12-24T13:18:12Z",
+     "assumptions": [
+      "The whole disruption falls in one 30-day month.",
+      "The disruption counts in full. Maintenance windows are not applied."
+     ],
+     "clauses": [
+      " If uptime falls below 99.5% in a month the customer gets a 10% service credit;",
+      " below 98% it gets a 25% service credit.",
+      " The customer may terminate if an outage lasts more than 14 days."
+     ],
+     "confidence": 0.9,
+     "miner": "disruption-cost/1.0",
+     "missing": [],
+     "obligations": [
+      "24 hours: Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 96.6667% is below 98%.",
+      "24 hours: The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 14 days.",
+      "7 days: Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 76.6667% is below 98%.",
+      "7 days: The right to terminate has not arisen, because the disruption lasted 7 days and the limit is 14 days.",
+      "30 days: Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 0% is below 98%.",
+      "30 days: The right to terminate has arisen, because the disruption lasted 30 days and the limit is 14 days."
+     ],
+     "providers": [
+      {
+       "by_length": [
+        {
+         "amount_owed": 20000,
+         "can_terminate": false,
+         "cap_reached": false,
+         "currency": "AUD",
+         "hours": 24,
+         "length": "24 hours"
+        },
+        {
+         "amount_owed": 20000,
+         "can_terminate": false,
+         "cap_reached": false,
+         "currency": "AUD",
+         "hours": 168,
+         "length": "7 days"
+        },
+        {
+         "amount_owed": 20000,
+         "can_terminate": true,
+         "cap_reached": false,
+         "currency": "AUD",
+         "hours": 720,
+         "length": "30 days"
+        }
+       ],
+       "caps": [],
+       "exclusions": [],
+       "missing": [],
+       "provider": "The supplier"
+      }
+     ],
+     "simulated": true,
+     "summary": "If the disruption lasts 24 hours: AUD 20,000 owed, and the customer cannot terminate yet; 7 days: AUD 20,000 owed, and the customer cannot terminate yet; 30 days: AUD 20,000 owed, and the customer can terminate.",
+     "suppliers": [
+      {
+       "assumptions": [
+        "The whole disruption falls in one 30-day month.",
+        "The disruption counts in full. Maintenance windows are not applied."
+       ],
+       "caps": [],
+       "exclusions": [],
+       "missing": [],
+       "scenarios": [
+        {
+         "can_terminate": false,
+         "hours": 24,
+         "length": "24 hours",
+         "lines": [
+          "Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 96.6667% is below 98%.",
+          "The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 14 days."
+         ],
+         "owed": {
+          "amount": 20000,
+          "currency": "AUD"
+         },
+         "service_credit": {
+          "amount": 20000,
+          "currency": "AUD"
+         }
+        },
+        {
+         "can_terminate": false,
+         "hours": 168,
+         "length": "7 days",
+         "lines": [
+          "Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 76.6667% is below 98%.",
+          "The right to terminate has not arisen, because the disruption lasted 7 days and the limit is 14 days."
+         ],
+         "owed": {
+          "amount": 20000,
+          "currency": "AUD"
+         },
+         "service_credit": {
+          "amount": 20000,
+          "currency": "AUD"
+         }
+        },
+        {
+         "can_terminate": true,
+         "hours": 720,
+         "length": "30 days",
+         "lines": [
+          "Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 0% is below 98%.",
+          "The right to terminate has arisen, because the disruption lasted 30 days and the limit is 14 days."
+         ],
+         "owed": {
+          "amount": 20000,
+          "currency": "AUD"
+         },
+         "service_credit": {
+          "amount": 20000,
+          "currency": "AUD"
+         }
+        }
+       ],
+       "supplier": "The supplier"
+      }
+     ],
+     "totals": [
+      {
+       "can_terminate": [],
+       "hours": 24,
+       "length": "24 hours",
+       "owed": [
+        {
+         "amount": 20000,
+         "currency": "AUD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [],
+       "hours": 168,
+       "length": "7 days",
+       "owed": [
+        {
+         "amount": 20000,
+         "currency": "AUD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [
+        "The supplier"
+       ],
+       "hours": 720,
+       "length": "30 days",
+       "owed": [
+        {
+         "amount": 20000,
+         "currency": "AUD"
+        }
+       ]
+      }
+     ],
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-24T13:18:12.513320698Z"
+   },
+   "result": {
+    "id": "b3341a4e-422e-47d9-a6b3-fa64a4d6a101",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:18:12.514048Z",
+    "signal_hash": "0xbb593a79c79e0210cd2a56169b6bfa24084ceaf34b523c72f081df216397e720",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "bd779e7d063823686ff3c66661e26b7e49914eaeff11b872a5150cd19f60e746",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"Monthly fee AUD 80,000. If uptime falls below 99.5% in a month the customer gets a 10% service credit; below 98% it gets a 25% service credit. The customer may terminate if an outage lasts more than 14 days. What is owed if the disruption lasts 24 hours, 7 days or 30 days?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7040",
+     "subnet_name": "Sensei Disruption Cost Calculator",
+     "miner_slug": "sensei-disruption-cost",
+     "reasoning": "Intent: miner sensei-disruption-cost given by the caller\nMiner: The user is asking a question about contract terms and potential service credits/termination rights based on disruption duration. The endpoint /disruption-cost is described as handling 'contract terms and how long the disruption lasts' and also 'Any other contract question gets an obligation audit'. The provided question fits this description and the intent CONTRACT_OBLIGATION_AUDIT_GENERAL. The 'question' parameter is populated with the contract details and the specific query about disruption durations.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "as_of": "2026-12-24T13:18:12Z",
+      "assumptions": [
+       "The whole disruption falls in one 30-day month.",
+       "The disruption counts in full. Maintenance windows are not applied."
+      ],
+      "clauses": [
+       " If uptime falls below 99.5% in a month the customer gets a 10% service credit;",
+       " below 98% it gets a 25% service credit.",
+       " The customer may terminate if an outage lasts more than 14 days."
+      ],
+      "confidence": 0.9,
+      "miner": "disruption-cost/1.0",
+      "missing": [],
+      "obligations": [
+       "24 hours: Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 96.6667% is below 98%.",
+       "24 hours: The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 14 days.",
+       "7 days: Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 76.6667% is below 98%.",
+       "7 days: The right to terminate has not arisen, because the disruption lasted 7 days and the limit is 14 days.",
+       "30 days: Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 0% is below 98%.",
+       "30 days: The right to terminate has arisen, because the disruption lasted 30 days and the limit is 14 days."
+      ],
+      "providers": [
+       {
+        "by_length": [
+         {
+          "amount_owed": 20000,
+          "can_terminate": false,
+          "cap_reached": false,
+          "currency": "AUD",
+          "hours": 24,
+          "length": "24 hours"
+         },
+         {
+          "amount_owed": 20000,
+          "can_terminate": false,
+          "cap_reached": false,
+          "currency": "AUD",
+          "hours": 168,
+          "length": "7 days"
+         },
+         {
+          "amount_owed": 20000,
+          "can_terminate": true,
+          "cap_reached": false,
+          "currency": "AUD",
+          "hours": 720,
+          "length": "30 days"
+         }
+        ],
+        "caps": [],
+        "exclusions": [],
+        "missing": [],
+        "provider": "The supplier"
+       }
+      ],
+      "simulated": true,
+      "summary": "If the disruption lasts 24 hours: AUD 20,000 owed, and the customer cannot terminate yet; 7 days: AUD 20,000 owed, and the customer cannot terminate yet; 30 days: AUD 20,000 owed, and the customer can terminate.",
+      "suppliers": [
+       {
+        "assumptions": [
+         "The whole disruption falls in one 30-day month.",
+         "The disruption counts in full. Maintenance windows are not applied."
+        ],
+        "caps": [],
+        "exclusions": [],
+        "missing": [],
+        "scenarios": [
+         {
+          "can_terminate": false,
+          "hours": 24,
+          "length": "24 hours",
+          "lines": [
+           "Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 96.6667% is below 98%.",
+           "The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 14 days."
+          ],
+          "owed": {
+           "amount": 20000,
+           "currency": "AUD"
+          },
+          "service_credit": {
+           "amount": 20000,
+           "currency": "AUD"
+          }
+         },
+         {
+          "can_terminate": false,
+          "hours": 168,
+          "length": "7 days",
+          "lines": [
+           "Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 76.6667% is below 98%.",
+           "The right to terminate has not arisen, because the disruption lasted 7 days and the limit is 14 days."
+          ],
+          "owed": {
+           "amount": 20000,
+           "currency": "AUD"
+          },
+          "service_credit": {
+           "amount": 20000,
+           "currency": "AUD"
+          }
+         },
+         {
+          "can_terminate": true,
+          "hours": 720,
+          "length": "30 days",
+          "lines": [
+           "Service credit: AUD 20,000 on a monthly fee of AUD 80,000, because uptime of 0% is below 98%.",
+           "The right to terminate has arisen, because the disruption lasted 30 days and the limit is 14 days."
+          ],
+          "owed": {
+           "amount": 20000,
+           "currency": "AUD"
+          },
+          "service_credit": {
+           "amount": 20000,
+           "currency": "AUD"
+          }
+         }
+        ],
+        "supplier": "The supplier"
+       }
+      ],
+      "totals": [
+       {
+        "can_terminate": [],
+        "hours": 24,
+        "length": "24 hours",
+        "owed": [
+         {
+          "amount": 20000,
+          "currency": "AUD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [],
+        "hours": 168,
+        "length": "7 days",
+        "owed": [
+         {
+          "amount": 20000,
+          "currency": "AUD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [
+         "The supplier"
+        ],
+        "hours": 720,
+        "length": "30 days",
+        "owed": [
+         {
+          "amount": 20000,
+          "currency": "AUD"
+         }
+        ]
+       }
+      ],
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 858,
+     "timestamp": "2026-12-24T13:18:12.513320698Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xfc4cbf5486c23055787157994ee3c2ac5e1fb84c0f1551f6ecabb598dcd056f2",
+   "kind": "direct_result",
+   "signal": {
+    "id": "b86eddb8-0ff8-4c1e-a82c-c4b2231f413e",
+    "signal_hash": "0xfc4cbf5486c23055787157994ee3c2ac5e1fb84c0f1551f6ecabb598dcd056f2",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "9e5945ed-feac-4f5d-a25b-2ddf70d8e8f3",
+    "created_at": "2026-12-24T13:18:14.763234Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The supplier pays delay damages of USD 12,000 per full day after a 2 day grace period, capped at USD 60,000. What does a closure lasting 24 hours, 7 days or 30 days cost the supplier?\"}",
+    "response": {
+     "as_of": "2026-12-24T13:18:14Z",
+     "assumptions": [
+      "The whole disruption falls in one 30-day month.",
+      "The disruption counts in full. Maintenance windows are not applied."
+     ],
+     "clauses": [
+      "The supplier pays delay damages of USD 12,000 per full day after a 2 day grace period, capped at USD 60,000."
+     ],
+     "confidence": 0.9,
+     "miner": "disruption-cost/1.0",
+     "missing": [],
+     "obligations": [
+      "24 hours: Delay damages: USD 12,000 (1 day x USD 12,000 = USD 12,000).",
+      "7 days: Delay damages: USD 60,000 (7 days x USD 12,000 = USD 84,000, held at the USD 60,000 cap).",
+      "30 days: Delay damages: USD 60,000 (30 days x USD 12,000 = USD 360,000, held at the USD 60,000 cap)."
+     ],
+     "providers": [
+      {
+       "by_length": [
+        {
+         "amount_owed": 12000,
+         "can_terminate": null,
+         "cap_reached": false,
+         "currency": "USD",
+         "hours": 24,
+         "length": "24 hours"
+        },
+        {
+         "amount_owed": 60000,
+         "can_terminate": null,
+         "cap_reached": true,
+         "currency": "USD",
+         "hours": 168,
+         "length": "7 days"
+        },
+        {
+         "amount_owed": 60000,
+         "can_terminate": null,
+         "cap_reached": true,
+         "currency": "USD",
+         "hours": 720,
+         "length": "30 days"
+        }
+       ],
+       "caps": [
+        {
+         "amount": 60000,
+         "applies_to": "delay damages",
+         "currency": "USD"
+        }
+       ],
+       "exclusions": [],
+       "missing": [],
+       "provider": "The supplier"
+      }
+     ],
+     "simulated": false,
+     "summary": "If the disruption lasts 24 hours: USD 12,000 owed; 7 days: USD 60,000 owed; 30 days: USD 60,000 owed.",
+     "suppliers": [
+      {
+       "assumptions": [
+        "The whole disruption falls in one 30-day month.",
+        "The disruption counts in full. Maintenance windows are not applied."
+       ],
+       "caps": [
+        {
+         "amount": 60000,
+         "applies_to": "delay damages",
+         "currency": "USD"
+        }
+       ],
+       "exclusions": [],
+       "missing": [],
+       "scenarios": [
+        {
+         "delay_damages": {
+          "amount": 12000,
+          "currency": "USD"
+         },
+         "hours": 24,
+         "length": "24 hours",
+         "lines": [
+          "Delay damages: USD 12,000 (1 day x USD 12,000 = USD 12,000)."
+         ],
+         "owed": {
+          "amount": 12000,
+          "currency": "USD"
+         }
+        },
+        {
+         "delay_damages": {
+          "amount": 60000,
+          "currency": "USD"
+         },
+         "hours": 168,
+         "length": "7 days",
+         "lines": [
+          "Delay damages: USD 60,000 (7 days x USD 12,000 = USD 84,000, held at the USD 60,000 cap)."
+         ],
+         "owed": {
+          "amount": 60000,
+          "currency": "USD"
+         }
+        },
+        {
+         "delay_damages": {
+          "amount": 60000,
+          "currency": "USD"
+         },
+         "hours": 720,
+         "length": "30 days",
+         "lines": [
+          "Delay damages: USD 60,000 (30 days x USD 12,000 = USD 360,000, held at the USD 60,000 cap)."
+         ],
+         "owed": {
+          "amount": 60000,
+          "currency": "USD"
+         }
+        }
+       ],
+       "supplier": "The supplier"
+      }
+     ],
+     "totals": [
+      {
+       "can_terminate": [],
+       "hours": 24,
+       "length": "24 hours",
+       "owed": [
+        {
+         "amount": 12000,
+         "currency": "USD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [],
+       "hours": 168,
+       "length": "7 days",
+       "owed": [
+        {
+         "amount": 60000,
+         "currency": "USD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [],
+       "hours": 720,
+       "length": "30 days",
+       "owed": [
+        {
+         "amount": 60000,
+         "currency": "USD"
+        }
+       ]
+      }
+     ],
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-24T13:18:14.75787676Z"
+   },
+   "result": {
+    "id": "9e5945ed-feac-4f5d-a25b-2ddf70d8e8f3",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:18:14.758769Z",
+    "signal_hash": "0xfc4cbf5486c23055787157994ee3c2ac5e1fb84c0f1551f6ecabb598dcd056f2",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "aff729785ae391a2072fbe1930e918904b2e07c861f2eb59cfe84d2fae3fbb95",
+     "text": "[intent] CONTRACT_OBLIGATION_AUDIT_GENERAL \u2192 {\"contract\":\"The supplier pays delay damages of USD 12,000 per full day after a 2 day grace period, capped at USD 60,000. What does a closure lasting 24 hours, 7 days or 30 days cost the supplier?\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7040",
+     "subnet_name": "Sensei Disruption Cost Calculator",
+     "miner_slug": "sensei-disruption-cost",
+     "reasoning": "Intent: miner sensei-disruption-cost given by the caller\nMiner: The user is asking a question about contract terms and potential costs associated with a disruption, which falls under the CONTRACT_OBLIGATION_AUDIT_GENERAL intent. The Sensei Disruption Cost Calculator miner has an endpoint specifically for this intent, which takes the contract terms and question as a single 'question' parameter in the request body.",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "as_of": "2026-12-24T13:18:14Z",
+      "assumptions": [
+       "The whole disruption falls in one 30-day month.",
+       "The disruption counts in full. Maintenance windows are not applied."
+      ],
+      "clauses": [
+       "The supplier pays delay damages of USD 12,000 per full day after a 2 day grace period, capped at USD 60,000."
+      ],
+      "confidence": 0.9,
+      "miner": "disruption-cost/1.0",
+      "missing": [],
+      "obligations": [
+       "24 hours: Delay damages: USD 12,000 (1 day x USD 12,000 = USD 12,000).",
+       "7 days: Delay damages: USD 60,000 (7 days x USD 12,000 = USD 84,000, held at the USD 60,000 cap).",
+       "30 days: Delay damages: USD 60,000 (30 days x USD 12,000 = USD 360,000, held at the USD 60,000 cap)."
+      ],
+      "providers": [
+       {
+        "by_length": [
+         {
+          "amount_owed": 12000,
+          "can_terminate": null,
+          "cap_reached": false,
+          "currency": "USD",
+          "hours": 24,
+          "length": "24 hours"
+         },
+         {
+          "amount_owed": 60000,
+          "can_terminate": null,
+          "cap_reached": true,
+          "currency": "USD",
+          "hours": 168,
+          "length": "7 days"
+         },
+         {
+          "amount_owed": 60000,
+          "can_terminate": null,
+          "cap_reached": true,
+          "currency": "USD",
+          "hours": 720,
+          "length": "30 days"
+         }
+        ],
+        "caps": [
+         {
+          "amount": 60000,
+          "applies_to": "delay damages",
+          "currency": "USD"
+         }
+        ],
+        "exclusions": [],
+        "missing": [],
+        "provider": "The supplier"
+       }
+      ],
+      "simulated": false,
+      "summary": "If the disruption lasts 24 hours: USD 12,000 owed; 7 days: USD 60,000 owed; 30 days: USD 60,000 owed.",
+      "suppliers": [
+       {
+        "assumptions": [
+         "The whole disruption falls in one 30-day month.",
+         "The disruption counts in full. Maintenance windows are not applied."
+        ],
+        "caps": [
+         {
+          "amount": 60000,
+          "applies_to": "delay damages",
+          "currency": "USD"
+         }
+        ],
+        "exclusions": [],
+        "missing": [],
+        "scenarios": [
+         {
+          "delay_damages": {
+           "amount": 12000,
+           "currency": "USD"
+          },
+          "hours": 24,
+          "length": "24 hours",
+          "lines": [
+           "Delay damages: USD 12,000 (1 day x USD 12,000 = USD 12,000)."
+          ],
+          "owed": {
+           "amount": 12000,
+           "currency": "USD"
+          }
+         },
+         {
+          "delay_damages": {
+           "amount": 60000,
+           "currency": "USD"
+          },
+          "hours": 168,
+          "length": "7 days",
+          "lines": [
+           "Delay damages: USD 60,000 (7 days x USD 12,000 = USD 84,000, held at the USD 60,000 cap)."
+          ],
+          "owed": {
+           "amount": 60000,
+           "currency": "USD"
+          }
+         },
+         {
+          "delay_damages": {
+           "amount": 60000,
+           "currency": "USD"
+          },
+          "hours": 720,
+          "length": "30 days",
+          "lines": [
+           "Delay damages: USD 60,000 (30 days x USD 12,000 = USD 360,000, held at the USD 60,000 cap)."
+          ],
+          "owed": {
+           "amount": 60000,
+           "currency": "USD"
+          }
+         }
+        ],
+        "supplier": "The supplier"
+       }
+      ],
+      "totals": [
+       {
+        "can_terminate": [],
+        "hours": 24,
+        "length": "24 hours",
+        "owed": [
+         {
+          "amount": 12000,
+          "currency": "USD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [],
+        "hours": 168,
+        "length": "7 days",
+        "owed": [
+         {
+          "amount": 60000,
+          "currency": "USD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [],
+        "hours": 720,
+        "length": "30 days",
+        "owed": [
+         {
+          "amount": 60000,
+          "currency": "USD"
+         }
+        ]
+       }
+      ],
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 282,
+     "timestamp": "2026-12-24T13:18:14.75787676Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xb69b200b263ba2a7b0cd59daba75fde6aa12b25abe82b83626d1c4e7ca478ec5",
+   "kind": "direct_result",
+   "signal": {
+    "id": "2d06c897-60ee-4bc4-b41a-f8f4f1a70b43",
+    "signal_hash": "0xb69b200b263ba2a7b0cd59daba75fde6aa12b25abe82b83626d1c4e7ca478ec5",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-cve-lookup",
+    "subnet_id": "7073",
+    "intent_id": "CVE_LOOKUP_CVSS",
+    "result_id": "4ffa9938-1037-474f-82d9-efb8b26aede2",
+    "created_at": "2026-12-24T13:18:19.350006Z"
+   },
+   "payload": {
+    "intent_id": "CVE_LOOKUP_CVSS",
+    "miner_slug": "sensei-cve-lookup",
+    "subnet_id": "7073",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "What is the CVSS base score of CVE-2023-4863 and is it exploited?",
+    "response": {
+     "answer": "CVE-2023-4863 has a CVSS v3.1 base score of 8.8 out of 10 (High), from NVD. It is on CISA's list of vulnerabilities known to be exploited, added 2023-09-13, so patch it now whatever the score. EPSS puts the chance of exploitation in the next 30 days at 100.0%.",
+     "as_of": "2026-12-24T13:18:19Z",
+     "checked_at": "2026-12-24T13:18:19Z",
+     "confidence": 0.95,
+     "cve": "CVE-2023-4863",
+     "cvss_score": 8.8,
+     "cvss_version": "3.1",
+     "engine": "cve",
+     "epss": 0.99979,
+     "kev_added": "2023-09-13",
+     "known_exploited": true,
+     "miner": "cve-lookup/1.0",
+     "missing": [],
+     "published": "2023-09-12",
+     "severity": "High",
+     "sources": [
+      "NVD (NIST)",
+      "CVE Program record",
+      "CISA known exploited list",
+      "FIRST EPSS"
+     ],
+     "summary": "Heap buffer overflow in libwebp in Google Chrome prior to 116.0.5845.187 and libwebp 1.3.2 allowed a remote attacker to perform an out of bounds memory write via a crafted HTML page. (Chromium security severity: Critical)",
+     "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+     "verdict": "High"
+    },
+    "timestamp": "2026-12-24T13:18:19.344357149Z"
+   },
+   "result": {
+    "id": "4ffa9938-1037-474f-82d9-efb8b26aede2",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-24T13:18:19.344903Z",
+    "signal_hash": "0xb69b200b263ba2a7b0cd59daba75fde6aa12b25abe82b83626d1c4e7ca478ec5",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "73baee5f2d478b5d6add72885accd6da704c9cb5c2c7bf5701b6fc48e08688c0",
+     "text": "What is the CVSS base score of CVE-2023-4863 and is it exploited?",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7073",
+     "subnet_name": "Sensei CVE Lookup",
+     "miner_slug": "sensei-cve-lookup",
+     "reasoning": "Intent: miner sensei-cve-lookup given by the caller\nMiner: request built from the miner's intent_mapping",
+     "intent": "CVE_LOOKUP_CVSS"
+    },
+    "execution": {
+     "result": {
+      "answer": "CVE-2023-4863 has a CVSS v3.1 base score of 8.8 out of 10 (High), from NVD. It is on CISA's list of vulnerabilities known to be exploited, added 2023-09-13, so patch it now whatever the score. EPSS puts the chance of exploitation in the next 30 days at 100.0%.",
+      "as_of": "2026-12-24T13:18:19Z",
+      "checked_at": "2026-12-24T13:18:19Z",
+      "confidence": 0.95,
+      "cve": "CVE-2023-4863",
+      "cvss_score": 8.8,
+      "cvss_version": "3.1",
+      "engine": "cve",
+      "epss": 0.99979,
+      "kev_added": "2023-09-13",
+      "known_exploited": true,
+      "miner": "cve-lookup/1.0",
+      "missing": [],
+      "published": "2023-09-12",
+      "severity": "High",
+      "sources": [
+       "NVD (NIST)",
+       "CVE Program record",
+       "CISA known exploited list",
+       "FIRST EPSS"
+      ],
+      "summary": "Heap buffer overflow in libwebp in Google Chrome prior to 116.0.5845.187 and libwebp 1.3.2 allowed a remote attacker to perform an out of bounds memory write via a crafted HTML page. (Chromium security severity: Critical)",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "verdict": "High"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 844,
+     "timestamp": "2026-12-24T13:18:19.344357149Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  }
+ ]
+}
