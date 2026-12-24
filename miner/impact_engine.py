@@ -114,7 +114,7 @@ def credit_cap(terms):
     return None
 
 def supplier(label, text, spans, month, context=""):
-    sents = [reword(s.strip()) for _, s in S.sentences(text)]; terms = [s for s in sents if not s.endswith("?")]
+    sents = [reword(s.strip()) for _, s in S.sentences(T.tier_words(text))]; terms = [s for s in sents if not s.endswith("?")]
     cred = " ".join(s for s in terms if re.search(r"(?i)credit|rebate|refund|\b(?:fees?|charges?)\b|uptime|availab", s) and not re.search(r"(?i)terminat|liab|claim\w* within|\bwas down|\bwere down", s))
     term = " ".join(s for s in terms if re.search(r"(?i)terminat|\bexit\b|cancel|walk away|end the (?:contract|agreement)", s) and not (re.search(r"(?i)notice", s) and not re.search(r"(?i)outage|delay|disruption|closure|down|unavailable|interruption|suspension|breach|uptime", s)))
     liab = " ".join(s for s in terms if re.search(r"(?i)liab", s)); sole = next((s for s in terms if re.search(r"(?i)\b(?:sole|only|exclusive)\b[^.;]{0,30}\bremed", s)), None)
