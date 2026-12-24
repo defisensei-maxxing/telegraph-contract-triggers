@@ -85,7 +85,9 @@ RECON = [
  ("Invoice 501 is $1,000. A credit note of $150 was issued. We paid $900. Is it settled?", False, "$900.00"),
 ]
 
-VARIANTS = [  # (run, question, verdict or reconciled, words in the answer)
+VARIANTS = [
+ (cost, "Monthly fee AUD 80,000. If uptime falls below 99.5% in a month the customer gets a 10% service credit; below 98% it gets 25%, which is the cap. What is owed if the outage lasts 6 hours, 24 hours or 7 days?", "Non-compliant", "6 hours: AUD 8,000 owed; 24 hours: AUD 20,000 owed; 7 days: AUD 20,000"),
+ (audit, "Monthly fee AUD 80,000. If uptime falls below 99.5% the customer gets a 10% service credit; below 98% it receives 25%. In November 2026 the service was down for 24 hours. What service credit is due?", "Non-compliant", "AUD 20,000"),  # (run, question, verdict or reconciled, words in the answer)
  (audit, "Which document must the supplier furnish and by when? Supplier shall submit the safety file by 3 March 2026. Buyer shall pay within 30 days of invoice. Audit as of 1 March 2026.", "Obligation found", "safety file by 3 March 2026"),
  (audit, "Klausul 2: 'Penjual wajib mengirim barang; Pembeli wajib membayar dalam 21 hari kerja setelah barang diterima.' Siapa yang membayar dan sejak kapan?", "Obligation found", "21 hari kerja"),
  (cost, "Monthly fee AUD 200,000. Service credit is 4% of the monthly fee for each full day of outage, capped at 20% of the monthly fee. What is owed for an outage of 3 days or 10 days?", "Non-compliant", "3 days: AUD 24,000 owed; 10 days: AUD 40,000"),

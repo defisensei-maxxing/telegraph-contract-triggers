@@ -98,7 +98,6 @@
    "miner": "sensei-cve-lookup",
    "intent": "CVE_LOOKUP_CVSS",
    "params": {
-    "cve": "CVE-2023-4863",
     "question": "What is the CVSS base score of CVE-2023-4863 and is it exploited?"
    }
   }

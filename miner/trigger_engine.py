@@ -598,6 +598,7 @@ def triggers(text):
     """Combined result of every module whose clause is in the text, or None."""
     t = S.normalise(text)
     t = re.sub(r"(?i)\b(" + "|".join(sorted(S.WORDS, key=len, reverse=True)) + r")\b(?=\s+(?:or more )?(?:consecutive|successive|straight|separate|calendar|(?:sla |service |service level )?(?:breaches|failures|misses)|full|whole|months? out of)\b)", lambda m: str(S.WORDS[m.group(1).lower()]), t)
+    t = re.sub(r"(?i)(\b(?:below|under|less than) \d{2}(?:\.\d+)?\s?%),? (?:it|they|we|the (?:customer|client|buyer)) (?:gets?|receives?|(?:is|are) (?:owed|due)) (?:a )?(\d+(?:\.\d+)?\s?%)(?: (?:service )?credit)?(?:,? which is the (?:cap|maximum|most))?(?! of| back)", r"\1 a \2 service credit applies", t)  # "below 98% it gets 25%, which is the cap"
     t = re.sub(r"(?i);\s*(?:and\s+|or\s+)?(?=(?:if )?(?:it is |uptime is )?(?:below|under|less than) \d{2}(?:\.\d+)?\s?%[,:]?\s*(?:a |the credit is |it is )?\d+(?:\.\d+)?\s?%)", ", and ", t)  # tiers listed with semicolons
     t = re.sub(r"(?i)\b(?:fix|put right|correct)(?= (?:a|any|the|such|its) (?:material |serious )?(?:breach|default)\b)", "cure", t)
     t = re.sub(rf"(?i)\b(?:maximum|max\.?|limit of|cap on)\s+(?:aggregate |total |overall )*liability\s*(?::|=|is|of)\s*(?=(?:{E.CUR})\s?\d)", "Liability is capped at ", t)
