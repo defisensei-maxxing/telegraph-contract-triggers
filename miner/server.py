@@ -6,7 +6,7 @@ POST /cyber-reporting     {"question": "<who was hit, what happened and when>"}
 GET  /cyber-reporting?question=...
 POST /disruption-cost     {"question": "<contract terms and how long the disruption lasts>"}
                           or {"contracts": [{"supplier": "...", "terms": "..."}], "lasts_hours": [24, 168, 720]},
-                          sent as the body or as JSON text inside "question"
+                          sent as the body or as JSON text inside "contract" (the field Telegraph passes on) or "question"
 POST /invoice-match       {"ledger": "<invoice, purchase order and receipt as text or JSON>"}
 POST /return-policy       {"question": "<the shop or its policy, and what was bought and when>"}
 POST /delivery-window     {"question": "<the promise or the carrier service, and what happened>"}
@@ -42,6 +42,21 @@ def cost(text, contracts=None, lasts=None):
     if contracts or r and r["verdict"] != "Unclear": return r or audit(text)
     x = audit(text)  # a single clause the cost calculator could not price
     return x if not r or x.get("engine", "").startswith("clause_") and x["verdict"] != "Unclear" else r
+
+def unpack(body):
+    """The disruption request when it arrives as JSON inside one text field, which is how it has to travel through Telegraph."""
+    if body.get("contracts"): return body
+    for k in ("contract", "question", "query", "prompt", "text"):
+        v = body.get(k)
+        if isinstance(v, str) and "{" in v:
+            i = v.index("{")
+            try: got, end = json.JSONDecoder().raw_decode(v[i:])
+            except ValueError: continue
+            if isinstance(got, dict) and (got.get("contracts") or got.get("lasts_hours")):
+                asked = (v[:i] + " " + v[i + end:]).strip()  # a question written around the JSON still counts
+                return {**{"question": asked}, **got} if asked else got
+        elif isinstance(v, dict) and (v.get("contracts") or v.get("lasts_hours")): return v
+    return body
 
 def documents(body, c):
     """Invoice, ledger, order and receipt as sent: one text, several texts, or JSON objects. No field that was sent is left out."""
@@ -138,16 +153,13 @@ class H(BaseHTTPRequestHandler):
         try: body = json.loads(raw or b"{}")
         except ValueError: body = {"contract": raw.decode("utf-8", "replace")}
         if not isinstance(body, dict): return self._send(400, {"error": "send a JSON object"})
-        if route == "/disruption-cost" and not body.get("contracts"):  # the same request sent as JSON inside "question", which is the one field declared on Telegraph
-            q = body.get("question")
-            try: inner = json.loads(q) if isinstance(q, str) and q.lstrip().startswith("{") else q
-            except ValueError: inner = None
-            if isinstance(inner, dict) and inner.get("contracts"): body = inner
+        if route == "/disruption-cost": body = unpack(body)
         cs, hs = body.get("contracts"), body.get("lasts_hours")
         if route == "/disruption-cost" and (cs or hs):
             if cs is not None and not (isinstance(cs, list) and 0 < len(cs) <= 20 and all(isinstance(x, dict) and isinstance(x.get("terms"), str) for x in cs)): return self._send(400, {"error": "contracts must be a list of 1 to 20 objects with supplier and terms"})
             if hs is not None and not (isinstance(hs, list) and 0 < len(hs) <= 10 and all(type(x) in (int, float) and 0 < x <= 8784 for x in hs)): return self._send(400, {"error": "lasts_hours must be a list of 1 to 10 numbers of hours, up to 8784"})
-            q = str(body.get("question") or "What does the disruption cost?")
+            q = str(next((body[k] for k in ("question", "contract", "query") if body.get(k)), "") or "What does the disruption cost?")
+            if not cs: q += " What is owed if the disruption lasts " + " or ".join(f"{x:g} hours" for x in hs) + "?"
             if len(q) + sum(len(x["terms"]) for x in cs or []) > MAX_CHARS: return self._send(413, {"error": f"the terms must be at most {MAX_CHARS} characters in all"})
             return self._answer(route, q, contracts=cs, lasts=hs)
         c = next((body[k] for k in ("contract", "ledger", "query", "question", "prompt", "text") if body.get(k)), "")

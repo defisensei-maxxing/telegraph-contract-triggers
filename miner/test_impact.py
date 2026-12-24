@@ -1,5 +1,7 @@
 """Disruption-cost cases, all invented, with amounts worked out by hand."""
+import json
 from impact_engine import impact
+from server import unpack
 bad = n = 0
 FEE = "Service credits are 10% of the AUD 120,000 monthly fee below 99.9% uptime, 25% below 99.0% and 50% below 95.0%. "
 OUT = "The customer may terminate if an outage lasts longer than 72 hours. "
@@ -85,5 +87,10 @@ a = impact("What is owed?", L, [24, 168, 720])["providers"][0]
 p(([x["amount_owed"] for x in a["by_length"]], [x["can_terminate"] for x in a["by_length"]], a["exclusions"][0]["status"]), ([0, 10000, 10000], [False, False, True], "assumed not to apply"))
 a = impact("A cyber attack caused the outage. What is owed?", L, [720])["providers"][0]
 p((a["by_length"][0]["can_terminate"], a["exclusions"][0]["status"], len(a["missing"])), (None, "needs checking", 1))
+# the request as JSON inside one text field, which is how it arrives through Telegraph
+J = {"contracts": P, "lasts_hours": [24, 168, 720]}
+for body in (J, {"contract": json.dumps(J)}, {"question": json.dumps(J)}, {"contract": J}, {"contract": json.dumps(J, indent=2)}): p(unpack(body), J)
+p(unpack({"contract": "A cyber attack caused the outage. What is owed? " + json.dumps(J)}), {"question": "A cyber attack caused the outage. What is owed?", **J})
+for body in ({"contract": FEE}, {"contract": '{"contracts": ['}, {"contract": '{"note": 1}'}, {}): p(unpack(body), body)
 print(f"{n - bad}/{n} passed")
 raise SystemExit(bool(bad))
