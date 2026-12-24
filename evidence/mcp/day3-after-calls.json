@@ -1,0 +1,25 @@
+[
+ {
+  "why": "Delay damages again, after the grace period fix",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-disruption-cost",
+   "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+   "params": {
+    "contract": "The supplier pays delay damages of USD 12,000 per full day after a 2 day grace period, capped at USD 60,000. What does a closure lasting 24 hours, 7 days or 30 days cost the supplier?"
+   }
+  }
+ },
+ {
+  "why": "Invoice match with both fields",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-invoice-match",
+   "intent": "INVOICE_LEDGER_RECONCILE_GENERAL",
+   "params": {
+    "invoice": "Invoice: 40 desks at $125, total $5,000.",
+    "ledger": "PO: 40 desks at $120. Receipt: 38 desks received."
+   }
+  }
+ }
+]
