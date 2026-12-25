@@ -1,0 +1,72 @@
+[
+ {
+  "why": "Several outage lengths as JSON inside contract, the way a partner sent it",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-disruption-cost",
+   "endpoint": "/disruption-cost",
+   "method": "POST",
+   "payload": {
+    "contract": "{\"contracts\": [{\"supplier\": \"Example Cloud\", \"terms\": \"SLA requires 99.5% uptime with 5% service credit per 24 hours of outage, capped at 25% of the monthly fee. The monthly fee is AUD 100,000. The customer may terminate if an outage lasts longer than 72 hours.\"}], \"lasts_hours\": [24, 168, 720]}"
+   }
+  }
+ },
+ {
+  "why": "The same request in its own fields",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-disruption-cost",
+   "endpoint": "/disruption-cost",
+   "method": "POST",
+   "payload": {
+    "contracts": [
+     {
+      "supplier": "Example Cloud",
+      "terms": "SLA requires 99.5% uptime with 5% service credit per 24 hours of outage, capped at 25% of the monthly fee. The monthly fee is AUD 100,000. The customer may terminate if an outage lasts longer than 72 hours."
+     }
+    ],
+    "lasts_hours": [
+     24,
+     168,
+     720
+    ]
+   }
+  }
+ },
+ {
+  "why": "Invoice and order as JSON inside ledger",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-invoice-match",
+   "endpoint": "/invoice-match",
+   "method": "POST",
+   "payload": {
+    "ledger": "{\"invoice\": \"Invoice: 40 desks at $125, total $5,000.\", \"ledger\": \"PO: 40 desks at $120. Receipt: 40 desks received.\"}"
+   }
+  }
+ },
+ {
+  "why": "Return policy",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-return-policy",
+   "question": "A shop accepts returns within 30 days of delivery with the receipt. My order was delivered on 1 December 2026. What is the last day I can return it?"
+  }
+ },
+ {
+  "why": "Delivery window",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-delivery-window",
+   "question": "The seller promised delivery in 3 to 5 business days. The order shipped on Monday 7 December 2026 and arrived on Friday 18 December 2026. Was it late?"
+  }
+ },
+ {
+  "why": "Uptime",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-server-uptime",
+   "question": "Is https://www.wikipedia.org up right now?"
+  }
+ }
+]
