@@ -146,11 +146,11 @@ uncovered and whether the customer can terminate. It takes one supplier as plain
 
 ### Calling it through Telegraph
 
-Telegraph passes on one field for this Intent, `contract`, and refuses any other name. Put the whole request in it as JSON text. Call this Miner's own endpoint
+Send `contracts` and `lasts_hours` as their own fields, or put the whole request in `contract` as JSON text. Call this Miner's own endpoint
 (`"method": "POST", "endpoint": "/disruption-cost"`), because that form returns the full answer, `providers` included. The shaped form
 returns only the Intent's fields. #7040 is active.
 
-    "payload": {"contract": "{\"contracts\": [{\"supplier\": \"Carrier\", \"terms\": \"...\"}], \"lasts_hours\": [24, 168, 720]}"}
+    "payload": {"contracts": [{"supplier": "Carrier", "terms": "..."}], "lasts_hours": [24, 168, 720]}
 
 Limits: a loss is used only if the text states it, never estimated. The disruption is assumed to fall in one month.
 Maintenance windows are not applied. Contract terms are what you send, so do not present invented terms as a real company's.
