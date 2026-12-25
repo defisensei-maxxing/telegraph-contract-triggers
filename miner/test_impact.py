@@ -76,6 +76,14 @@ t("The monthly fee is 20,000 AUD. Credits are 10% below 99.9% uptime. What is ow
 P = [{"id": "p1", "supplier": "Cloud host", "terms": FEE + "Credits are capped at AUD 50,000 per month. Credits do not apply to cyber attacks."},
      {"supplier": "Carrier", "terms": D + ", capped at AUD 30,000. The customer may terminate if a delay lasts longer than 14 days. Liability is capped at AUD 25,000."},
      {"supplier": "SaaS", "terms": "Credits are 5% of the monthly fee below 99.9% uptime, capped at 20%."}]
+# credits by 0.1% steps, delay damages by calendar day after a cure period, a cap for each incident
+SKU = "The uptime SLA is 99.5% a month. Service credit: 4% of monthly fees for each 0.1% below SLA, capped at 20% of monthly fees. Delay damages: EUR 3,000 per calendar day of stoppage after a 48-hour cure period, capped at EUR 80,000 per incident. Monthly service fee: EUR 60,000."
+t("What is owed?", [12000, 27000, 92000], contracts=[{"supplier": "X", "terms": SKU}], lasts=[24, 168, 720])
+t("What is owed?", [27000, 92000], contracts=[{"supplier": "X", "terms": "Uptime target 99.5%. A 4% credit applies for every 0.1% below target, up to 20% of the monthly fee. For each calendar day of delay after the 48-hour cure period the supplier pays liquidated damages of EUR 3,000, not exceeding EUR 80,000. Monthly fee: EUR 60,000."}], lasts=[168, 720])
+t("What is owed?", [None], miss="how the delay damages", contracts=[{"supplier": "X", "terms": "Delay damages rise in line with the table in Schedule 2, to a maximum of EUR 80,000."}], lasts=[168])
+t("What is owed?", [None], miss="part step", contracts=[{"supplier": "X", "terms": "Uptime SLA: 99.5%. Service credit: 5% of monthly fees for each 0.1% below SLA, capped at 50% of monthly fees. Monthly service fee: $40,000."}], lasts=[5])
+t("What is owed?", [None], miss="part day", contracts=[{"supplier": "X", "terms": "Delay damages: $2,000 per calendar day after a 24-hour cure period, capped at $60,000."}], lasts=[36])
+t("What is owed?", [14000], contracts=[{"supplier": "X", "terms": "Delay damages are $2,000 per calendar day of delay. The customer may terminate after notice and a 5-day cure period."}], lasts=[168])
 def p(got, want):
     global bad, n
     n += 1

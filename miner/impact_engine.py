@@ -47,13 +47,13 @@ def lengths(sents):
 def delay_damages(sents, h):
     """Delay damages per hour, day or week, with a cap stated as an amount or as a share of the price."""
     for s in sents:
-        m = re.search(rf"(?i)({AMT})[^.;]{{0,40}}?\b(?:per|for each|for every|a|each|every)\s+(full |started |part )?(hour|day|week)\b", s)
-        pre = not m and re.search(rf"(?i)\b(?:per|for each|for every|each|every)\s+(full |started |part )?(hour|day|week)\b[^.;]{{0,60}}?({AMT})", s)
+        m = re.search(rf"(?i)({AMT})[^.;]{{0,40}}?\b(?:per|for each|for every|a|each|every)\s+(full |started |part )?(?:calendar )?(hour|day|week)\b", s)
+        pre = not m and re.search(rf"(?i)\b(?:per|for each|for every|each|every)\s+(full |started |part )?(?:calendar )?(hour|day|week)\b[^.;]{{0,120}}?({AMT})", s)
         if pre: m = pre; parts = (pre.group(3), pre.group(1), pre.group(2))
         else: parts = m and m.groups()
         if not m or not re.search(r"(?i)delay|late\b|liquidated|damages|penalt", s) or re.search(r"(?i)\bcredit", s): continue
         c, each = cash(parts[0]); unit = {"hour": 1, "day": 24, "week": 168}[parts[2].lower()]; q = h / unit
-        g = re.search(rf"(?i)\b{LEN} (?:of )?grace\b", " ".join(sents)) or re.search(rf"(?i)\bgrace (?:period )?(?:of )?{LEN}|\bafter (?:the first |an initial ){LEN.replace('<n>', '<n2>').replace('<u>', '<u2>')}", " ".join(sents)); free = 0
+        g = re.search(rf"(?i)\b{LEN} (?:cure|remedy|waiting|grace)(?: period)?\b", s) or re.search(rf"(?i)\b{LEN} (?:of )?grace\b", " ".join(sents)) or re.search(rf"(?i)\bgrace (?:period )?(?:of )?{LEN}|\bafter (?:the first |an initial ){LEN.replace('<n>', '<n2>').replace('<u>', '<u2>')}", " ".join(sents)); free = 0
         if g: free = hours(g) if g.groupdict().get("n") else float(NUM.get(g.group("n2").lower()) or g.group("n2")) * {"h": 1, "d": 24, "w": 168}[g.group("u2")[0].lower()]
         q = max(0, h - free) / unit
         how = (parts[1] or "").strip().lower(); k = int(q) if how == "full" else -int(-q // 1) if how in ("started", "part") else q
@@ -62,7 +62,7 @@ def delay_damages(sents, h):
         for z in sents:
             tail = z[m.end():] if z == s else z
             if z != s and not re.search(r"(?i)delay|liquidated", z): continue
-            p = re.search(rf"(?i)\b(?:cap\w*|max\w*|exceed|up to|limit\w*)\b[^.;]{{0,30}}?(\d+(?:\.\d+)?)\s?%\s*of\s+(?:the |its )?[^.;]{{0,40}}", tail); a = re.search(rf"(?i)\b(?:cap\w*|max\w*|exceed|up to|limit\w*)\b[^.;%]{{0,30}}?({AMT})", tail)
+            p = re.search(rf"(?i)\b(?:cap\w*|max\w*|exceed\w*|up to|limit\w*)\b[^.;]{{0,30}}?(\d+(?:\.\d+)?)\s?%\s*of\s+(?:the |its )?[^.;]{{0,40}}", tail); a = re.search(rf"(?i)\b(?:cap\w*|max\w*|exceed\w*|up to|limit\w*)\b[^.;%]{{0,30}}?({AMT})", tail)
             if p:
                 base = re.search(AMT, p.group(0), re.I) or next((x for y in sents for x in [re.search(rf"(?i)(?:contract )?(?:price|value|sum)\b[^.;]{{0,20}}?({AMT})", y)] if x), None)
                 if not base: return {"missing": "the contract price the delay cap is based on"}
@@ -70,6 +70,7 @@ def delay_damages(sents, h):
             if a: cap = cash(a.group(1))[1]; break
         got = min(raw, cap) if cap is not None else raw
         return {"currency": c, "amount": got, "cap": cap, "working": (f"after {name(free)} of grace, " if free else "") + f"{k} {parts[2].lower()}{'' if k == 1 else 's'} x {fmt(c, each)} = {fmt(c, raw)}" + (f", held at the {fmt(c, cap)} cap" if cap is not None and raw > cap else "")}
+    if any(re.search(r"(?i)\b(?:delay|liquidated) damages\b", s) and re.search(AMT, s, re.I) and not re.search(r"(?i)\bcredit|\bliab", s) for s in sents): return {"missing": "how the delay damages are worked out"}
     return None
 
 def time_credit(terms, h):
@@ -147,7 +148,7 @@ def supplier(label, text, spans, month, context=""):
             else:
                 a = T.triggers(f"{cred} In {dt.date(*(month or (2026, 11)), 1):%B %Y} the service was down for {h:g} hours. What service credit is due?")
                 m = re.search(rf"(?:which is|service credit is) ({AMT})", a["summary"]) if a else None
-                if m: c, x = cash(m.group(1)); owed["service credit"] = (c, x); r["service_credit"] = {"currency": c, "amount": x}; r["lines"].append("Service credit: " + a["summary"].split("which is ")[-1] if "which is " in a["summary"] else a["summary"])
+                if m: c, x = cash(m.group(1)); owed["service credit"] = (c, x); r["service_credit"] = {"currency": c, "amount": x}; r["lines"].append("Service credit: " + a["summary"].split("which is ", 1)[1] if "which is " in a["summary"] else a["summary"])
                 elif a and "No service credit" in a["summary"]:
                     r["service_credit"] = {"amount": 0}; r["lines"].append("No service credit is due."); f = T.fee_of(cred)
                     if f: owed["service credit"] = (f[0], 0.0)

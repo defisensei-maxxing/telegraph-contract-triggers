@@ -155,10 +155,15 @@ def steps(t, terms, facts):
         rate = next((x for x in re.finditer(rf"(?i){N}\s?%", rest) if float(x.group(1)) < 80 and not re.search(r"(?i)(?:cap\w*(?: at)?|max\w*(?: of)?|exceed|up to|limit\w* to)\s*$", rest[:x.start()])), None)
         if not rate: return None
         T = " ".join(x for _, x in terms); tg = float(m.group(3)) if m.group(3) else next((float(x.group(1)) for x in S.PCT_RE.finditer(T) if float(x.group(1)) >= 80), None)
+        if tg is None:  # "The uptime SLA is 99.5% a month" states the target, not what happened
+            aim = [(x, float(v.group(1))) for x in facts for v in [S.PCT_RE.search(x[1])] if v and float(v.group(1)) >= 80 and re.search(r"(?i)\b(?:sla|target|commit\w*|guarantee\w*|service level)\b", x[1]) and not re.search(r"(?i)\b(?:was|were|fell|dropped|achieved|actual|recorded|came in|came to)\b", x[1])]
+            if len({v for _, v in aim}) == 1: tg = aim[0][1]; facts = [x for x in facts if x not in [y for y, _ in aim]]
         if tg is None: return result("Unclear", [s.strip()], "The service credit cannot be worked out. Still needed: the uptime target.", 0.8, ["the uptime target"])
         r = S.check(f"The SLA is {tg:g}% uptime. " + " ".join(x for _, x in facts)); up = [c for c in r["checks"] if c["metric"] == "uptime"]
         if len(up) != 1: return result("Unclear", [s.strip()], "The service credit cannot be worked out. Still needed: the measured uptime or downtime.", 0.8, ["the measured uptime or downtime"])
         u = up[0]["measured_pct"]; q = max(0.0, tg - u) / float(m.group(2)); k = round(q) if abs(q - round(q)) < 1e-6 else math.floor(q) if m.group(1) else None
+        top = re.search(rf"(?i)(?:cap\w*(?: at)?|max\w*(?: of| credit(?: is| of)?)?|(?:not|never) exceed|up to|limit\w* to)\s*(?:a total of )?{N}\s?%", T)
+        if k is None and top and math.floor(q) * float(rate.group(1)) >= float(top.group(1)): k = math.floor(q)  # already at the cap, so the part step changes nothing
         if k is None: return result("Unclear", [up[0]["working"]], f"The service credit cannot be worked out. Still needed: whether part of a {m.group(2)}% step counts, because the shortfall is {q:.2f} steps.", 0.8, ["how a part step is counted"])
         if not k: return result("Compliant", [up[0]["working"]], f"No service credit is due. Uptime was {S.pct(u)} against {S.pct(tg)}.")
         pc = raw = k * float(rate.group(1)); cap = re.search(rf"(?i)(?:cap\w*(?: at)?|max\w*(?: of| credit(?: is| of)?)?|(?:not|never) exceed|up to|limit\w* to)\s*(?:a total of )?{N}\s?%", T)
