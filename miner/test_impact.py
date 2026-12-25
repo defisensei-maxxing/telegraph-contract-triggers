@@ -19,6 +19,7 @@ def t(q, owed=None, leave=None, miss=None, none=False, **k):
     if not ok: bad += 1; print("FAIL", q[-150:], "\n  want", owed, leave, miss, "\n  got ", r and (r["verdict"], r["summary"], r["missing"]))
 DAY = "Fee AUD 50,000 a month. Credit of 2% of the monthly fee per full day. "
 HIT = "A cyber attack on the supplier caused the disruption. What does the disruption cost?"
+t(HIT, [5000, 25000], [False, True], contracts=[{"supplier": "X", "terms": "Monthly fee AUD 100,000. If the supplier cannot deliver, it pays a credit of 5% of the monthly fee for each full 24 hours, capped at 25% of the monthly fee. The customer may terminate if a disruption lasts longer than 72 hours. The supplier is not liable for lost profits."}], lasts=[24, 168])
 for clause, owed in (("The supplier is not liable for cyber incidents.", 0), ("The supplier shall not be liable for any disruption caused by a cyber attack.", 0), ("The supplier is not responsible for events beyond its reasonable control.", 10000),
                      ("The supplier is not liable for lost profits.", 10000), ("The supplier is responsible for cyber incidents.", 10000)):
     t(HIT, [owed], contracts=[{"supplier": "X", "terms": DAY + clause}], lasts=[240])
