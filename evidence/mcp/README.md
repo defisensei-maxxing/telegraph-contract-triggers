@@ -122,3 +122,13 @@ We asked three Miners we did not build about the Woolworths case. 3 answers, 0.0
 | Delay risk for a chilled container from Singapore to Melbourne and Sydney | #6596 countersign-maritime | Severe, 78%. Estimated waits: 3 h Singapore, 8 h Melbourne, 36 h Sydney [0xb0650bcc](https://devnode.telegraphprotocol.com/engine/v1/signal/0xb0650bccf53de5517ae852357fa9def948fe33209308f1c94837eaa4022c3776) | The Bureau of Meteorology forecast for Sydney that day had southerly winds of 35 to 50 km/h and hazardous surf. The waits come from the Miner's weather model. We could not check them against ship counts |
 | Who sells to or relies on Woolworths Group | #7039 osuwon-footing | Six suppliers, and Endeavour Group relies on it. Each has a dated quote and a link [0xf81aa69a](https://devnode.telegraphprotocol.com/engine/v1/signal/0xf81aa69ac2eb6c159c32996b07460895b4f847a9d95f1497efb6649da6f6a1a8) | Our own data has the ASX notices from Inghams and Endeavour on this incident. We did not open the other five sources |
 | Where shoppers' spending went | #7083 spillway | Coles estimates about AUD 360 million more supermarket sales, 8 to 22 December. No figure for Aldi or independent grocers [0x0238fb6e](https://devnode.telegraphprotocol.com/engine/v1/signal/0x0238fb6eb5e13bde584d41ac602cca58d0bfc58b15878015f4cf02e55545867e) | ABC News, 23 December, says the same |
+
+### Evening, 19:39 UTC
+
+#7072 passed Telegraph's check on 25 December, so we asked it for the first time. We also asked #6227, a Miner by onchaindc.
+2 answers, 0.02 test USDC. The full receipts are in `day4-evening-signals.json`.
+
+| Question | Correct answer | Miner | Its answer |
+|---|---|---|---|
+| Is google.com protected against email spoofing? | Yes, its DMARC policy is reject | #7072 | Yes, DMARC tells receivers to reject mail that fails [0xdf21758a](https://devnode.telegraphprotocol.com/engine/v1/signal/0xdf21758a5f1e1dc8cb9aec038aebe5d54efa96d0585e818273ac49a4735cd154) |
+| CVSS v3 base score of CVE-2021-44228 | 10.0 | #6227 nightshift-cve | 10 [0xc07539a6](https://devnode.telegraphprotocol.com/engine/v1/signal/0xc07539a6b382d9bec1c00fc037ac9980198b1d853a47b1848d42f78932c82c2d) |

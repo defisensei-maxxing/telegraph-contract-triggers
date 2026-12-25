@@ -1,0 +1,312 @@
+{
+ "source": "https://devnode.telegraphprotocol.com/engine/v1/signal/<signal_hash>",
+ "run": "2026-12-25T19:39 UTC; node run.mjs with day4-evening-calls.json",
+ "records": [
+  {
+   "signal_hash": "0xdf21758a5f1e1dc8cb9aec038aebe5d54efa96d0585e818273ac49a4735cd154",
+   "kind": "direct_result",
+   "signal": {
+    "id": "58a6fa1c-213a-4da5-a7c2-a7532dbf3d7b",
+    "signal_hash": "0xdf21758a5f1e1dc8cb9aec038aebe5d54efa96d0585e818273ac49a4735cd154",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-email-security",
+    "subnet_id": "7072",
+    "intent_id": "EMAIL_SECURITY_GENERAL",
+    "result_id": "7e04969a-448e-4bea-8676-8c96fbdd9440",
+    "created_at": "2026-12-25T19:39:09.526061Z"
+   },
+   "payload": {
+    "intent_id": "EMAIL_SECURITY_GENERAL",
+    "miner_slug": "sensei-email-security",
+    "subnet_id": "7072",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 7072 \u2192 {\"method\":\"POST\",\"endpoint\":\"/email-security\",\"payload\":{\"domain\":\"google.com\",\"question\":\"Is google.com protected against email spoofing?\"}}",
+    "response": {
+     "answer": "google.com is protected against direct spoofing: SPF marks other senders as suspect (~all); DMARC tells receivers to reject mail that fails. No DKIM key was found at the common selectors tried; the domain may use another selector. This covers forged use of this exact domain, not lookalike names.",
+     "as_of": "2026-12-25T19:39:09Z",
+     "checked_at": "2026-12-25T19:39:09Z",
+     "confidence": 0.9,
+     "dkim_selectors_found": [],
+     "dmarc": "v=DMARC1; p=reject; rua=mailto:mailauth-reports@google.com",
+     "dmarc_policy": "reject",
+     "dns_status": "NOERROR",
+     "domain": "google.com",
+     "engine": "email",
+     "lookup_ok": true,
+     "miner": "email-security/1.0",
+     "missing": [],
+     "mx": [
+      "10 smtp.google.com."
+     ],
+     "sources": [
+      "DNS over HTTPS (Cloudflare, Google)"
+     ],
+     "spf": "v=spf1 include:_spf.google.com ~all",
+     "spf_lookups": 1,
+     "verdict": "Protected"
+    },
+    "timestamp": "2026-12-25T19:39:09.520034526Z"
+   },
+   "result": {
+    "id": "7e04969a-448e-4bea-8676-8c96fbdd9440",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T19:39:09.520425Z",
+    "signal_hash": "0xdf21758a5f1e1dc8cb9aec038aebe5d54efa96d0585e818273ac49a4735cd154",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "737376d9a66201f60ebf68589efed31b1f396158c357f5c365fd30d7ed2e070d",
+     "text": "[direct] 7072 \u2192 {\"method\":\"POST\",\"endpoint\":\"/email-security\",\"payload\":{\"domain\":\"google.com\",\"question\":\"Is google.com protected against email spoofing?\"}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7072",
+     "subnet_name": "Sensei Email Security Check",
+     "miner_slug": "sensei-email-security",
+     "reasoning": "user-directed",
+     "intent": "EMAIL_SECURITY_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "google.com is protected against direct spoofing: SPF marks other senders as suspect (~all); DMARC tells receivers to reject mail that fails. No DKIM key was found at the common selectors tried; the domain may use another selector. This covers forged use of this exact domain, not lookalike names.",
+      "as_of": "2026-12-25T19:39:09Z",
+      "checked_at": "2026-12-25T19:39:09Z",
+      "confidence": 0.9,
+      "dkim_selectors_found": [],
+      "dmarc": "v=DMARC1; p=reject; rua=mailto:mailauth-reports@google.com",
+      "dmarc_policy": "reject",
+      "dns_status": "NOERROR",
+      "domain": "google.com",
+      "engine": "email",
+      "lookup_ok": true,
+      "miner": "email-security/1.0",
+      "missing": [],
+      "mx": [
+       "10 smtp.google.com."
+      ],
+      "sources": [
+       "DNS over HTTPS (Cloudflare, Google)"
+      ],
+      "spf": "v=spf1 include:_spf.google.com ~all",
+      "spf_lookups": 1,
+      "verdict": "Protected"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 1153,
+     "timestamp": "2026-12-25T19:39:09.520034526Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xc07539a6b382d9bec1c00fc037ac9980198b1d853a47b1848d42f78932c82c2d",
+   "kind": "direct_result",
+   "signal": {
+    "id": "8c911d2c-4f8a-40d0-93ac-cbb97eed2b40",
+    "signal_hash": "0xc07539a6b382d9bec1c00fc037ac9980198b1d853a47b1848d42f78932c82c2d",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "nightshift-cve",
+    "subnet_id": "6227",
+    "intent_id": "CVE_LOOKUP_CVSS",
+    "result_id": "86c59950-982a-4265-b303-200dfb95e169",
+    "created_at": "2026-12-25T19:39:17.707647Z"
+   },
+   "payload": {
+    "intent_id": "CVE_LOOKUP_CVSS",
+    "miner_slug": "nightshift-cve",
+    "subnet_id": "6227",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 6227 \u2192 {\"method\":\"GET\",\"endpoint\":\"/api/miner/cve\",\"payload\":{\"query\":\"What is the CVSS v3 base score of CVE-2021-44228?\"}}",
+    "response": {
+     "affected_products": [
+      "siemens 6bk1602-0aa12-0tp0_firmware",
+      "siemens 6bk1602-0aa22-0tp0_firmware",
+      "siemens 6bk1602-0aa32-0tp0_firmware",
+      "siemens 6bk1602-0aa42-0tp0_firmware",
+      "siemens 6bk1602-0aa52-0tp0_firmware",
+      "apache log4j",
+      "siemens sppa-t3000_ses3000_firmware",
+      "siemens capital",
+      "siemens comos",
+      "siemens desigo_cc_advanced_reports",
+      "siemens desigo_cc_info_center",
+      "siemens e-car_operation_center"
+     ],
+     "alternative_metrics": [
+      {
+       "score": 10,
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "type": "Secondary",
+       "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      }
+     ],
+     "answer": "The CVSS v3 base score of CVE-2021-44228 is 10 (CRITICAL). NVD also carries: 10 (Secondary, 134c704f-9b21-4f2e-91b3-4a467353bcc0). It affects siemens 6bk1602-0aa12-0tp0_firmware, siemens 6bk1602-0aa22-0tp0_firmware, siemens 6bk1602-0aa32-0tp0_firmware, siemens 6bk1602-0aa42-0tp0_firmware, siemens 6bk1602-0aa52-0tp0_firmware, apache log4j. Summary: Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other J",
+     "available": true,
+     "base_score": 10,
+     "chains": [],
+     "confidence": 0.99,
+     "cvss_score": 10,
+     "cwe_ids": [
+      "CWE-20",
+      "CWE-400",
+      "CWE-502",
+      "CWE-917"
+     ],
+     "deadline_ms": null,
+     "dependencies_scanned": null,
+     "description": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is enabled. From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed. Note that this vulnerability is specific to log4j-core and does not affect log4net, log4cxx, or other Apache Logging Services projects.",
+     "direct_vuln_count": null,
+     "ecosystem": null,
+     "elapsed_ms": null,
+     "epss_scored_count": null,
+     "id": "CVE-2021-44228",
+     "kev_count": null,
+     "last_modified": "2026-08-11T19:33:44.513",
+     "metric_source": "CVSS v3.1 Primary from nvd@nist.gov",
+     "package": null,
+     "partial": false,
+     "published": "2021-12-10T10:15:09.143",
+     "reason": "CVE-2021-44228 base score 10 (CRITICAL) read live from NVD CVSS v3.1 Primary from nvd@nist.gov, 12 affected product(s) from NVD configurations.",
+     "references": [
+      "http://packetstormsecurity.com/files/165225/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+      "http://packetstormsecurity.com/files/165260/VMware-Security-Advisory-2021-0028.html",
+      "http://packetstormsecurity.com/files/165261/Apache-Log4j2-2.14.1-Information-Disclosure.html",
+      "http://packetstormsecurity.com/files/165270/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+      "http://packetstormsecurity.com/files/165281/Log4j2-Log4Shell-Regexes.html"
+     ],
+     "retrieved_at": "2026-12-25T19:39:17.550Z",
+     "scan_mode": null,
+     "score": 10,
+     "score_v2": 9.3,
+     "severity": "CRITICAL",
+     "source": "NVD API 2.0 (services.nvd.nist.gov)",
+     "transitive_vuln_count": null,
+     "unresolved_hits": [],
+     "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+     "verdict": "known_cve",
+     "version": null,
+     "vulnerable_packages": [],
+     "vulns": []
+    },
+    "timestamp": "2026-12-25T19:39:17.703584802Z"
+   },
+   "result": {
+    "id": "86c59950-982a-4265-b303-200dfb95e169",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T19:39:17.703907Z",
+    "signal_hash": "0xc07539a6b382d9bec1c00fc037ac9980198b1d853a47b1848d42f78932c82c2d",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "9ddcff45a7381d84a8c06baa8293a2f093cabe46e387a9d4ef98c74bdf3a04e8",
+     "text": "[direct] 6227 \u2192 {\"method\":\"GET\",\"endpoint\":\"/api/miner/cve\",\"payload\":{\"query\":\"What is the CVSS v3 base score of CVE-2021-44228?\"}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6227",
+     "subnet_name": "Nightshift CVE Intelligence",
+     "miner_slug": "nightshift-cve",
+     "reasoning": "user-directed",
+     "intent": "CVE_LOOKUP_CVSS"
+    },
+    "execution": {
+     "result": {
+      "affected_products": [
+       "siemens 6bk1602-0aa12-0tp0_firmware",
+       "siemens 6bk1602-0aa22-0tp0_firmware",
+       "siemens 6bk1602-0aa32-0tp0_firmware",
+       "siemens 6bk1602-0aa42-0tp0_firmware",
+       "siemens 6bk1602-0aa52-0tp0_firmware",
+       "apache log4j",
+       "siemens sppa-t3000_ses3000_firmware",
+       "siemens capital",
+       "siemens comos",
+       "siemens desigo_cc_advanced_reports",
+       "siemens desigo_cc_info_center",
+       "siemens e-car_operation_center"
+      ],
+      "alternative_metrics": [
+       {
+        "score": 10,
+        "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+        "type": "Secondary",
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+       }
+      ],
+      "answer": "The CVSS v3 base score of CVE-2021-44228 is 10 (CRITICAL). NVD also carries: 10 (Secondary, 134c704f-9b21-4f2e-91b3-4a467353bcc0). It affects siemens 6bk1602-0aa12-0tp0_firmware, siemens 6bk1602-0aa22-0tp0_firmware, siemens 6bk1602-0aa32-0tp0_firmware, siemens 6bk1602-0aa42-0tp0_firmware, siemens 6bk1602-0aa52-0tp0_firmware, apache log4j. Summary: Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other J",
+      "available": true,
+      "base_score": 10,
+      "chains": [],
+      "confidence": 0.99,
+      "cvss_score": 10,
+      "cwe_ids": [
+       "CWE-20",
+       "CWE-400",
+       "CWE-502",
+       "CWE-917"
+      ],
+      "deadline_ms": null,
+      "dependencies_scanned": null,
+      "description": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is enabled. From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed. Note that this vulnerability is specific to log4j-core and does not affect log4net, log4cxx, or other Apache Logging Services projects.",
+      "direct_vuln_count": null,
+      "ecosystem": null,
+      "elapsed_ms": null,
+      "epss_scored_count": null,
+      "id": "CVE-2021-44228",
+      "kev_count": null,
+      "last_modified": "2026-08-11T19:33:44.513",
+      "metric_source": "CVSS v3.1 Primary from nvd@nist.gov",
+      "package": null,
+      "partial": false,
+      "published": "2021-12-10T10:15:09.143",
+      "reason": "CVE-2021-44228 base score 10 (CRITICAL) read live from NVD CVSS v3.1 Primary from nvd@nist.gov, 12 affected product(s) from NVD configurations.",
+      "references": [
+       "http://packetstormsecurity.com/files/165225/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+       "http://packetstormsecurity.com/files/165260/VMware-Security-Advisory-2021-0028.html",
+       "http://packetstormsecurity.com/files/165261/Apache-Log4j2-2.14.1-Information-Disclosure.html",
+       "http://packetstormsecurity.com/files/165270/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+       "http://packetstormsecurity.com/files/165281/Log4j2-Log4Shell-Regexes.html"
+      ],
+      "retrieved_at": "2026-12-25T19:39:17.550Z",
+      "scan_mode": null,
+      "score": 10,
+      "score_v2": 9.3,
+      "severity": "CRITICAL",
+      "source": "NVD API 2.0 (services.nvd.nist.gov)",
+      "transitive_vuln_count": null,
+      "unresolved_hits": [],
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "verdict": "known_cve",
+      "version": null,
+      "vulnerable_packages": [],
+      "vulns": []
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 7490,
+     "timestamp": "2026-12-25T19:39:17.703584802Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  }
+ ]
+}
