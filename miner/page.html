@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplier incident cost</title>
+<meta name="description" content="A supplier you rely on is hacked. See what your contract pays you, when you can leave, and which Australian reports may be due.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23e4002b'/%3E%3Cpath d='M3 5h10v2H3zm0 4h6v2H3z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f3f3f3);--mute:light-dark(#5a5a5a,#a9a9a9);--line:light-dark(#cfcfcf,#3a3a3a);--field:light-dark(#f3f3f3,#1b1b1b);--red:light-dark(#e4002b,#ff4258);--on:light-dark(#fff,#0e0e0e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,.big{font-stretch:112%;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:19ch}h2{font-size:clamp(24px,2.6vw,32px)}h3{font-size:16px;margin:0}
+p{margin:0;max-width:68ch}a{color:inherit;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:3px}
+.mute,small{color:var(--mute);font-size:14px}
+header{border-top:12px solid var(--red)}header p{margin-top:16px;font-size:18px}
+.real{background:var(--red);color:var(--on)}.real .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.1fr);gap:24px 40px}
+.real .band,.real.band{padding-block:clamp(24px,3vw,40px)}.real a{text-decoration-color:currentColor}.real .big{font-size:clamp(28px,3.4vw,44px)}.real p{font-size:15px;margin-top:6px}
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px 56px;margin-top:24px}
+label,legend{font-weight:600;font-size:15px;display:block;padding:0;margin-bottom:6px}
+input,textarea,select{width:100%;font:16px/1.45 inherit;font-family:inherit;color:inherit;background:var(--field);border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:10px 12px;min-height:44px}
+textarea{min-height:190px;resize:vertical}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+form>*+*{margin-top:18px}.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}fieldset{border:0;padding:0;margin-inline:0}
+button{font:600 16px/1 Archivo,"Helvetica Neue",Arial,sans-serif;color:var(--bg);background:var(--ink);border:0;min-height:48px;padding:0 22px;cursor:pointer}button:hover{background:var(--red);color:var(--on)}button:disabled{opacity:.55;cursor:wait}
+form>.row+small{display:block}button.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}button.alt:hover{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.out{border-top:4px solid var(--ink)}.out[aria-busy=true]{opacity:.5}
+.case{display:grid;grid-template-columns:7.5em minmax(0,1fr) minmax(0,1fr);gap:4px 24px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.case .big{font-size:clamp(28px,2.7vw,36px);white-space:nowrap}.case b.yes{color:var(--red)}.case .why{grid-column:2/-1}
+.rep{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tag{font-weight:800}.rep.due .tag{color:var(--red)}.rep .due-at{font-weight:700}
+.note{padding:14px 0 0}.note ul{margin:4px 0 0;padding-left:20px}
+.dark{background:light-dark(#0b0b0b,#1b1b1b);color:#f3f3f3}.dark .mute{color:#b5b5b5}.dark a{color:#fff}
+.dark .tool{align-items:start}.dark button{background:#fff;color:#0b0b0b}
+pre{margin:0 0 14px;overflow-x:auto;background:#000;padding:16px;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace}
+dl{margin:0}dt{font-weight:700}dd{margin:0 0 14px}.dark dd{color:#d6d6d6}
+.warn{border-left:0;background:var(--field);padding:14px 16px;margin-top:14px}.warn p+p{margin-top:4px}
+.err{color:var(--red);font-weight:600;padding:16px 0}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.real .in{grid-template-columns:repeat(2,minmax(0,1fr))}.real .in>:last-child{grid-column:1/-1}}
+@media(max-width:560px){.case,.rep{grid-template-columns:minmax(0,1fr)}.case .why{grid-column:auto}}
+</style></head><body>
+<header class="band"><div class="in"><h1>Your supplier was hacked. What does it cost you?</h1>
+<p>Put in your contract to see what you are owed and when you can leave. Then check which Australian reports may be due.</p></div></header>
+
+<section class="real band" aria-label="A real case"><div class="in">
+<div><div class="big">About A$180m</div><p>less in sales at Woolworths Group from 8 to 13 December 2026, after two cyber incidents. <a href="https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks/">Reported by the company</a></p></div>
+<div><div class="big">A$10m to A$20m</div><p>hit to half-year earnings at Inghams, which supplies its poultry. <a href="https://announcements.asx.com.au/asxpdf/20261215/pdf/077vcyp89z1rc9.pdf">Inghams' own estimate</a></p></div>
+<div><h3>One attack, another company's bill</h3><p>Cascade maps how the incident spread. This page works out what an outage means under one contract. <a href="https://telegraph-cascade.vercel.app/live?id=au-woolworths-dc">See the Woolworths case in Cascade</a></p></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>What the contract pays you</h2>
+<div class="tool"><form id="cost">
+<div><label for="name">Supplier</label><input id="name" maxlength="80" value="Example Foods"></div>
+<div><label for="terms">Contract terms on outages, credits and leaving</label><textarea id="terms" maxlength="15000" required>Monthly fee AUD 100,000. If the supplier cannot deliver, it pays a credit of 5% of the monthly fee for each full 24 hours, capped at 25% of the monthly fee. The customer may terminate if a disruption lasts longer than 72 hours.</textarea>
+<small id="sample">This supplier and contract are made up. Replace them with your own.</small></div>
+<fieldset><legend>If the outage lasts, in days</legend><div class="days"><input id="d1" type="number" min="0.1" max="366" step="any" value="1" aria-label="First length in days" required><input id="d2" type="number" min="0.1" max="366" step="any" value="7" aria-label="Second length in days" required><input id="d3" type="number" min="0.1" max="366" step="any" value="30" aria-label="Third length in days" required></div></fieldset>
+<div class="row"><button id="costgo">Work it out</button><button type="button" class="alt" id="reset">Use the example</button></div>
+<small>Your words go to our server to be worked out. We keep the time, the length and a fingerprint, not the words.</small>
+</form><div><div class="out" id="costout" aria-live="polite"></div></div></div></div></section>
+
+<section class="band" style="border-top:4px solid var(--ink)"><div class="in"><h2>Who you may need to tell</h2>
+<p style="margin-top:10px">If the attack reached your own systems or data, Australian law may set a deadline. Answer what you know. "Not sure" is a fine answer.</p>
+<div class="tool"><form id="tell">
+<div><label for="when">When you became aware (Sydney time)</label><input id="when" type="datetime-local" value="2026-12-24T09:00" required></div>
+<div id="qs"></div>
+<button id="tellgo">Check reports</button>
+</form><div><div class="out" id="tellout" aria-live="polite"></div></div></div></div></section>
+
+<section class="dark band"><div class="in"><h2>Use it in your own product</h2>
+<div class="tool"><dl>
+<dt>Which service answers</dt><dd>Telegraph Miner #7040, for both parts of this page. The rules and dates are worked out in code. No language model writes the answers.</dd>
+<dt>Through Telegraph</dt><dd>Send the same request to Miner #7040 and you get a signed receipt. <a href="https://devnode.telegraphprotocol.com/engine/v1/signal/0x0514a4724be613528c581358240509dceeb736526a3ef3cb12405842aaf68ffa">See one real receipt</a></dd>
+<dt>On this page</dt><dd>The page calls the same service directly, so trying it costs nothing. These answers carry no Telegraph receipt.</dd>
+<dt>Limits</dt><dd>It reads the terms you give it and Australian federal rules checked on 22 December 2026. It isn't legal advice.</dd>
+<dt>Code</dt><dd><a href="https://github.com/defisensei-maxxing/telegraph-contract-triggers">Open source, MIT licence</a></dd></dl>
+<div><p style="margin-bottom:10px">The request behind the figures above:</p><pre id="req" tabindex="0"></pre><button id="copy">Copy request</button></div></div></div></section>
+
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const QS=[
+ ['apra','Is your business regulated by APRA?','Banks, insurers and super funds','We are regulated by APRA.','We are not regulated by APRA.',''],
+ ['ci','Do you run a critical infrastructure asset?','Such as power, ports, food supply or hospitals','We are the responsible entity for a critical infrastructure asset.','We are not the responsible entity for a critical infrastructure asset.',''],
+ ['pi','Was personal information accessed?','','Personal information was accessed.','No personal information was accessed.','y'],
+ ['down','Were your own services badly disrupted?','','The incident materially disrupted our services.','There was no disruption to our services.',''],
+ ['big','Was your turnover above AUD 3 million last financial year?','','Our annual turnover is above AUD 3 million.','Our annual turnover is not above AUD 3 million.','y'],
+ ['ransom','Did you pay a ransom?','','','No ransom was paid.','n']];
+$('qs').innerHTML=QS.map(([k,q,h,,,v])=>`<div style="margin-top:18px"><label for="${k}">${q}${h?` <span class="mute" style="font-weight:400">${h}</span>`:''}</label><select id="${k}"><option value="">Not sure</option><option value="y"${v=='y'?' selected':''}>Yes</option><option value="n"${v=='n'?' selected':''}>No</option></select></div>`).join('')+`<div id="paidbox" style="margin-top:18px" hidden><label for="paid">When you paid it (Sydney time)</label><input id="paid" type="datetime-local"></div>`;
+$('ransom').onchange=()=>{$('paidbox').hidden=$('ransom').value!='y'};
+const ex={name:$('name').value,terms:$('terms').value};
+const body=()=>({question:'A cyber attack on the supplier caused the disruption. What does the disruption cost?',contracts:[{supplier:$('name').value.trim()||'Supplier',terms:$('terms').value}],lasts_hours:['d1','d2','d3'].map(i=>+(+$(i).value*24).toFixed(2))});
+const showReq=()=>{$('req').textContent='POST '+location.origin+'/disruption-cost\nContent-Type: application/json\n\n'+JSON.stringify(body(),null,2)};
+async function ask(path,data){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+ try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Keep-Text':'no'},body:JSON.stringify(data),signal:c.signal});const j=await r.json();if(!r.ok)throw Error(j.error||'The service could not answer.');return j}
+ catch(e){throw e.name=='AbortError'?Error('The service took too long. Please try again.'):e instanceof TypeError?Error('The service could not be reached. Please try again.'):e}
+ finally{clearTimeout(t)}}
+const runs={};
+async function run(id,job){
+ const n=runs[id]=(runs[id]||0)+1,o=$(id+'out'),b=$(id+'go');o.setAttribute('aria-busy','true');b.disabled=true;let h;
+ try{h=await job()}catch(e){h=`<p class="err">${E(e.message)}</p>`}
+ if(n!=runs[id])return;o.innerHTML=h;o.removeAttribute('aria-busy');b.disabled=false}
+const money=(c,a)=>E(c)+' '+Number(a).toLocaleString('en-AU',{maximumFractionDigits:2});
+const list=(t,a)=>a&&a.length?`<div class="note"><h3>${t}</h3><ul>${a.map(x=>`<li>${E(cap(x))}</li>`).join('')}</ul></div>`:'';
+const excl=a=>a.map(z=>`<div class="warn"><h3>${z.status=='applied'?'This clause rules out payment for a cyber attack':'Check this clause. It could cut these amounts or your right to leave.'}</h3><p>"${E(z.clause)}"</p></div>`).join('');
+const cost=()=>{showReq();return run('cost',async()=>{
+ const r=await ask('/disruption-cost',body()),s=(r.suppliers||[])[0];
+ if(!s)return `<p class="err">${E(r.summary||'No answer came back.')}</p>`;
+ return excl(s.exclusions||[])+s.scenarios.map(x=>`<div class="case"><h3>${E(cap(x.length))}</h3><div><div class="big">${x.owed?money(x.owed.currency,x.owed.amount):'Unknown'}</div><small>${x.owed?'owed to you':'the terms don\'t give enough to work it out'}</small></div><b class="${x.can_terminate?'yes':''}">${x.can_terminate===true?'You can leave the contract':x.can_terminate===false?'You can\'t leave yet':'The terms don\'t say if you can leave'}</b>${x.lines.length?`<small class="why">${x.lines.map(E).join('<br>')}</small>`:''}</div>`).join('')
+  +list('Still needed',s.missing)+list('Assumed',s.assumptions)})};
+const syd=v=>{const[d,t]=v.split('T'),[y,m,a]=d.split('-'),[h,n]=t.split(':');return `${h%12||12}:${n} ${h<12?'am':'pm'} Sydney time on ${+a} ${['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]} ${y}`};
+const at=s=>s.length>10?new Date(s).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):new Date(s+'T00:00Z').toLocaleDateString('en-AU',{timeZone:'UTC',weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const you=s=>s.replace(/whether it is /g,'whether you are ').replace(/the entity became/g,'you became').replace(/the entity learned/g,'you learned').replace(/covers it\b/g,'covers you');
+const tell=()=>run('tell',async()=>{
+ const q=['We are an Australian company.',`We became aware of a cyber incident at ${syd($('when').value)}.`,...QS.map(([k,,,y,n])=>k=='ransom'&&$(k).value=='y'?($('paid').value?`We paid a ransom at ${syd($('paid').value)}.`:'We paid a ransom.'):{y,n}[$(k).value]||''),'Which regulator reports are due?'].filter(Boolean).join(' ');
+ const r=await ask('/cyber-reporting',{question:q}),d=[...r.deadlines].sort((a,b)=>(b.applies===true)-(a.applies===true));
+ return (d.length?d.map(x=>{const u=x.due||x.due_date;return `<div class="rep ${x.applies===true?'due':''}"><span class="tag">${x.applies===true?'Due':x.applies===false?'Not due':'May be due'}</span><div><h3>${E(x.report)}</h3><div>Tell ${E(x.report_to)}</div><div class="due-at">${u?'By '+E(at(u)):x.limit?'Within '+E(x.limit)+(x.clock_starts?' of '+E(you(x.clock_starts).replace(/^when/,'the time')):''):''}</div>${x.needs&&x.needs.length?`<div>Depends on ${E(you(x.needs.join(', and ')))}.</div>`:''}${x.then?`<small>${E(x.then)}</small><br>`:''}<small><a href="${/^https:/.test(x.source)?E(x.source):'#'}">${E(x.rule)}</a></small></div></div>`}).join(''):`<p style="padding:16px 0">None of the rules this page checks sets a report on these answers.</p>`)
+  +`<p class="note mute">Checked against federal rules on ${E(at(r.checked_on))}. Contracts, insurers, the ASX and state law can add other duties.</p>`});
+$('cost').onsubmit=e=>{e.preventDefault();cost()};$('tell').onsubmit=e=>{e.preventDefault();tell()};
+$('cost').oninput=()=>{showReq();$('sample').hidden=$('terms').value!=ex.terms};
+$('reset').onclick=()=>{$('name').value=ex.name;$('terms').value=ex.terms;[1,7,30].forEach((v,i)=>$('d'+(i+1)).value=v);$('sample').hidden=false;cost()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('req').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('req'));$('copy').textContent='Selected, now copy it'}setTimeout(()=>$('copy').textContent='Copy request',2500)};
+cost();tell();
+}</script></body></html>

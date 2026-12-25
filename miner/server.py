@@ -15,10 +15,12 @@ POST /server-uptime       {"question": "<a website or host>"}
 POST /email-security      {"question": "<a domain>"}
 POST /cve-lookup          {"question": "<a CVE number>"}
 GET  works for each of these with ?question=...
+GET  /                   the page people use: contract cost and reports due, answered by the routes above
 GET  /health
 GET  /status             requests, errors and response times since logging began, from the server's own log
 Each answered request is logged (time, input hash, verdict and the first 4000 characters) as
-evidence of use and for debugging.
+evidence of use and for debugging. A request sent with the header "X-Keep-Text: no", as the page does,
+is logged without its text.
 """
 import hashlib, json, os, re, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -80,6 +82,8 @@ EXTRA = {"/return-policy": ("retailer", "policy"), "/delivery-window": ("carrier
 EXTRA = {r: f for r, f in EXTRA.items() if r in ROUTES}
 VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0", "/invoice-match": "invoice-match/1.0", **{r: r[1:] + "/1.0" for r in EXTRA}}
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "page.html"), "rb") as f: PAGE = f.read()
+
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 def log(rec):
@@ -120,6 +124,10 @@ class H(BaseHTTPRequestHandler):
         self.send_response(code)
         for k, v in (("Content-Type", "application/json"), ("Content-Length", str(len(b))), ("Access-Control-Allow-Origin", "*")): self.send_header(k, v)
         self.end_headers(); self.wfile.write(b)
+    def _page(self):
+        self.send_response(200)
+        for k, v in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(PAGE))), ("Cache-Control", "no-cache"), ("X-Content-Type-Options", "nosniff")): self.send_header(k, v)
+        self.end_headers(); self.wfile.write(PAGE)
     def do_OPTIONS(self):
         self.send_response(204)
         for k, v in (("Access-Control-Allow-Origin", "*"), ("Access-Control-Allow-Headers", "Content-Type"), ("Access-Control-Allow-Methods", "GET, POST, OPTIONS")): self.send_header(k, v)
@@ -129,6 +137,7 @@ class H(BaseHTTPRequestHandler):
         if not text.strip(): return self._send(400, {"error": f"missing '{field}'"})
         if len(text) > MAX_CHARS: return self._send(413, {"error": f"{field} must be at most {MAX_CHARS} characters"})
         t0 = time.time(); base = {"t": now(), "route": route, "sha256": hashlib.sha256(text.encode()).hexdigest(), "chars": len(text), "text": text[:4000], "ua": self.headers.get("User-Agent", "")[:80]}
+        if self.headers.get("X-Keep-Text", "").lower() == "no": del base["text"]
         try: r = run(text, **more)
         except Exception as e:
             log({**base, "error": repr(e)[:200]})
@@ -138,6 +147,7 @@ class H(BaseHTTPRequestHandler):
         self._send(200, r)
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query); p = u.path.rstrip("/")
+        if not p: return self._page()
         if p == "/health": return self._send(200, {"ok": True, "miner": VERSION})
         if p == "/status": return self._send(200, status())
         if p in EXTRA and not (q.get("question") or q.get("query") or q.get("q")): return self._answer(p, "\n".join(f"{k.replace('_', ' ')}: {q[k][0]}" for k in EXTRA[p] if q.get(k)))

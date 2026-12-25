@@ -102,6 +102,11 @@ def check(text, **f):
     if big is None and tm:
         n, u = (tm.group(1), tm.group(2)) if tm.group(1) else (tm.group(3), tm.group(4)); big = float(n.rstrip(".").replace(",", "")) * {"b": 1e9, "m": 1e6, "k": 1e3}.get((u or " ")[0].lower(), 1)
     over = (True if grocer else None) if big is None else big > 3e6
+    if big is not None and tm:  # "above AUD 3 million" gives a limit, not the figure itself
+        g = re.sub(r"(?i)turn(?:s|ed)? over", "", tm.group(0))
+        low = re.search(r"(?i)\b(?:not|never|below|under|less than|up to|at most|(?:does|did)n't)\b", g); high = re.search(r"(?i)\b(?:above|over|more than|exceed(?:s|ed|ing)?|greater than|at least)\b", g)
+        if low: over = False if big <= 3e6 else None
+        elif high: over = True if big > 3e6 or big == 3e6 and "at least" not in high.group(0).lower() else None
     partly = avail is None and bool(re.search(STOPPED, t))
     if over is None and said(t, r"government agency|federal department|Department of"): gov = True
     else: gov = None
