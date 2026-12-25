@@ -1,0 +1,27 @@
+[
+ {
+  "why": "Email spoofing check on a well-known domain",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-email-security",
+   "endpoint": "/email-security",
+   "method": "POST",
+   "payload": {
+    "domain": "google.com",
+    "question": "Is google.com protected against email spoofing?"
+   }
+  }
+ },
+ {
+  "why": "CVE score, a question its builder suggested",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "nightshift-cve",
+   "endpoint": "/api/miner/cve",
+   "method": "GET",
+   "payload": {
+    "query": "What is the CVSS v3 base score of CVE-2021-44228?"
+   }
+  }
+ }
+]
