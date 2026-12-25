@@ -1,0 +1,1818 @@
+{
+ "source": "https://devnode.telegraphprotocol.com/engine/v1/signal/<signal_hash>",
+ "run": "2026-12-25T10:47 UTC; node run.mjs with day4-partner-calls.json",
+ "records": [
+  {
+   "signal_hash": "0xb0650bccf53de5517ae852357fa9def948fe33209308f1c94837eaa4022c3776",
+   "kind": "direct_result",
+   "signal": {
+    "id": "413e7c20-3197-4c9c-b85e-deed59d5133f",
+    "signal_hash": "0xb0650bccf53de5517ae852357fa9def948fe33209308f1c94837eaa4022c3776",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "countersign-maritime",
+    "subnet_id": "6596",
+    "intent_id": "SHIPMENT_DELAY_RISK_GENERAL",
+    "result_id": "3d60cf19-e17a-402d-9728-d249a28af490",
+    "created_at": "2026-12-25T10:47:45.23895Z"
+   },
+   "payload": {
+    "intent_id": "SHIPMENT_DELAY_RISK_GENERAL",
+    "miner_slug": "countersign-maritime",
+    "subnet_id": "6596",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[intent] SHIPMENT_DELAY_RISK_GENERAL → {\"shipment\":\"Cold-chain container shipment from Singapore (SGSIN) to Port of Melbourne (AUMEL) and Port Botany Sydney (AUSYD) for Woolworths Group, tight 48h delivery window\"}",
+    "response": {
+     "checked_at": "2026-12-25T10:47:40.472Z",
+     "confidence": 0.88,
+     "delay_probability": 0.78,
+     "factors": [
+      "Normal operating conditions at Singapore (SGSIN): est. wait 3h, waves 0.14 m.",
+      "Moderate coastal conditions at Melbourne (AUMEL): est. wait 8h.",
+      "Severe coastal weather/disruption at Sydney / Port Botany (AUSYD): est. wait 36h, gusts 76 km/h, waves 3.4 m.",
+      "Temperature-controlled / perishable cargo increases spoilage and retail stockout sensitivity under port or DC delays."
+     ],
+     "ports_assessed": [
+      {
+       "congestion_level": "low",
+       "locode": "SGSIN",
+       "port": "Singapore",
+       "wait_hours": 3
+      },
+      {
+       "congestion_level": "moderate",
+       "locode": "AUMEL",
+       "port": "Melbourne",
+       "wait_hours": 8
+      },
+      {
+       "congestion_level": "severe",
+       "locode": "AUSYD",
+       "port": "Sydney / Port Botany",
+       "wait_hours": 36
+      }
+     ],
+     "risk_level": "severe",
+     "shipment": "Cold-chain container shipment from Singapore (SGSIN) to Port of Melbourne (AUMEL) and Port Botany Sydney (AUSYD) for Woolworths Group, tight 48h delivery window",
+     "sources": [
+      "Open-Meteo Marine API (marine-api.open-meteo.com)",
+      "Open-Meteo Weather API (api.open-meteo.com)",
+      "Countersign deterministic maritime risk model"
+     ],
+     "summary": "Shipment delay risk is SEVERE (probability 78%). Normal operating conditions at Singapore (SGSIN): est. wait 3h, waves 0.14 m. Moderate coastal conditions at Melbourne (AUMEL): est. wait 8h. Severe coastal weather/disruption at Sydney / Port Botany (AUSYD): est. wait 36h, gusts 76 km/h, waves 3.4 m. Temperature-controlled / perishable cargo increases spoilage and retail stockout sensitivity under port or DC delays."
+    },
+    "timestamp": "2026-12-25T10:47:45.233211112Z"
+   },
+   "result": {
+    "id": "3d60cf19-e17a-402d-9728-d249a28af490",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T10:47:45.23384Z",
+    "signal_hash": "0xb0650bccf53de5517ae852357fa9def948fe33209308f1c94837eaa4022c3776",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "6f7165da162f9d4b4a21d53ff3ca8c2cfbfd65ebadfa3eccbc61d0d51be0a713",
+     "text": "[intent] SHIPMENT_DELAY_RISK_GENERAL → {\"shipment\":\"Cold-chain container shipment from Singapore (SGSIN) to Port of Melbourne (AUMEL) and Port Botany Sydney (AUSYD) for Woolworths Group, tight 48h delivery window\"}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "6596",
+     "subnet_name": "Countersign Maritime AIS, Port Conditions & Delay Risk Provider",
+     "miner_slug": "countersign-maritime",
+     "reasoning": "Intent: miner countersign-maritime given by the caller\nMiner: The user is asking about the risk of shipment delays, which directly matches the SHIPMENT_DELAY_RISK_GENERAL intent. The /delay-risk endpoint in the Countersign Maritime AIS miner is explicitly designed for this intent and requires a 'shipment' description, which is provided in the user's parameters.",
+     "intent": "SHIPMENT_DELAY_RISK_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "checked_at": "2026-12-25T10:47:40.472Z",
+      "confidence": 0.88,
+      "delay_probability": 0.78,
+      "factors": [
+       "Normal operating conditions at Singapore (SGSIN): est. wait 3h, waves 0.14 m.",
+       "Moderate coastal conditions at Melbourne (AUMEL): est. wait 8h.",
+       "Severe coastal weather/disruption at Sydney / Port Botany (AUSYD): est. wait 36h, gusts 76 km/h, waves 3.4 m.",
+       "Temperature-controlled / perishable cargo increases spoilage and retail stockout sensitivity under port or DC delays."
+      ],
+      "ports_assessed": [
+       {
+        "congestion_level": "low",
+        "locode": "SGSIN",
+        "port": "Singapore",
+        "wait_hours": 3
+       },
+       {
+        "congestion_level": "moderate",
+        "locode": "AUMEL",
+        "port": "Melbourne",
+        "wait_hours": 8
+       },
+       {
+        "congestion_level": "severe",
+        "locode": "AUSYD",
+        "port": "Sydney / Port Botany",
+        "wait_hours": 36
+       }
+      ],
+      "risk_level": "severe",
+      "shipment": "Cold-chain container shipment from Singapore (SGSIN) to Port of Melbourne (AUMEL) and Port Botany Sydney (AUSYD) for Woolworths Group, tight 48h delivery window",
+      "sources": [
+       "Open-Meteo Marine API (marine-api.open-meteo.com)",
+       "Open-Meteo Weather API (api.open-meteo.com)",
+       "Countersign deterministic maritime risk model"
+      ],
+      "summary": "Shipment delay risk is SEVERE (probability 78%). Normal operating conditions at Singapore (SGSIN): est. wait 3h, waves 0.14 m. Moderate coastal conditions at Melbourne (AUMEL): est. wait 8h. Severe coastal weather/disruption at Sydney / Port Botany (AUSYD): est. wait 36h, gusts 76 km/h, waves 3.4 m. Temperature-controlled / perishable cargo increases spoilage and retail stockout sensitivity under port or DC delays."
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 5679,
+     "timestamp": "2026-12-25T10:47:45.233211112Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0xf81aa69ac2eb6c159c32996b07460895b4f847a9d95f1497efb6649da6f6a1a8",
+   "kind": "direct_result",
+   "signal": {
+    "id": "1d9c7d78-bd3c-440f-a6e9-7835f381e0df",
+    "signal_hash": "0xf81aa69ac2eb6c159c32996b07460895b4f847a9d95f1497efb6649da6f6a1a8",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "osuwon-footing",
+    "subnet_id": "7039",
+    "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+    "result_id": "c6b1ee80-3974-4eb9-80c7-5b466e808fe4",
+    "created_at": "2026-12-25T10:47:45.98083Z"
+   },
+   "payload": {
+    "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+    "miner_slug": "osuwon-footing",
+    "subnet_id": "7039",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 7039 → {\"method\":\"GET\",\"endpoint\":\"/footing\",\"payload\":{\"depth\":1,\"organisation\":\"Woolworths Group\"}}",
+    "response": {
+     "generated_at": "2026-12-25T10:47:45.965Z",
+     "inputs": {
+      "depth": "1",
+      "organisation": "Woolworths Group"
+     },
+     "intent": "DNS_RECORD_LOOKUP_GENERAL",
+     "limits": [
+      "93 links from public documents are held. A missing link does not mean there is no dependency.",
+      "Each link says only what its source says. A chain of links does not show that a problem passes along it.",
+      "An effect is stated only where a source states it; otherwise it is unknown.",
+      "Status is as of the date each source was checked.",
+      "GLEIF lists the LEI registration of INGHAMS GROUP LIMITED as lapsed, so its record may be out of date.",
+      "A dependency is possible exposure, not evidence of an attack, outage or loss."
+     ],
+     "method": "Follows recorded links in two directions, kept apart: down to who relies on the organisation, and up to who sells to it. A path never turns round. No name is matched loosely and no effect is inferred. No language model.",
+     "miner": "osuwon-footing",
+     "result": {
+      "asked": "Woolworths Group",
+      "coverage": {
+       "current": 85,
+       "dataset_version": "2026-12-24.2",
+       "historical": 1,
+       "links_held": 93,
+       "note": "93 links from public documents are held. A missing link does not mean there is no dependency.",
+       "organisations": 93,
+       "sources_checked": "2026-12-24",
+       "unclear": 7
+      },
+      "depth": 1,
+      "ended_links_not_followed": [],
+      "exposure": "A dependency is possible exposure, not evidence of an attack, outage or loss.",
+      "lei": "QNWEWQBS7HP85QHXQL92",
+      "lei_record": {
+       "checked": "2026-12-23",
+       "code": "QNWEWQBS7HP85QHXQL92",
+       "legal_name": "WOOLWORTHS GROUP LIMITED",
+       "registration": "ISSUED"
+      },
+      "loops_met": 0,
+      "map": {
+       "links": [
+        {
+         "from": "org:woolworths group",
+         "group": "relies on it",
+         "relation": "supplies technology systems and other key services",
+         "strength": "current",
+         "to": "org:endeavour group"
+        },
+        {
+         "from": "org:relex solutions",
+         "group": "sells to it",
+         "relation": "supplies replenishment planning software",
+         "strength": "current",
+         "to": "org:woolworths group"
+        },
+        {
+         "from": "org:pine labs",
+         "group": "sells to it",
+         "relation": "supplies gift card technology platform (Qwikcilver)",
+         "strength": "current",
+         "to": "org:woolworths group"
+        },
+        {
+         "from": "org:knapp",
+         "group": "sells to it",
+         "relation": "supplies warehouse automation",
+         "strength": "current",
+         "to": "org:woolworths group"
+        },
+        {
+         "from": "org:inghams",
+         "group": "sells to it",
+         "relation": "supplies poultry",
+         "strength": "current",
+         "to": "org:woolworths group"
+        },
+        {
+         "from": "org:google cloud",
+         "group": "sells to it",
+         "relation": "supplies agentic AI shopping platform (Gemini Enterprise for Customer Experience)",
+         "strength": "current",
+         "to": "org:woolworths group"
+        },
+        {
+         "from": "org:americold",
+         "group": "sells to it",
+         "relation": "supplies temperature-controlled warehousing",
+         "strength": "current",
+         "to": "org:woolworths group"
+        }
+       ],
+       "nodes": [
+        {
+         "id": "org:woolworths group",
+         "lei": "QNWEWQBS7HP85QHXQL92",
+         "name": "Woolworths Group",
+         "type": "organisation"
+        },
+        {
+         "id": "org:endeavour group",
+         "lei": "254900JAN9FOLMWAD533",
+         "name": "Endeavour Group",
+         "type": "organisation"
+        },
+        {
+         "id": "org:relex solutions",
+         "name": "RELEX Solutions",
+         "type": "organisation"
+        },
+        {
+         "id": "org:pine labs",
+         "name": "Pine Labs",
+         "type": "organisation"
+        },
+        {
+         "id": "org:knapp",
+         "name": "KNAPP",
+         "type": "organisation"
+        },
+        {
+         "id": "org:inghams",
+         "lei": "529900ZZ4VRHSGVBNE41",
+         "name": "Inghams",
+         "type": "organisation"
+        },
+        {
+         "id": "org:google cloud",
+         "name": "Google Cloud",
+         "type": "organisation"
+        },
+        {
+         "id": "org:americold",
+         "name": "Americold",
+         "type": "organisation"
+        }
+       ]
+      },
+      "matched_as": "organisation",
+      "name": "Woolworths Group",
+      "note": "Each link says only what its source says. A chain of links does not show that a problem passes along it.",
+      "operates_at": [],
+      "query": "impact",
+      "reason": "Woolworths Group. Relies on it: Endeavour Group (technology systems and other key services). Sells to it: RELEX Solutions (replenishment planning software), Pine Labs (gift card technology platform (Qwikcilver)), KNAPP (warehouse automation), Inghams (poultry), Google Cloud (agentic AI shopping platform (Gemini Enterprise for Custo...), Americold (temperature-controlled warehousing). A link does not show that a disruption reaches either side; its effect is unknown where no source says.",
+      "recognised": true,
+      "relies_on_it": [
+       {
+        "effect": "unknown",
+        "lei": "254900JAN9FOLMWAD533",
+        "order": 1,
+        "organisation": "Endeavour Group",
+        "path": [
+         {
+          "checked": "2026-12-22",
+          "customer": "Endeavour Group",
+          "document_date": "2026-08-24",
+          "quote": "key dependencies on Woolworths Group and other outsourced providers who operate",
+          "reads": "Endeavour Group relies on Woolworths Group",
+          "service": "finance, merchandising and supply chain systems, being moved off Woolworths systems",
+          "source_type": "annual report",
+          "source_url": "https://cdn.prod.website-files.com/69411b50da307126bedceb2b/6a8b78f8909c47b86b4e4272_8f6de2a6e99043d52befecadd676e820_2026%20Endeavour%20Group%20Appendix%204E%20and%20Pre%20Financial%20Statements%2024%20August%202026.pdf",
+          "status": "current",
+          "supplier": "Woolworths Group",
+          "supplies": "technology systems and other key services"
+         }
+        ],
+        "question": "If Woolworths Group stops supplying technology systems and other key services, what does Endeavour Group lose, and does it have another supplier for it?",
+        "supplies": "technology systems and other key services"
+       }
+      ],
+      "sells_to_it": [
+       {
+        "effect": "unknown",
+        "order": 1,
+        "organisation": "RELEX Solutions",
+        "path": [
+         {
+          "checked": "2026-12-22",
+          "customer": "Woolworths Group",
+          "document_date": "2025-04-14",
+          "quote": "RELEX chosen by Woolworths Group to Modernise Replenishment Platform",
+          "reads": "RELEX Solutions sells to Woolworths Group",
+          "service": "stock replenishment for distribution centres and stores",
+          "source_type": "official statement",
+          "source_url": "https://www.relexsolutions.com/news/relex-chosen-by-woolworths-group-to-modernise-replenishment-platform/",
+          "status": "current",
+          "supplier": "RELEX Solutions",
+          "supplies": "replenishment planning software"
+         }
+        ],
+        "question": "While Woolworths Group is disrupted, is what RELEX Solutions supplies (replenishment planning software) still ordered or paid for, and how much of its business is that?",
+        "supplies": "replenishment planning software"
+       },
+       {
+        "effect": "unknown",
+        "order": 1,
+        "organisation": "Pine Labs",
+        "path": [
+         {
+          "checked": "2026-12-22",
+          "customer": "Woolworths Group",
+          "document_date": "2026-09-28",
+          "quote": "Pine Labs powers the technology platform supporting Woolworths’ gift card programs",
+          "reads": "Pine Labs sells to Woolworths Group",
+          "service": "gift card programs",
+          "source_type": "official statement",
+          "source_url": "https://www.pinelabs.com/media-analyst/pine-labs-extends-five-year-technology-partnership-with-woolworths-group",
+          "status": "current",
+          "supplier": "Pine Labs",
+          "supplies": "gift card technology platform (Qwikcilver)"
+         }
+        ],
+        "question": "While Woolworths Group is disrupted, is what Pine Labs supplies (gift card technology platform (Qwikcilver)) still ordered or paid for, and how much of its business is that?",
+        "supplies": "gift card technology platform (Qwikcilver)"
+       },
+       {
+        "effect": "unknown",
+        "order": 1,
+        "organisation": "KNAPP",
+        "path": [
+         {
+          "checked": "2026-12-22",
+          "customer": "Woolworths Group",
+          "document_date": "2025-06-24",
+          "quote": "Woolworths and KNAPP have reached a major milestone in their long-standing partnership",
+          "reads": "KNAPP sells to Woolworths Group",
+          "service": "online grocery order fulfilment in Western Sydney",
+          "source_type": "official statement",
+          "source_url": "https://www.knapp.com/en/newsroom/press/woolworths-and-knapp-set-a-new-benchmark-in-e-grocery-fulfillment/",
+          "status": "current",
+          "supplier": "KNAPP",
+          "supplies": "warehouse automation"
+         }
+        ],
+        "question": "While Woolworths Group is disrupted, is what KNAPP supplies (warehouse automation) still ordered or paid for, and how much of its business is that?",
+        "supplies": "warehouse automation"
+       },
+       {
+        "effect": "unknown",
+        "lei": "529900ZZ4VRHSGVBNE41",
+        "order": 1,
+        "organisation": "Inghams",
+        "path": [
+         {
+          "checked": "2026-12-22",
+          "customer": "Woolworths Group",
+          "document_date": "2025-08-22",
+          "quote": "The renewal of our multi-year supply agreement with Woolworths",
+          "reads": "Inghams sells to Woolworths Group",
+          "service": "chicken supply",
+          "source_type": "annual report",
+          "source_url": "https://inghams.com.au/wp-content/uploads/2026/09/2025-Inghams-Annual-Report-For-website-v2.pdf",
+          "status": "current",
+          "supplier": "Inghams",
+          "supplies": "poultry"
+         }
+        ],
+        "question": "While Woolworths Group is disrupted, is what Inghams supplies (poultry) still ordered or paid for, and how much of its business is that?",
+        "supplies": "poultry"
+       },
+       {
+        "effect": "unknown",
+        "order": 1,
+        "organisation": "Google Cloud",
+        "path": [
+         {
+          "checked": "2026-12-23",
+          "customer": "Woolworths Group",
+          "document_date": "2026-01-11",
+          "quote": "businesses including Kroger, Lowe's, and Woolworths, will be using these agentic capabilities",
+          "reads": "Google Cloud sells to Woolworths Group",
+          "service": "the Olive digital shopping assistant",
+          "source_type": "official statement",
+          "source_url": "https://www.googlecloudpresscorner.com/2026-01-11-Google-Cloud-Brings-Shopping-and-Customer-Service-Together-with-Gemini-Enterprise-for-Customer-Experience",
+          "status": "current",
+          "supplier": "Google Cloud",
+          "supplies": "agentic AI shopping platform (Gemini Enterprise for Customer Experience)"
+         }
+        ],
+        "question": "While Woolworths Group is disrupted, is what Google Cloud supplies (agentic AI shopping platform (Gemini Enterprise for Customer Experience)) still ordered or paid for, and how much of its business is that?",
+        "supplies": "agentic AI shopping platform (Gemini Enterprise for Customer Experience)"
+       },
+       {
+        "effect": "unknown",
+        "order": 1,
+        "organisation": "Americold",
+        "path": [
+         {
+          "checked": "2026-12-24",
+          "customer": "Woolworths Group",
+          "document_date": "2026-05-20",
+          "quote": "Our more than 40-year relationship with Woolworths Group demonstrates how this approach translates into execution.",
+          "reads": "Americold sells to Woolworths Group",
+          "service": null,
+          "source_type": "supplier page",
+          "source_url": "https://www.americold.com/news/blog/delivering-reliable-cold-chain-performance-across-apac/",
+          "status": "current",
+          "supplier": "Americold",
+          "supplies": "temperature-controlled warehousing"
+         }
+        ],
+        "question": "While Woolworths Group is disrupted, is what Americold supplies (temperature-controlled warehousing) still ordered or paid for, and how much of its business is that?",
+        "supplies": "temperature-controlled warehousing"
+       }
+      ],
+      "similar_names": []
+     },
+     "sha256": "39159a370f5700f90d6d1f4b6a1ab57b9fa1961709bd3090bb740bdd120a505a",
+     "sources": [
+      {
+       "licence": "MIT for the list; quoted words belong to their publishers",
+       "name": "Osuwon supplier and customer link list",
+       "url": "https://github.com/ace-coderr/osuwon/blob/main/miners/osuwon-footing/src/links.json",
+       "version": "2026-12-24.2"
+      },
+      {
+       "date": "2026-08-24",
+       "licence": "a short quotation, credited by its link; the page stays its publisher's",
+       "name": "annual report",
+       "url": "https://cdn.prod.website-files.com/69411b50da307126bedceb2b/6a8b78f8909c47b86b4e4272_8f6de2a6e99043d52befecadd676e820_2026%20Endeavour%20Group%20Appendix%204E%20and%20Pre%20Financial%20Statements%2024%20August%202026.pdf"
+      },
+      {
+       "date": "2025-04-14",
+       "licence": "a short quotation, credited by its link; the page stays its publisher's",
+       "name": "official statement",
+       "url": "https://www.relexsolutions.com/news/relex-chosen-by-woolworths-group-to-modernise-replenishment-platform/"
+      },
+      {
+       "date": "2026-09-28",
+       "licence": "a short quotation, credited by its link; the page stays its publisher's",
+       "name": "official statement",
+       "url": "https://www.pinelabs.com/media-analyst/pine-labs-extends-five-year-technology-partnership-with-woolworths-group"
+      },
+      {
+       "date": "2025-06-24",
+       "licence": "a short quotation, credited by its link; the page stays its publisher's",
+       "name": "official statement",
+       "url": "https://www.knapp.com/en/newsroom/press/woolworths-and-knapp-set-a-new-benchmark-in-e-grocery-fulfillment/"
+      },
+      {
+       "date": "2025-08-22",
+       "licence": "a short quotation, credited by its link; the page stays its publisher's",
+       "name": "annual report",
+       "url": "https://inghams.com.au/wp-content/uploads/2026/09/2025-Inghams-Annual-Report-For-website-v2.pdf"
+      },
+      {
+       "date": "2026-01-11",
+       "licence": "a short quotation, credited by its link; the page stays its publisher's",
+       "name": "official statement",
+       "url": "https://www.googlecloudpresscorner.com/2026-01-11-Google-Cloud-Brings-Shopping-and-Customer-Service-Together-with-Gemini-Enterprise-for-Customer-Experience"
+      },
+      {
+       "date": "2026-05-20",
+       "licence": "a short quotation, credited by its link; the page stays its publisher's",
+       "name": "supplier page",
+       "url": "https://www.americold.com/news/blog/delivering-reliable-cold-chain-performance-across-apac/"
+      },
+      {
+       "date": "2026-12-23",
+       "licence": "CC0 1.0",
+       "name": "GLEIF LEI record: WOOLWORTHS GROUP LIMITED",
+       "note": "registration issued; identifier suggested by Anthony (Countersign)",
+       "url": "https://api.gleif.org/api/v1/lei-records/QNWEWQBS7HP85QHXQL92"
+      },
+      {
+       "date": "2026-12-23",
+       "licence": "CC0 1.0",
+       "name": "GLEIF LEI record: ENDEAVOUR GROUP LIMITED",
+       "note": "registration issued; identifier suggested by Anthony (Countersign)",
+       "url": "https://api.gleif.org/api/v1/lei-records/254900JAN9FOLMWAD533"
+      },
+      {
+       "date": "2026-12-23",
+       "licence": "CC0 1.0",
+       "name": "GLEIF LEI record: INGHAMS GROUP LIMITED",
+       "note": "registration lapsed; identifier suggested by Anthony (Countersign)",
+       "url": "https://api.gleif.org/api/v1/lei-records/529900ZZ4VRHSGVBNE41"
+      }
+     ],
+     "version": "1.0.0"
+    },
+    "timestamp": "2026-12-25T10:47:45.972619897Z"
+   },
+   "result": {
+    "id": "c6b1ee80-3974-4eb9-80c7-5b466e808fe4",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T10:47:45.97338Z",
+    "signal_hash": "0xf81aa69ac2eb6c159c32996b07460895b4f847a9d95f1497efb6649da6f6a1a8",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "2f621c854ecf524d5a57787b02592cb002073e8f7dcb013e63ef9223146333c9",
+     "text": "[direct] 7039 → {\"method\":\"GET\",\"endpoint\":\"/footing\",\"payload\":{\"depth\":1,\"organisation\":\"Woolworths Group\"}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7039",
+     "subnet_name": "Osuwon Footing (DNS record lookup, and what organisations stand on)",
+     "miner_slug": "osuwon-footing",
+     "reasoning": "user-directed",
+     "intent": "DNS_RECORD_LOOKUP_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "generated_at": "2026-12-25T10:47:45.965Z",
+      "inputs": {
+       "depth": "1",
+       "organisation": "Woolworths Group"
+      },
+      "intent": "DNS_RECORD_LOOKUP_GENERAL",
+      "limits": [
+       "93 links from public documents are held. A missing link does not mean there is no dependency.",
+       "Each link says only what its source says. A chain of links does not show that a problem passes along it.",
+       "An effect is stated only where a source states it; otherwise it is unknown.",
+       "Status is as of the date each source was checked.",
+       "GLEIF lists the LEI registration of INGHAMS GROUP LIMITED as lapsed, so its record may be out of date.",
+       "A dependency is possible exposure, not evidence of an attack, outage or loss."
+      ],
+      "method": "Follows recorded links in two directions, kept apart: down to who relies on the organisation, and up to who sells to it. A path never turns round. No name is matched loosely and no effect is inferred. No language model.",
+      "miner": "osuwon-footing",
+      "result": {
+       "asked": "Woolworths Group",
+       "coverage": {
+        "current": 85,
+        "dataset_version": "2026-12-24.2",
+        "historical": 1,
+        "links_held": 93,
+        "note": "93 links from public documents are held. A missing link does not mean there is no dependency.",
+        "organisations": 93,
+        "sources_checked": "2026-12-24",
+        "unclear": 7
+       },
+       "depth": 1,
+       "ended_links_not_followed": [],
+       "exposure": "A dependency is possible exposure, not evidence of an attack, outage or loss.",
+       "lei": "QNWEWQBS7HP85QHXQL92",
+       "lei_record": {
+        "checked": "2026-12-23",
+        "code": "QNWEWQBS7HP85QHXQL92",
+        "legal_name": "WOOLWORTHS GROUP LIMITED",
+        "registration": "ISSUED"
+       },
+       "loops_met": 0,
+       "map": {
+        "links": [
+         {
+          "from": "org:woolworths group",
+          "group": "relies on it",
+          "relation": "supplies technology systems and other key services",
+          "strength": "current",
+          "to": "org:endeavour group"
+         },
+         {
+          "from": "org:relex solutions",
+          "group": "sells to it",
+          "relation": "supplies replenishment planning software",
+          "strength": "current",
+          "to": "org:woolworths group"
+         },
+         {
+          "from": "org:pine labs",
+          "group": "sells to it",
+          "relation": "supplies gift card technology platform (Qwikcilver)",
+          "strength": "current",
+          "to": "org:woolworths group"
+         },
+         {
+          "from": "org:knapp",
+          "group": "sells to it",
+          "relation": "supplies warehouse automation",
+          "strength": "current",
+          "to": "org:woolworths group"
+         },
+         {
+          "from": "org:inghams",
+          "group": "sells to it",
+          "relation": "supplies poultry",
+          "strength": "current",
+          "to": "org:woolworths group"
+         },
+         {
+          "from": "org:google cloud",
+          "group": "sells to it",
+          "relation": "supplies agentic AI shopping platform (Gemini Enterprise for Customer Experience)",
+          "strength": "current",
+          "to": "org:woolworths group"
+         },
+         {
+          "from": "org:americold",
+          "group": "sells to it",
+          "relation": "supplies temperature-controlled warehousing",
+          "strength": "current",
+          "to": "org:woolworths group"
+         }
+        ],
+        "nodes": [
+         {
+          "id": "org:woolworths group",
+          "lei": "QNWEWQBS7HP85QHXQL92",
+          "name": "Woolworths Group",
+          "type": "organisation"
+         },
+         {
+          "id": "org:endeavour group",
+          "lei": "254900JAN9FOLMWAD533",
+          "name": "Endeavour Group",
+          "type": "organisation"
+         },
+         {
+          "id": "org:relex solutions",
+          "name": "RELEX Solutions",
+          "type": "organisation"
+         },
+         {
+          "id": "org:pine labs",
+          "name": "Pine Labs",
+          "type": "organisation"
+         },
+         {
+          "id": "org:knapp",
+          "name": "KNAPP",
+          "type": "organisation"
+         },
+         {
+          "id": "org:inghams",
+          "lei": "529900ZZ4VRHSGVBNE41",
+          "name": "Inghams",
+          "type": "organisation"
+         },
+         {
+          "id": "org:google cloud",
+          "name": "Google Cloud",
+          "type": "organisation"
+         },
+         {
+          "id": "org:americold",
+          "name": "Americold",
+          "type": "organisation"
+         }
+        ]
+       },
+       "matched_as": "organisation",
+       "name": "Woolworths Group",
+       "note": "Each link says only what its source says. A chain of links does not show that a problem passes along it.",
+       "operates_at": [],
+       "query": "impact",
+       "reason": "Woolworths Group. Relies on it: Endeavour Group (technology systems and other key services). Sells to it: RELEX Solutions (replenishment planning software), Pine Labs (gift card technology platform (Qwikcilver)), KNAPP (warehouse automation), Inghams (poultry), Google Cloud (agentic AI shopping platform (Gemini Enterprise for Custo...), Americold (temperature-controlled warehousing). A link does not show that a disruption reaches either side; its effect is unknown where no source says.",
+       "recognised": true,
+       "relies_on_it": [
+        {
+         "effect": "unknown",
+         "lei": "254900JAN9FOLMWAD533",
+         "order": 1,
+         "organisation": "Endeavour Group",
+         "path": [
+          {
+           "checked": "2026-12-22",
+           "customer": "Endeavour Group",
+           "document_date": "2026-08-24",
+           "quote": "key dependencies on Woolworths Group and other outsourced providers who operate",
+           "reads": "Endeavour Group relies on Woolworths Group",
+           "service": "finance, merchandising and supply chain systems, being moved off Woolworths systems",
+           "source_type": "annual report",
+           "source_url": "https://cdn.prod.website-files.com/69411b50da307126bedceb2b/6a8b78f8909c47b86b4e4272_8f6de2a6e99043d52befecadd676e820_2026%20Endeavour%20Group%20Appendix%204E%20and%20Pre%20Financial%20Statements%2024%20August%202026.pdf",
+           "status": "current",
+           "supplier": "Woolworths Group",
+           "supplies": "technology systems and other key services"
+          }
+         ],
+         "question": "If Woolworths Group stops supplying technology systems and other key services, what does Endeavour Group lose, and does it have another supplier for it?",
+         "supplies": "technology systems and other key services"
+        }
+       ],
+       "sells_to_it": [
+        {
+         "effect": "unknown",
+         "order": 1,
+         "organisation": "RELEX Solutions",
+         "path": [
+          {
+           "checked": "2026-12-22",
+           "customer": "Woolworths Group",
+           "document_date": "2025-04-14",
+           "quote": "RELEX chosen by Woolworths Group to Modernise Replenishment Platform",
+           "reads": "RELEX Solutions sells to Woolworths Group",
+           "service": "stock replenishment for distribution centres and stores",
+           "source_type": "official statement",
+           "source_url": "https://www.relexsolutions.com/news/relex-chosen-by-woolworths-group-to-modernise-replenishment-platform/",
+           "status": "current",
+           "supplier": "RELEX Solutions",
+           "supplies": "replenishment planning software"
+          }
+         ],
+         "question": "While Woolworths Group is disrupted, is what RELEX Solutions supplies (replenishment planning software) still ordered or paid for, and how much of its business is that?",
+         "supplies": "replenishment planning software"
+        },
+        {
+         "effect": "unknown",
+         "order": 1,
+         "organisation": "Pine Labs",
+         "path": [
+          {
+           "checked": "2026-12-22",
+           "customer": "Woolworths Group",
+           "document_date": "2026-09-28",
+           "quote": "Pine Labs powers the technology platform supporting Woolworths’ gift card programs",
+           "reads": "Pine Labs sells to Woolworths Group",
+           "service": "gift card programs",
+           "source_type": "official statement",
+           "source_url": "https://www.pinelabs.com/media-analyst/pine-labs-extends-five-year-technology-partnership-with-woolworths-group",
+           "status": "current",
+           "supplier": "Pine Labs",
+           "supplies": "gift card technology platform (Qwikcilver)"
+          }
+         ],
+         "question": "While Woolworths Group is disrupted, is what Pine Labs supplies (gift card technology platform (Qwikcilver)) still ordered or paid for, and how much of its business is that?",
+         "supplies": "gift card technology platform (Qwikcilver)"
+        },
+        {
+         "effect": "unknown",
+         "order": 1,
+         "organisation": "KNAPP",
+         "path": [
+          {
+           "checked": "2026-12-22",
+           "customer": "Woolworths Group",
+           "document_date": "2025-06-24",
+           "quote": "Woolworths and KNAPP have reached a major milestone in their long-standing partnership",
+           "reads": "KNAPP sells to Woolworths Group",
+           "service": "online grocery order fulfilment in Western Sydney",
+           "source_type": "official statement",
+           "source_url": "https://www.knapp.com/en/newsroom/press/woolworths-and-knapp-set-a-new-benchmark-in-e-grocery-fulfillment/",
+           "status": "current",
+           "supplier": "KNAPP",
+           "supplies": "warehouse automation"
+          }
+         ],
+         "question": "While Woolworths Group is disrupted, is what KNAPP supplies (warehouse automation) still ordered or paid for, and how much of its business is that?",
+         "supplies": "warehouse automation"
+        },
+        {
+         "effect": "unknown",
+         "lei": "529900ZZ4VRHSGVBNE41",
+         "order": 1,
+         "organisation": "Inghams",
+         "path": [
+          {
+           "checked": "2026-12-22",
+           "customer": "Woolworths Group",
+           "document_date": "2025-08-22",
+           "quote": "The renewal of our multi-year supply agreement with Woolworths",
+           "reads": "Inghams sells to Woolworths Group",
+           "service": "chicken supply",
+           "source_type": "annual report",
+           "source_url": "https://inghams.com.au/wp-content/uploads/2026/09/2025-Inghams-Annual-Report-For-website-v2.pdf",
+           "status": "current",
+           "supplier": "Inghams",
+           "supplies": "poultry"
+          }
+         ],
+         "question": "While Woolworths Group is disrupted, is what Inghams supplies (poultry) still ordered or paid for, and how much of its business is that?",
+         "supplies": "poultry"
+        },
+        {
+         "effect": "unknown",
+         "order": 1,
+         "organisation": "Google Cloud",
+         "path": [
+          {
+           "checked": "2026-12-23",
+           "customer": "Woolworths Group",
+           "document_date": "2026-01-11",
+           "quote": "businesses including Kroger, Lowe's, and Woolworths, will be using these agentic capabilities",
+           "reads": "Google Cloud sells to Woolworths Group",
+           "service": "the Olive digital shopping assistant",
+           "source_type": "official statement",
+           "source_url": "https://www.googlecloudpresscorner.com/2026-01-11-Google-Cloud-Brings-Shopping-and-Customer-Service-Together-with-Gemini-Enterprise-for-Customer-Experience",
+           "status": "current",
+           "supplier": "Google Cloud",
+           "supplies": "agentic AI shopping platform (Gemini Enterprise for Customer Experience)"
+          }
+         ],
+         "question": "While Woolworths Group is disrupted, is what Google Cloud supplies (agentic AI shopping platform (Gemini Enterprise for Customer Experience)) still ordered or paid for, and how much of its business is that?",
+         "supplies": "agentic AI shopping platform (Gemini Enterprise for Customer Experience)"
+        },
+        {
+         "effect": "unknown",
+         "order": 1,
+         "organisation": "Americold",
+         "path": [
+          {
+           "checked": "2026-12-24",
+           "customer": "Woolworths Group",
+           "document_date": "2026-05-20",
+           "quote": "Our more than 40-year relationship with Woolworths Group demonstrates how this approach translates into execution.",
+           "reads": "Americold sells to Woolworths Group",
+           "service": null,
+           "source_type": "supplier page",
+           "source_url": "https://www.americold.com/news/blog/delivering-reliable-cold-chain-performance-across-apac/",
+           "status": "current",
+           "supplier": "Americold",
+           "supplies": "temperature-controlled warehousing"
+          }
+         ],
+         "question": "While Woolworths Group is disrupted, is what Americold supplies (temperature-controlled warehousing) still ordered or paid for, and how much of its business is that?",
+         "supplies": "temperature-controlled warehousing"
+        }
+       ],
+       "similar_names": []
+      },
+      "sha256": "39159a370f5700f90d6d1f4b6a1ab57b9fa1961709bd3090bb740bdd120a505a",
+      "sources": [
+       {
+        "licence": "MIT for the list; quoted words belong to their publishers",
+        "name": "Osuwon supplier and customer link list",
+        "url": "https://github.com/ace-coderr/osuwon/blob/main/miners/osuwon-footing/src/links.json",
+        "version": "2026-12-24.2"
+       },
+       {
+        "date": "2026-08-24",
+        "licence": "a short quotation, credited by its link; the page stays its publisher's",
+        "name": "annual report",
+        "url": "https://cdn.prod.website-files.com/69411b50da307126bedceb2b/6a8b78f8909c47b86b4e4272_8f6de2a6e99043d52befecadd676e820_2026%20Endeavour%20Group%20Appendix%204E%20and%20Pre%20Financial%20Statements%2024%20August%202026.pdf"
+       },
+       {
+        "date": "2025-04-14",
+        "licence": "a short quotation, credited by its link; the page stays its publisher's",
+        "name": "official statement",
+        "url": "https://www.relexsolutions.com/news/relex-chosen-by-woolworths-group-to-modernise-replenishment-platform/"
+       },
+       {
+        "date": "2026-09-28",
+        "licence": "a short quotation, credited by its link; the page stays its publisher's",
+        "name": "official statement",
+        "url": "https://www.pinelabs.com/media-analyst/pine-labs-extends-five-year-technology-partnership-with-woolworths-group"
+       },
+       {
+        "date": "2025-06-24",
+        "licence": "a short quotation, credited by its link; the page stays its publisher's",
+        "name": "official statement",
+        "url": "https://www.knapp.com/en/newsroom/press/woolworths-and-knapp-set-a-new-benchmark-in-e-grocery-fulfillment/"
+       },
+       {
+        "date": "2025-08-22",
+        "licence": "a short quotation, credited by its link; the page stays its publisher's",
+        "name": "annual report",
+        "url": "https://inghams.com.au/wp-content/uploads/2026/09/2025-Inghams-Annual-Report-For-website-v2.pdf"
+       },
+       {
+        "date": "2026-01-11",
+        "licence": "a short quotation, credited by its link; the page stays its publisher's",
+        "name": "official statement",
+        "url": "https://www.googlecloudpresscorner.com/2026-01-11-Google-Cloud-Brings-Shopping-and-Customer-Service-Together-with-Gemini-Enterprise-for-Customer-Experience"
+       },
+       {
+        "date": "2026-05-20",
+        "licence": "a short quotation, credited by its link; the page stays its publisher's",
+        "name": "supplier page",
+        "url": "https://www.americold.com/news/blog/delivering-reliable-cold-chain-performance-across-apac/"
+       },
+       {
+        "date": "2026-12-23",
+        "licence": "CC0 1.0",
+        "name": "GLEIF LEI record: WOOLWORTHS GROUP LIMITED",
+        "note": "registration issued; identifier suggested by Anthony (Countersign)",
+        "url": "https://api.gleif.org/api/v1/lei-records/QNWEWQBS7HP85QHXQL92"
+       },
+       {
+        "date": "2026-12-23",
+        "licence": "CC0 1.0",
+        "name": "GLEIF LEI record: ENDEAVOUR GROUP LIMITED",
+        "note": "registration issued; identifier suggested by Anthony (Countersign)",
+        "url": "https://api.gleif.org/api/v1/lei-records/254900JAN9FOLMWAD533"
+       },
+       {
+        "date": "2026-12-23",
+        "licence": "CC0 1.0",
+        "name": "GLEIF LEI record: INGHAMS GROUP LIMITED",
+        "note": "registration lapsed; identifier suggested by Anthony (Countersign)",
+        "url": "https://api.gleif.org/api/v1/lei-records/529900ZZ4VRHSGVBNE41"
+       }
+      ],
+      "version": "1.0.0"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 49,
+     "timestamp": "2026-12-25T10:47:45.972619897Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x0238fb6eb5e13bde584d41ac602cca58d0bfc58b15878015f4cf02e55545867e",
+   "kind": "direct_result",
+   "signal": {
+    "id": "0e5cc74e-d6ff-42f7-b2e0-dadf971672de",
+    "signal_hash": "0x0238fb6eb5e13bde584d41ac602cca58d0bfc58b15878015f4cf02e55545867e",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "spillway",
+    "subnet_id": "7083",
+    "intent_id": "RESEARCH_SYNTHESIS_GENERAL",
+    "result_id": "2db2c41c-f1c6-43bf-8226-3a59d9e3253c",
+    "created_at": "2026-12-25T10:47:49.180611Z"
+   },
+   "payload": {
+    "intent_id": "RESEARCH_SYNTHESIS_GENERAL",
+    "miner_slug": "spillway",
+    "subnet_id": "7083",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 7083 → {\"method\":\"GET\",\"endpoint\":\"/research\",\"payload\":{\"question\":\"Where did customer spending go after the December 2026 Woolworths cyber attack?\"}}",
+    "response": {
+     "answer": "Published figures: 1 confirmed, 3 estimated. Woolworths: \"Group sales to 13 December have been negatively impacted by approximately $180 million with an impact of approximately $140 million in Australian Food\" (BleepingComputer, quoting the Woolworths ASX notice of 14 December, 2026-12-15; confirmed by the company). Coles: \"estimates an increase of approximately $360 million in supermarket sales revenue arising from this competitor disruption\" (ABC News, quoting the Coles ASX statement of 23 December, 2026-12-23; estimated by Coles itself). Woolworths: \"For every week there's close to $200 million of lost sales that Woolworths is experiencing.\" (ABC News, quoting MST Marquee analyst Craig Woolford, 2026-12-23; estimated by Craig Woolford, MST Marquee). Coles: \"We might see an uplift in sales at Coles of something like 15 per cent\" (ABC News, quoting MST Marquee analyst Craig Woolford, 2026-12-23; estimated by Craig Woolford, MST Marquee). Aldi: a gain is expected by Craig Woolford, MST Marquee, but no figure has been published. Independent grocers (Metcash / IGA): a gain is expected by an analyst view reported by ABC News, but no figure has been published. Bunnings, Chemist Warehouse and Amazon (non-grocery overlap): a gain is expected by an analyst view reported by ABC News, but no figure has been published. Independent greengrocers: more customers reported, no figure. \"Independent greengrocers and fresh produce retailers in Australia have reported increased customer numbers\" (HortiDaily, 2026-12-15). Fresh produce and poultry: Fresh produce growers: \"the stock he could offload elsewhere was selling for half the regular price.\" (SmartCompany, 2026-12-18). Woolworths: \"We are working with milk, egg and poultry producers to truck their stock direct to our stores and bypass our distribution centres.\" (SmartCompany, quoting a Woolworths statement, 2026-12-18). Inghams: \"The key assumptions supporting this estimate include lower sales volumes into Woolworths, increased levels of wastage and extended weakness in wholesale channel performance\" (Just Food, quoting the Inghams exchange filing of 15 December, 2026-12-15; estimated by Inghams, a poultry supplier to Woolworths). Inghams: \"Inghams expects the supply chain disruption to wipe A$10m to A$20m off its first-half EBIT to 26 December.\" (Just Food, 2026-12-15; estimated by Inghams, about its own earnings, not shoppers' spending).",
+     "as_of": "2026-12-25",
+     "before_after": [
+      {
+       "after": [
+        "wow-180",
+        "wow-weekly"
+       ],
+       "before": [
+        "wow-q1"
+       ],
+       "company": "Woolworths"
+      },
+      {
+       "after": [
+        "coles-360",
+        "coles-15pc"
+       ],
+       "before": [
+        "coles-q1",
+        "coles-q1-comparison"
+       ],
+       "company": "Coles"
+      },
+      {
+       "after": [],
+       "before": [],
+       "company": "Aldi"
+      },
+      {
+       "after": [],
+       "before": [],
+       "company": "Independent grocers (Metcash / IGA)"
+      },
+      {
+       "after": [],
+       "before": [],
+       "company": "Bunnings, Chemist Warehouse and Amazon (non-grocery overlap)"
+      },
+      {
+       "after": [],
+       "before": [],
+       "company": "Independent greengrocers"
+      }
+     ],
+     "brief": "Published figures: 1 confirmed, 3 estimated. Woolworths: \"Group sales to 13 December have been negatively impacted by approximately $180 million with an impact of approximately $140 million in Australian Food\" (BleepingComputer, quoting the Woolworths ASX notice of 14 December, 2026-12-15; confirmed by the company). Coles: \"estimates an increase of approximately $360 million in supermarket sales revenue arising from this competitor disruption\" (ABC News, quoting the Coles ASX statement of 23 December, 2026-12-23; estimated by Coles itself). Woolworths: \"For every week there's close to $200 million of lost sales that Woolworths is experiencing.\" (ABC News, quoting MST Marquee analyst Craig Woolford, 2026-12-23; estimated by Craig Woolford, MST Marquee). Coles: \"We might see an uplift in sales at Coles of something like 15 per cent\" (ABC News, quoting MST Marquee analyst Craig Woolford, 2026-12-23; estimated by Craig Woolford, MST Marquee). Aldi: a gain is expected by Craig Woolford, MST Marquee, but no figure has been published. Independent grocers (Metcash / IGA): a gain is expected by an analyst view reported by ABC News, but no figure has been published. Bunnings, Chemist Warehouse and Amazon (non-grocery overlap): a gain is expected by an analyst view reported by ABC News, but no figure has been published. Independent greengrocers: more customers reported, no figure. \"Independent greengrocers and fresh produce retailers in Australia have reported increased customer numbers\" (HortiDaily, 2026-12-15). Fresh produce and poultry: Fresh produce growers: \"the stock he could offload elsewhere was selling for half the regular price.\" (SmartCompany, 2026-12-18). Woolworths: \"We are working with milk, egg and poultry producers to truck their stock direct to our stores and bypass our distribution centres.\" (SmartCompany, quoting a Woolworths statement, 2026-12-18). Inghams: \"The key assumptions supporting this estimate include lower sales volumes into Woolworths, increased levels of wastage and extended weakness in wholesale channel performance\" (Just Food, quoting the Inghams exchange filing of 15 December, 2026-12-15; estimated by Inghams, a poultry supplier to Woolworths). Inghams: \"Inghams expects the supply chain disruption to wipe A$10m to A$20m off its first-half EBIT to 26 December.\" (Just Food, 2026-12-15; estimated by Inghams, about its own earnings, not shoppers' spending).",
+     "business": "Woolworths",
+     "competitors": [
+      {
+       "evidence": [
+        "coles-q1",
+        "coles-q1-comparison",
+        "coles-360",
+        "coles-online",
+        "coles-15pc"
+       ],
+       "figure": "coles-360",
+       "gain_from_incident": "estimated",
+       "name": "Coles",
+       "ticker": "COL"
+      },
+      {
+       "evidence": [
+        "aldi-uplift"
+       ],
+       "figure": "unknown",
+       "gain_from_incident": "estimated",
+       "name": "Aldi",
+       "ticker": null
+      },
+      {
+       "evidence": [
+        "independents-benefit"
+       ],
+       "figure": "unknown",
+       "gain_from_incident": "estimated",
+       "name": "Independent grocers (Metcash / IGA)",
+       "ticker": "MTS"
+      },
+      {
+       "evidence": [
+        "independents-benefit"
+       ],
+       "figure": "unknown",
+       "gain_from_incident": "estimated",
+       "name": "Bunnings, Chemist Warehouse and Amazon (non-grocery overlap)",
+       "ticker": null
+      },
+      {
+       "evidence": [
+        "greengrocers-customers",
+        "mnm-influx"
+       ],
+       "figure": "unknown",
+       "gain_from_incident": "reported",
+       "name": "Independent greengrocers",
+       "ticker": null
+      }
+     ],
+     "confidence": 0.85,
+     "confirmed": [
+      {
+       "basis": "confirmed",
+       "company": "Woolworths",
+       "id": "wow-q1",
+       "linked_to_incident": false,
+       "measure": "Woolworths sales growth, first quarter FY27",
+       "phase": "before",
+       "published": "2026-10-30",
+       "publisher": "The Nightly",
+       "quote": "compared to Woolworths’ first quarter increase of 6.9 per cent.",
+       "source_type": "press_report",
+       "url": "https://thenightly.com.au/business/coles-vows-to-doubles-down-on-value-as-sales-growth-outpaced-by-rival-woolworths-c-23091784"
+      },
+      {
+       "basis": "confirmed",
+       "company": "Coles",
+       "id": "coles-q1",
+       "linked_to_incident": false,
+       "measure": "Supermarkets sales, first quarter FY27 (13 weeks)",
+       "phase": "before",
+       "published": "2026-10-30",
+       "publisher": "The Nightly",
+       "quote": "Coles’ supermarket sales for the 13 weeks to September 27 totalled $10.3 billion — up from nearly $10b year-on-year.",
+       "source_type": "press_report_of_company_figures",
+       "url": "https://thenightly.com.au/business/coles-vows-to-doubles-down-on-value-as-sales-growth-outpaced-by-rival-woolworths-c-23091784"
+      },
+      {
+       "basis": "confirmed",
+       "company": "Coles",
+       "id": "coles-q1-comparison",
+       "linked_to_incident": false,
+       "measure": "Coles sales growth gap to Woolworths",
+       "phase": "before",
+       "published": "2026-10-30",
+       "publisher": "The Nightly",
+       "quote": "Coles shares have plunged after the supermarket giant revealed an underwhelming sales growth gap to rival Woolworths",
+       "source_type": "press_report",
+       "url": "https://thenightly.com.au/business/coles-vows-to-doubles-down-on-value-as-sales-growth-outpaced-by-rival-woolworths-c-23091784"
+      },
+      {
+       "basis": "confirmed",
+       "company": "Woolworths",
+       "id": "wow-180",
+       "linked_to_incident": true,
+       "measure": "Group sales lost, 8 to 13 December",
+       "phase": "after",
+       "published": "2026-12-15",
+       "publisher": "BleepingComputer, quoting the Woolworths ASX notice of 14 December",
+       "quote": "Group sales to 13 December have been negatively impacted by approximately $180 million with an impact of approximately $140 million in Australian Food",
+       "source_type": "press_quote_of_company_statement",
+       "url": "https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks/"
+      },
+      {
+       "basis": "confirmed",
+       "company": "All Australian households",
+       "id": "abs-oct",
+       "linked_to_incident": false,
+       "measure": "Total household spending, all industries (no company split)",
+       "phase": "before",
+       "published": "2026-11-30",
+       "publisher": "Australian Bureau of Statistics",
+       "quote": "In October 2026, household spending: rose 0.1% month-on-month on a current price, seasonally adjusted basis.",
+       "source_type": "official_statistics",
+       "url": "https://www.abs.gov.au/statistics/economy/finance/monthly-household-spending-indicator/latest-release"
+      }
+     ],
+     "estimated": [
+      {
+       "basis": "estimated",
+       "company": "Coles",
+       "estimated_by": "Coles itself",
+       "id": "coles-360",
+       "linked_to_incident": true,
+       "measure": "Extra supermarket sales, 8 to 22 December",
+       "phase": "after",
+       "published": "2026-12-23",
+       "publisher": "ABC News, quoting the Coles ASX statement of 23 December",
+       "quote": "estimates an increase of approximately $360 million in supermarket sales revenue arising from this competitor disruption",
+       "source_type": "press_quote_of_company_statement",
+       "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+      },
+      {
+       "basis": "estimated",
+       "company": "Woolworths",
+       "estimated_by": "Craig Woolford, MST Marquee",
+       "id": "wow-weekly",
+       "linked_to_incident": true,
+       "measure": "Sales lost per week",
+       "phase": "after",
+       "published": "2026-12-23",
+       "publisher": "ABC News, quoting MST Marquee analyst Craig Woolford",
+       "quote": "For every week there's close to $200 million of lost sales that Woolworths is experiencing.",
+       "source_type": "analyst_in_press",
+       "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+      },
+      {
+       "basis": "estimated",
+       "company": "Coles",
+       "estimated_by": "Craig Woolford, MST Marquee",
+       "id": "coles-15pc",
+       "linked_to_incident": true,
+       "measure": "Possible sales uplift during the disruption",
+       "phase": "after",
+       "published": "2026-12-23",
+       "publisher": "ABC News, quoting MST Marquee analyst Craig Woolford",
+       "quote": "We might see an uplift in sales at Coles of something like 15 per cent",
+       "source_type": "analyst_in_press",
+       "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+      },
+      {
+       "basis": "estimated",
+       "company": "Aldi",
+       "estimated_by": "Craig Woolford, MST Marquee",
+       "id": "aldi-uplift",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-23",
+       "publisher": "ABC News, reporting MST Marquee analyst Craig Woolford",
+       "quote": "Aldi, which has faced its own cyber incident, will also see a sale uplift, he said.",
+       "source_type": "analyst_in_press",
+       "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+      },
+      {
+       "basis": "estimated",
+       "company": "Independent grocers (Metcash / IGA)",
+       "estimated_by": "an analyst view reported by ABC News",
+       "id": "independents-benefit",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-23",
+       "publisher": "ABC News",
+       "quote": "Independent supermarkets under Metcash and independent grocery chains, as well as specialty retailers like Bunnings and Chemist Warehouse, other pharmacy retailers, and online giant Amazon will also stand to benefit.",
+       "source_type": "analyst_in_press",
+       "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+      }
+     ],
+     "incident": {
+      "date": "2026-12-08",
+      "description": "Cyber incidents that took Woolworths online shopping offline and disrupted stores and distribution.",
+      "id": "woolworths-2026-12",
+      "sector": "supermarkets"
+     },
+     "official_notices": [
+      {
+       "price_sensitive": false,
+       "published": "2026-12-04",
+       "title": "Woolworths Group investigating cyber security incident",
+       "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03175164"
+      },
+      {
+       "price_sensitive": true,
+       "published": "2026-12-08",
+       "title": "Woolworths investigating further cyber security incident",
+       "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03176388"
+      },
+      {
+       "price_sensitive": true,
+       "published": "2026-12-14",
+       "title": "Further update on criminal cyber incidents",
+       "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178295"
+      },
+      {
+       "price_sensitive": true,
+       "published": "2026-12-16",
+       "title": "Further update on criminal cyber incidents",
+       "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03179588"
+      }
+     ],
+     "official_notices_note": "Links to the company's own exchange notices, by title; their text is not quoted or summarised here.",
+     "question": "Where did customer spending go after the December 2026 Woolworths cyber attack?",
+     "reason": "18 checked quote(s) published by 2026-12-25; records last checked 2026-12-24",
+     "source_count": 7,
+     "sources": [
+      "https://thenightly.com.au/business/coles-vows-to-doubles-down-on-value-as-sales-growth-outpaced-by-rival-woolworths-c-23091784",
+      "https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks/",
+      "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820",
+      "https://www.abs.gov.au/statistics/economy/finance/monthly-household-spending-indicator/latest-release",
+      "https://www.hortidaily.com/article/9902649/woolworths-cyberattack-delays-grower-payments-and-shifts-produce-demand/",
+      "https://www.smartcompany.com.au/economy/killing-us-farmers-count-cost-of-woolworths-cyber-attack/",
+      "https://www.just-food.com/news/inghams-pulls-guidance-woolworths-cyberbreach/"
+     ],
+     "statements": [
+      {
+       "basis": "statement",
+       "company": "Woolworths",
+       "id": "wow-further",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-15",
+       "publisher": "BleepingComputer, quoting the Woolworths ASX notice of 14 December",
+       "quote": "Until eCommerce operations and system functionality are restored, a further impact to sales and earnings is expected.",
+       "source_type": "press_quote_of_company_statement",
+       "url": "https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks/"
+      },
+      {
+       "basis": "statement",
+       "company": "Coles",
+       "id": "coles-online",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-23",
+       "publisher": "ABC News, quoting the Coles ASX statement of 23 December",
+       "quote": "online sales have accounted for a higher proportion of these incremental sales than typically observed across supermarkets.",
+       "source_type": "press_quote_of_company_statement",
+       "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+      },
+      {
+       "basis": "statement",
+       "company": "Independent greengrocers",
+       "id": "greengrocers-customers",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-15",
+       "publisher": "HortiDaily",
+       "quote": "Independent greengrocers and fresh produce retailers in Australia have reported increased customer numbers",
+       "source_type": "trade_press",
+       "topic": "fresh produce",
+       "url": "https://www.hortidaily.com/article/9902649/woolworths-cyberattack-delays-grower-payments-and-shifts-produce-demand/"
+      },
+      {
+       "basis": "statement",
+       "company": "Independent greengrocers",
+       "id": "mnm-influx",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-15",
+       "publisher": "HortiDaily",
+       "quote": "reported an influx of customers who would normally shop at Woolworths",
+       "source_type": "trade_press",
+       "topic": "fresh produce",
+       "url": "https://www.hortidaily.com/article/9902649/woolworths-cyberattack-delays-grower-payments-and-shifts-produce-demand/"
+      },
+      {
+       "basis": "statement",
+       "company": "Fresh produce growers",
+       "id": "growers-price",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-18",
+       "publisher": "SmartCompany",
+       "quote": "the stock he could offload elsewhere was selling for half the regular price.",
+       "source_type": "press_report",
+       "topic": "fresh produce",
+       "url": "https://www.smartcompany.com.au/economy/killing-us-farmers-count-cost-of-woolworths-cyber-attack/"
+      },
+      {
+       "basis": "statement",
+       "company": "Woolworths",
+       "id": "wow-poultry-direct",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-18",
+       "publisher": "SmartCompany, quoting a Woolworths statement",
+       "quote": "We are working with milk, egg and poultry producers to truck their stock direct to our stores and bypass our distribution centres.",
+       "source_type": "press_quote_of_company_statement",
+       "topic": "poultry",
+       "url": "https://www.smartcompany.com.au/economy/killing-us-farmers-count-cost-of-woolworths-cyber-attack/"
+      },
+      {
+       "basis": "statement",
+       "company": "Inghams",
+       "estimated_by": "Inghams, a poultry supplier to Woolworths",
+       "id": "inghams-volumes",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-15",
+       "publisher": "Just Food, quoting the Inghams exchange filing of 15 December",
+       "quote": "The key assumptions supporting this estimate include lower sales volumes into Woolworths, increased levels of wastage and extended weakness in wholesale channel performance",
+       "source_type": "press_quote_of_company_statement",
+       "topic": "poultry",
+       "url": "https://www.just-food.com/news/inghams-pulls-guidance-woolworths-cyberbreach/"
+      },
+      {
+       "basis": "statement",
+       "company": "Inghams",
+       "estimated_by": "Inghams, about its own earnings, not shoppers' spending",
+       "id": "inghams-ebit",
+       "linked_to_incident": true,
+       "phase": "after",
+       "published": "2026-12-15",
+       "publisher": "Just Food",
+       "quote": "Inghams expects the supply chain disruption to wipe A$10m to A$20m off its first-half EBIT to 26 December.",
+       "source_type": "press_report_of_company_figures",
+       "topic": "poultry",
+       "url": "https://www.just-food.com/news/inghams-pulls-guidance-woolworths-cyberbreach/"
+      }
+     ],
+     "status": "evidence",
+     "unknown": [
+      "ABS household spending for December 2026, the first official month covering the incident, is due 9 February 2027.",
+      "How much Aldi gained because of the incident: no published figure.",
+      "How much Independent grocers (Metcash / IGA) gained because of the incident: no published figure.",
+      "How much Bunnings, Chemist Warehouse and Amazon (non-grocery overlap) gained because of the incident: no published figure.",
+      "How much Independent greengrocers gained because of the incident: no published figure.",
+      "How much of Woolworths's lost demand went to each competitor: figures cover different periods and measures and are not subtracted from one another."
+     ]
+    },
+    "timestamp": "2026-12-25T10:47:49.173215499Z"
+   },
+   "result": {
+    "id": "2db2c41c-f1c6-43bf-8226-3a59d9e3253c",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T10:47:49.174263Z",
+    "signal_hash": "0x0238fb6eb5e13bde584d41ac602cca58d0bfc58b15878015f4cf02e55545867e",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "913148ab8b57a0bcac77e30a90c6a812c2d6bd160328df7091ca01bf4865c2f8",
+     "text": "[direct] 7083 → {\"method\":\"GET\",\"endpoint\":\"/research\",\"payload\":{\"question\":\"Where did customer spending go after the December 2026 Woolworths cyber attack?\"}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7083",
+     "subnet_name": "Spillway Research Synthesis",
+     "miner_slug": "spillway",
+     "reasoning": "user-directed",
+     "intent": "RESEARCH_SYNTHESIS_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Published figures: 1 confirmed, 3 estimated. Woolworths: \"Group sales to 13 December have been negatively impacted by approximately $180 million with an impact of approximately $140 million in Australian Food\" (BleepingComputer, quoting the Woolworths ASX notice of 14 December, 2026-12-15; confirmed by the company). Coles: \"estimates an increase of approximately $360 million in supermarket sales revenue arising from this competitor disruption\" (ABC News, quoting the Coles ASX statement of 23 December, 2026-12-23; estimated by Coles itself). Woolworths: \"For every week there's close to $200 million of lost sales that Woolworths is experiencing.\" (ABC News, quoting MST Marquee analyst Craig Woolford, 2026-12-23; estimated by Craig Woolford, MST Marquee). Coles: \"We might see an uplift in sales at Coles of something like 15 per cent\" (ABC News, quoting MST Marquee analyst Craig Woolford, 2026-12-23; estimated by Craig Woolford, MST Marquee). Aldi: a gain is expected by Craig Woolford, MST Marquee, but no figure has been published. Independent grocers (Metcash / IGA): a gain is expected by an analyst view reported by ABC News, but no figure has been published. Bunnings, Chemist Warehouse and Amazon (non-grocery overlap): a gain is expected by an analyst view reported by ABC News, but no figure has been published. Independent greengrocers: more customers reported, no figure. \"Independent greengrocers and fresh produce retailers in Australia have reported increased customer numbers\" (HortiDaily, 2026-12-15). Fresh produce and poultry: Fresh produce growers: \"the stock he could offload elsewhere was selling for half the regular price.\" (SmartCompany, 2026-12-18). Woolworths: \"We are working with milk, egg and poultry producers to truck their stock direct to our stores and bypass our distribution centres.\" (SmartCompany, quoting a Woolworths statement, 2026-12-18). Inghams: \"The key assumptions supporting this estimate include lower sales volumes into Woolworths, increased levels of wastage and extended weakness in wholesale channel performance\" (Just Food, quoting the Inghams exchange filing of 15 December, 2026-12-15; estimated by Inghams, a poultry supplier to Woolworths). Inghams: \"Inghams expects the supply chain disruption to wipe A$10m to A$20m off its first-half EBIT to 26 December.\" (Just Food, 2026-12-15; estimated by Inghams, about its own earnings, not shoppers' spending).",
+      "as_of": "2026-12-25",
+      "before_after": [
+       {
+        "after": [
+         "wow-180",
+         "wow-weekly"
+        ],
+        "before": [
+         "wow-q1"
+        ],
+        "company": "Woolworths"
+       },
+       {
+        "after": [
+         "coles-360",
+         "coles-15pc"
+        ],
+        "before": [
+         "coles-q1",
+         "coles-q1-comparison"
+        ],
+        "company": "Coles"
+       },
+       {
+        "after": [],
+        "before": [],
+        "company": "Aldi"
+       },
+       {
+        "after": [],
+        "before": [],
+        "company": "Independent grocers (Metcash / IGA)"
+       },
+       {
+        "after": [],
+        "before": [],
+        "company": "Bunnings, Chemist Warehouse and Amazon (non-grocery overlap)"
+       },
+       {
+        "after": [],
+        "before": [],
+        "company": "Independent greengrocers"
+       }
+      ],
+      "brief": "Published figures: 1 confirmed, 3 estimated. Woolworths: \"Group sales to 13 December have been negatively impacted by approximately $180 million with an impact of approximately $140 million in Australian Food\" (BleepingComputer, quoting the Woolworths ASX notice of 14 December, 2026-12-15; confirmed by the company). Coles: \"estimates an increase of approximately $360 million in supermarket sales revenue arising from this competitor disruption\" (ABC News, quoting the Coles ASX statement of 23 December, 2026-12-23; estimated by Coles itself). Woolworths: \"For every week there's close to $200 million of lost sales that Woolworths is experiencing.\" (ABC News, quoting MST Marquee analyst Craig Woolford, 2026-12-23; estimated by Craig Woolford, MST Marquee). Coles: \"We might see an uplift in sales at Coles of something like 15 per cent\" (ABC News, quoting MST Marquee analyst Craig Woolford, 2026-12-23; estimated by Craig Woolford, MST Marquee). Aldi: a gain is expected by Craig Woolford, MST Marquee, but no figure has been published. Independent grocers (Metcash / IGA): a gain is expected by an analyst view reported by ABC News, but no figure has been published. Bunnings, Chemist Warehouse and Amazon (non-grocery overlap): a gain is expected by an analyst view reported by ABC News, but no figure has been published. Independent greengrocers: more customers reported, no figure. \"Independent greengrocers and fresh produce retailers in Australia have reported increased customer numbers\" (HortiDaily, 2026-12-15). Fresh produce and poultry: Fresh produce growers: \"the stock he could offload elsewhere was selling for half the regular price.\" (SmartCompany, 2026-12-18). Woolworths: \"We are working with milk, egg and poultry producers to truck their stock direct to our stores and bypass our distribution centres.\" (SmartCompany, quoting a Woolworths statement, 2026-12-18). Inghams: \"The key assumptions supporting this estimate include lower sales volumes into Woolworths, increased levels of wastage and extended weakness in wholesale channel performance\" (Just Food, quoting the Inghams exchange filing of 15 December, 2026-12-15; estimated by Inghams, a poultry supplier to Woolworths). Inghams: \"Inghams expects the supply chain disruption to wipe A$10m to A$20m off its first-half EBIT to 26 December.\" (Just Food, 2026-12-15; estimated by Inghams, about its own earnings, not shoppers' spending).",
+      "business": "Woolworths",
+      "competitors": [
+       {
+        "evidence": [
+         "coles-q1",
+         "coles-q1-comparison",
+         "coles-360",
+         "coles-online",
+         "coles-15pc"
+        ],
+        "figure": "coles-360",
+        "gain_from_incident": "estimated",
+        "name": "Coles",
+        "ticker": "COL"
+       },
+       {
+        "evidence": [
+         "aldi-uplift"
+        ],
+        "figure": "unknown",
+        "gain_from_incident": "estimated",
+        "name": "Aldi",
+        "ticker": null
+       },
+       {
+        "evidence": [
+         "independents-benefit"
+        ],
+        "figure": "unknown",
+        "gain_from_incident": "estimated",
+        "name": "Independent grocers (Metcash / IGA)",
+        "ticker": "MTS"
+       },
+       {
+        "evidence": [
+         "independents-benefit"
+        ],
+        "figure": "unknown",
+        "gain_from_incident": "estimated",
+        "name": "Bunnings, Chemist Warehouse and Amazon (non-grocery overlap)",
+        "ticker": null
+       },
+       {
+        "evidence": [
+         "greengrocers-customers",
+         "mnm-influx"
+        ],
+        "figure": "unknown",
+        "gain_from_incident": "reported",
+        "name": "Independent greengrocers",
+        "ticker": null
+       }
+      ],
+      "confidence": 0.85,
+      "confirmed": [
+       {
+        "basis": "confirmed",
+        "company": "Woolworths",
+        "id": "wow-q1",
+        "linked_to_incident": false,
+        "measure": "Woolworths sales growth, first quarter FY27",
+        "phase": "before",
+        "published": "2026-10-30",
+        "publisher": "The Nightly",
+        "quote": "compared to Woolworths’ first quarter increase of 6.9 per cent.",
+        "source_type": "press_report",
+        "url": "https://thenightly.com.au/business/coles-vows-to-doubles-down-on-value-as-sales-growth-outpaced-by-rival-woolworths-c-23091784"
+       },
+       {
+        "basis": "confirmed",
+        "company": "Coles",
+        "id": "coles-q1",
+        "linked_to_incident": false,
+        "measure": "Supermarkets sales, first quarter FY27 (13 weeks)",
+        "phase": "before",
+        "published": "2026-10-30",
+        "publisher": "The Nightly",
+        "quote": "Coles’ supermarket sales for the 13 weeks to September 27 totalled $10.3 billion — up from nearly $10b year-on-year.",
+        "source_type": "press_report_of_company_figures",
+        "url": "https://thenightly.com.au/business/coles-vows-to-doubles-down-on-value-as-sales-growth-outpaced-by-rival-woolworths-c-23091784"
+       },
+       {
+        "basis": "confirmed",
+        "company": "Coles",
+        "id": "coles-q1-comparison",
+        "linked_to_incident": false,
+        "measure": "Coles sales growth gap to Woolworths",
+        "phase": "before",
+        "published": "2026-10-30",
+        "publisher": "The Nightly",
+        "quote": "Coles shares have plunged after the supermarket giant revealed an underwhelming sales growth gap to rival Woolworths",
+        "source_type": "press_report",
+        "url": "https://thenightly.com.au/business/coles-vows-to-doubles-down-on-value-as-sales-growth-outpaced-by-rival-woolworths-c-23091784"
+       },
+       {
+        "basis": "confirmed",
+        "company": "Woolworths",
+        "id": "wow-180",
+        "linked_to_incident": true,
+        "measure": "Group sales lost, 8 to 13 December",
+        "phase": "after",
+        "published": "2026-12-15",
+        "publisher": "BleepingComputer, quoting the Woolworths ASX notice of 14 December",
+        "quote": "Group sales to 13 December have been negatively impacted by approximately $180 million with an impact of approximately $140 million in Australian Food",
+        "source_type": "press_quote_of_company_statement",
+        "url": "https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks/"
+       },
+       {
+        "basis": "confirmed",
+        "company": "All Australian households",
+        "id": "abs-oct",
+        "linked_to_incident": false,
+        "measure": "Total household spending, all industries (no company split)",
+        "phase": "before",
+        "published": "2026-11-30",
+        "publisher": "Australian Bureau of Statistics",
+        "quote": "In October 2026, household spending: rose 0.1% month-on-month on a current price, seasonally adjusted basis.",
+        "source_type": "official_statistics",
+        "url": "https://www.abs.gov.au/statistics/economy/finance/monthly-household-spending-indicator/latest-release"
+       }
+      ],
+      "estimated": [
+       {
+        "basis": "estimated",
+        "company": "Coles",
+        "estimated_by": "Coles itself",
+        "id": "coles-360",
+        "linked_to_incident": true,
+        "measure": "Extra supermarket sales, 8 to 22 December",
+        "phase": "after",
+        "published": "2026-12-23",
+        "publisher": "ABC News, quoting the Coles ASX statement of 23 December",
+        "quote": "estimates an increase of approximately $360 million in supermarket sales revenue arising from this competitor disruption",
+        "source_type": "press_quote_of_company_statement",
+        "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+       },
+       {
+        "basis": "estimated",
+        "company": "Woolworths",
+        "estimated_by": "Craig Woolford, MST Marquee",
+        "id": "wow-weekly",
+        "linked_to_incident": true,
+        "measure": "Sales lost per week",
+        "phase": "after",
+        "published": "2026-12-23",
+        "publisher": "ABC News, quoting MST Marquee analyst Craig Woolford",
+        "quote": "For every week there's close to $200 million of lost sales that Woolworths is experiencing.",
+        "source_type": "analyst_in_press",
+        "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+       },
+       {
+        "basis": "estimated",
+        "company": "Coles",
+        "estimated_by": "Craig Woolford, MST Marquee",
+        "id": "coles-15pc",
+        "linked_to_incident": true,
+        "measure": "Possible sales uplift during the disruption",
+        "phase": "after",
+        "published": "2026-12-23",
+        "publisher": "ABC News, quoting MST Marquee analyst Craig Woolford",
+        "quote": "We might see an uplift in sales at Coles of something like 15 per cent",
+        "source_type": "analyst_in_press",
+        "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+       },
+       {
+        "basis": "estimated",
+        "company": "Aldi",
+        "estimated_by": "Craig Woolford, MST Marquee",
+        "id": "aldi-uplift",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-23",
+        "publisher": "ABC News, reporting MST Marquee analyst Craig Woolford",
+        "quote": "Aldi, which has faced its own cyber incident, will also see a sale uplift, he said.",
+        "source_type": "analyst_in_press",
+        "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+       },
+       {
+        "basis": "estimated",
+        "company": "Independent grocers (Metcash / IGA)",
+        "estimated_by": "an analyst view reported by ABC News",
+        "id": "independents-benefit",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-23",
+        "publisher": "ABC News",
+        "quote": "Independent supermarkets under Metcash and independent grocery chains, as well as specialty retailers like Bunnings and Chemist Warehouse, other pharmacy retailers, and online giant Amazon will also stand to benefit.",
+        "source_type": "analyst_in_press",
+        "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+       }
+      ],
+      "incident": {
+       "date": "2026-12-08",
+       "description": "Cyber incidents that took Woolworths online shopping offline and disrupted stores and distribution.",
+       "id": "woolworths-2026-12",
+       "sector": "supermarkets"
+      },
+      "official_notices": [
+       {
+        "price_sensitive": false,
+        "published": "2026-12-04",
+        "title": "Woolworths Group investigating cyber security incident",
+        "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03175164"
+       },
+       {
+        "price_sensitive": true,
+        "published": "2026-12-08",
+        "title": "Woolworths investigating further cyber security incident",
+        "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03176388"
+       },
+       {
+        "price_sensitive": true,
+        "published": "2026-12-14",
+        "title": "Further update on criminal cyber incidents",
+        "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03178295"
+       },
+       {
+        "price_sensitive": true,
+        "published": "2026-12-16",
+        "title": "Further update on criminal cyber incidents",
+        "url": "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=03179588"
+       }
+      ],
+      "official_notices_note": "Links to the company's own exchange notices, by title; their text is not quoted or summarised here.",
+      "question": "Where did customer spending go after the December 2026 Woolworths cyber attack?",
+      "reason": "18 checked quote(s) published by 2026-12-25; records last checked 2026-12-24",
+      "source_count": 7,
+      "sources": [
+       "https://thenightly.com.au/business/coles-vows-to-doubles-down-on-value-as-sales-growth-outpaced-by-rival-woolworths-c-23091784",
+       "https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks/",
+       "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820",
+       "https://www.abs.gov.au/statistics/economy/finance/monthly-household-spending-indicator/latest-release",
+       "https://www.hortidaily.com/article/9902649/woolworths-cyberattack-delays-grower-payments-and-shifts-produce-demand/",
+       "https://www.smartcompany.com.au/economy/killing-us-farmers-count-cost-of-woolworths-cyber-attack/",
+       "https://www.just-food.com/news/inghams-pulls-guidance-woolworths-cyberbreach/"
+      ],
+      "statements": [
+       {
+        "basis": "statement",
+        "company": "Woolworths",
+        "id": "wow-further",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-15",
+        "publisher": "BleepingComputer, quoting the Woolworths ASX notice of 14 December",
+        "quote": "Until eCommerce operations and system functionality are restored, a further impact to sales and earnings is expected.",
+        "source_type": "press_quote_of_company_statement",
+        "url": "https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks/"
+       },
+       {
+        "basis": "statement",
+        "company": "Coles",
+        "id": "coles-online",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-23",
+        "publisher": "ABC News, quoting the Coles ASX statement of 23 December",
+        "quote": "online sales have accounted for a higher proportion of these incremental sales than typically observed across supermarkets.",
+        "source_type": "press_quote_of_company_statement",
+        "url": "https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820"
+       },
+       {
+        "basis": "statement",
+        "company": "Independent greengrocers",
+        "id": "greengrocers-customers",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-15",
+        "publisher": "HortiDaily",
+        "quote": "Independent greengrocers and fresh produce retailers in Australia have reported increased customer numbers",
+        "source_type": "trade_press",
+        "topic": "fresh produce",
+        "url": "https://www.hortidaily.com/article/9902649/woolworths-cyberattack-delays-grower-payments-and-shifts-produce-demand/"
+       },
+       {
+        "basis": "statement",
+        "company": "Independent greengrocers",
+        "id": "mnm-influx",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-15",
+        "publisher": "HortiDaily",
+        "quote": "reported an influx of customers who would normally shop at Woolworths",
+        "source_type": "trade_press",
+        "topic": "fresh produce",
+        "url": "https://www.hortidaily.com/article/9902649/woolworths-cyberattack-delays-grower-payments-and-shifts-produce-demand/"
+       },
+       {
+        "basis": "statement",
+        "company": "Fresh produce growers",
+        "id": "growers-price",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-18",
+        "publisher": "SmartCompany",
+        "quote": "the stock he could offload elsewhere was selling for half the regular price.",
+        "source_type": "press_report",
+        "topic": "fresh produce",
+        "url": "https://www.smartcompany.com.au/economy/killing-us-farmers-count-cost-of-woolworths-cyber-attack/"
+       },
+       {
+        "basis": "statement",
+        "company": "Woolworths",
+        "id": "wow-poultry-direct",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-18",
+        "publisher": "SmartCompany, quoting a Woolworths statement",
+        "quote": "We are working with milk, egg and poultry producers to truck their stock direct to our stores and bypass our distribution centres.",
+        "source_type": "press_quote_of_company_statement",
+        "topic": "poultry",
+        "url": "https://www.smartcompany.com.au/economy/killing-us-farmers-count-cost-of-woolworths-cyber-attack/"
+       },
+       {
+        "basis": "statement",
+        "company": "Inghams",
+        "estimated_by": "Inghams, a poultry supplier to Woolworths",
+        "id": "inghams-volumes",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-15",
+        "publisher": "Just Food, quoting the Inghams exchange filing of 15 December",
+        "quote": "The key assumptions supporting this estimate include lower sales volumes into Woolworths, increased levels of wastage and extended weakness in wholesale channel performance",
+        "source_type": "press_quote_of_company_statement",
+        "topic": "poultry",
+        "url": "https://www.just-food.com/news/inghams-pulls-guidance-woolworths-cyberbreach/"
+       },
+       {
+        "basis": "statement",
+        "company": "Inghams",
+        "estimated_by": "Inghams, about its own earnings, not shoppers' spending",
+        "id": "inghams-ebit",
+        "linked_to_incident": true,
+        "phase": "after",
+        "published": "2026-12-15",
+        "publisher": "Just Food",
+        "quote": "Inghams expects the supply chain disruption to wipe A$10m to A$20m off its first-half EBIT to 26 December.",
+        "source_type": "press_report_of_company_figures",
+        "topic": "poultry",
+        "url": "https://www.just-food.com/news/inghams-pulls-guidance-woolworths-cyberbreach/"
+       }
+      ],
+      "status": "evidence",
+      "unknown": [
+       "ABS household spending for December 2026, the first official month covering the incident, is due 9 February 2027.",
+       "How much Aldi gained because of the incident: no published figure.",
+       "How much Independent grocers (Metcash / IGA) gained because of the incident: no published figure.",
+       "How much Bunnings, Chemist Warehouse and Amazon (non-grocery overlap) gained because of the incident: no published figure.",
+       "How much Independent greengrocers gained because of the incident: no published figure.",
+       "How much of Woolworths's lost demand went to each competitor: figures cover different periods and measures and are not subtracted from one another."
+      ]
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 867,
+     "timestamp": "2026-12-25T10:47:49.173215499Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  }
+ ]
+}

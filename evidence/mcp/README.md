@@ -111,3 +111,14 @@ same fault in #7044, then asked both through Telegraph. The return, delivery and
 
 The return and delivery questions were refused in three earlier tries, at no cost. Those Intents take only `retailer`, or
 `carrier` and `route`, so the facts of a case have to go to the Miner's own endpoint, as in `day4-retry-calls.json`.
+
+### Three Miners by other builders, 10:47 UTC
+
+We asked three Miners we did not build about the Woolworths case. 3 answers, 0.03 test USDC. The full receipts are in
+`day4-partner-signals.json`.
+
+| Question | Miner | Its answer | What we checked |
+|---|---|---|---|
+| Delay risk for a chilled container from Singapore to Melbourne and Sydney | #6596 countersign-maritime | Severe, 78%. Estimated waits: 3 h Singapore, 8 h Melbourne, 36 h Sydney [0xb0650bcc](https://devnode.telegraphprotocol.com/engine/v1/signal/0xb0650bccf53de5517ae852357fa9def948fe33209308f1c94837eaa4022c3776) | The Bureau of Meteorology forecast for Sydney that day had southerly winds of 35 to 50 km/h and hazardous surf. The waits come from the Miner's weather model. We could not check them against ship counts |
+| Who sells to or relies on Woolworths Group | #7039 osuwon-footing | Six suppliers, and Endeavour Group relies on it. Each has a dated quote and a link [0xf81aa69a](https://devnode.telegraphprotocol.com/engine/v1/signal/0xf81aa69ac2eb6c159c32996b07460895b4f847a9d95f1497efb6649da6f6a1a8) | Our own data has the ASX notices from Inghams and Endeavour on this incident. We did not open the other five sources |
+| Where shoppers' spending went | #7083 spillway | Coles estimates about AUD 360 million more supermarket sales, 8 to 22 December. No figure for Aldi or independent grocers [0x0238fb6e](https://devnode.telegraphprotocol.com/engine/v1/signal/0x0238fb6eb5e13bde584d41ac602cca58d0bfc58b15878015f4cf02e55545867e) | ABC News, 23 December, says the same |

@@ -58,6 +58,8 @@ dl{margin:0}dt{font-weight:700}dd{margin:0 0 14px}.dark dd{color:#d6d6d6}
 @media(max-width:860px){.tool,.stage,.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){svg path{transition:none}}
 @media(max-width:560px){.case,.rep{grid-template-columns:minmax(0,1fr)}.case .why{grid-column:auto}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:24px}.three article{border-top:4px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:10px}.three .big{font-size:clamp(26px,2.5vw,34px)}.three .by{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:15px}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header class="band"><div class="in"><h1>One company is hacked. Who else pays?</h1>
 <p>Replay the attack on Woolworths, then test a longer or wider one. After that, see what it could cost you.</p></div></header>
@@ -84,7 +86,24 @@ dl{margin:0}dt{font-weight:700}dd{margin:0 0 14px}.dark dd{color:#d6d6d6}
 <p class="mute src" id="src"></p>
 </div></section>
 
-<section class="band" id="contract"><div class="in"><h2>What your contract pays you</h2>
+<section class="band" id="builders"><div class="in"><h2>What other builders add</h2>
+<p style="margin-top:10px">Three Telegraph Miners made by other people answer what this page can't. We asked each one through Telegraph on 25 December 2026 and saved the answer.</p>
+<div class="three">
+<article><h3>Who sells to Woolworths?</h3><div class="big">6 suppliers named</div>
+<p>Inghams (poultry), Americold (chilled storage), KNAPP (warehouse machines), RELEX (stock software), Pine Labs (gift cards) and Google Cloud (AI shopping). Endeavour Group relies on Woolworths for technology systems.</p>
+<small>From public documents, not a full list. A link shows who is connected, not who lost money.</small>
+<p class="by">By ace, Osuwon Footing, Miner #7039<br><a href="https://devnode.telegraphprotocol.com/engine/v1/signal/0xf81aa69ac2eb6c159c32996b07460895b4f847a9d95f1497efb6649da6f6a1a8">Telegraph receipt</a></p></article>
+<article><h3>Where did the shoppers go?</h3><div class="big">Coles: AUD 360 million more</div>
+<p>That is Coles's own estimate of its extra supermarket sales from 8 to 22 December. An analyst expects Aldi and independent grocers to gain too, but no figure has been published.</p>
+<small>The Miner quotes <a href="https://www.abc.net.au/news/2026-12-23/coles-sales-boost-as-woolworths-struggles-to-recover/107527820">ABC News, 23 December</a>.</small>
+<p class="by">By NFT KING, Spillway, Miner #7083<br><a href="https://devnode.telegraphprotocol.com/engine/v1/signal/0x0238fb6eb5e13bde584d41ac602cca58d0bfc58b15878015f4cf02e55545867e">Telegraph receipt</a></p></article>
+<article><h3>Would a chilled shipment arrive on time?</h3><div class="big">Severe delay risk</div>
+<p>For a container from Singapore on 25 December, the estimated wait was 36 hours at Sydney and 8 hours at Melbourne. Strong wind and high waves at Sydney were the reason, not the attack.</p>
+<small>The waits are estimated from the weather, not from counting ships.</small>
+<p class="by">By Anthony, Countersign Maritime, Miner #6596<br><a href="https://devnode.telegraphprotocol.com/engine/v1/signal/0xb0650bccf53de5517ae852357fa9def948fe33209308f1c94837eaa4022c3776">Telegraph receipt</a></p></article>
+</div></div></section>
+
+<section class="band" id="contract" style="border-top:4px solid var(--ink)"><div class="in"><h2>What your contract pays you</h2>
 <p style="margin-top:10px">Woolworths was hit and Inghams paid too. Put in your own supplier's terms to see where you stand.</p>
 <div class="tool"><form id="cost">
 <div><label for="name">Supplier</label><input id="name" maxlength="80" value="Example Foods"></div>

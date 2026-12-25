@@ -23,4 +23,13 @@ q = urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/disruption-cost"
 s = json.load(urllib.request.urlopen(q))["suppliers"][0]["scenarios"]
 ok("day by day", [x["owed"]["amount"] for x in s] == [5000, 10000, 15000, 20000] + [25000] * 6 and [x["can_terminate"] for x in s] == [False] * 3 + [True] * 7)
 ok("words not kept", "text" not in json.loads(open(os.path.join(os.environ["MINER_LOG"], "requests.ndjson")).readlines()[-1]))
+# what the page says about other builders' Miners must match the saved receipts
+page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "page.html")).read()
+f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "evidence", "mcp", "day4-partner-signals.json")
+if os.path.exists(f):
+    ship, links, spend = [x["payload"]["response"] for x in json.load(open(f))["records"]]
+    ok("receipts linked", all(x["signal_hash"] in page for x in json.load(open(f))["records"]))
+    ok("suppliers", len(links["result"]["sells_to_it"]) == 6 and all(x["organisation"].split()[0] in page for x in links["result"]["sells_to_it"]) and links["result"]["relies_on_it"][0]["organisation"] in page)
+    ok("coles", any("$360 million" in x["quote"] and x["measure"].endswith("8 to 22 December") for x in spend["estimated"]))
+    ok("ship waits", {x["locode"]: x["wait_hours"] for x in ship["ports_assessed"]} == {"SGSIN": 3, "AUMEL": 8, "AUSYD": 36} and ship["risk_level"] == "severe")
 print("failed", bad); raise SystemExit(bool(bad))

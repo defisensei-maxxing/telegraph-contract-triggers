@@ -1,0 +1,38 @@
+[
+ {
+  "why": "Shipping delay risk, a question its builder suggested",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "countersign-maritime",
+   "intent": "SHIPMENT_DELAY_RISK_GENERAL",
+   "params": {
+    "shipment": "Cold-chain container shipment from Singapore (SGSIN) to Port of Melbourne (AUMEL) and Port Botany Sydney (AUSYD) for Woolworths Group, tight 48h delivery window"
+   }
+  }
+ },
+ {
+  "why": "Disclosed links",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "osuwon-footing",
+   "endpoint": "/footing",
+   "method": "GET",
+   "payload": {
+    "organisation": "Woolworths Group",
+    "depth": 1
+   }
+  }
+ },
+ {
+  "why": "Where shoppers went",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "spillway",
+   "endpoint": "/research",
+   "method": "GET",
+   "payload": {
+    "question": "Where did customer spending go after the December 2026 Woolworths cyber attack?"
+   }
+  }
+ }
+]
