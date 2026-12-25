@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Supplier incident cost</title>
-<meta name="description" content="A supplier you rely on is hacked. See what your contract pays you, when you can leave, and which Australian reports may be due.">
+<title>Knock-on</title>
+<meta name="description" content="Replay a real cyber attack on a map of Australia, test a longer or wider one, then see what it costs you and which reports may be due.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23e4002b'/%3E%3Cpath d='M3 5h10v2H3zm0 4h6v2H3z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
@@ -15,8 +15,25 @@ h1{font-size:clamp(32px,4.6vw,52px);max-width:19ch}h2{font-size:clamp(24px,2.6vw
 p{margin:0;max-width:68ch}a{color:inherit;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:3px}
 .mute,small{color:var(--mute);font-size:14px}
 header{border-top:12px solid var(--red)}header p{margin-top:16px;font-size:18px}
-.real{background:var(--red);color:var(--on)}.real .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.1fr);gap:24px 40px}
-.real .band,.real.band{padding-block:clamp(24px,3vw,40px)}.real a{text-decoration-color:currentColor}.real .big{font-size:clamp(28px,3.4vw,44px)}.real p{font-size:15px;margin-top:6px}
+header.band{padding-bottom:clamp(20px,2.4vw,32px)}header p{max-width:60ch}h1{max-width:24ch}
+.map{background:#0b0b0b;color:#f3f3f3;padding-top:20px}.map .mute,.map small{color:#b5b5b5}.map a{color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:12px}.modes{display:flex}.tag2{font-weight:600}
+.map button{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.map button:hover,.map button[aria-pressed=true]{background:#fff;color:#0b0b0b}
+.stage{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:20px 48px;align-items:start}
+svg{display:block;width:100%;height:auto}svg path{stroke:#0b0b0b;stroke-width:2;transition:fill .35s}svg .pick{cursor:pointer}svg .pick:hover{stroke:#fff}
+svg text{font-family:Archivo,"Helvetica Neue",Arial,sans-serif;fill:#fff;font-weight:700}svg .st{font-size:22px;text-anchor:middle;pointer-events:none}svg .ct{font-size:18px;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+.when .big{font-size:clamp(34px,4vw,54px)}.ctl{display:flex;gap:16px;align-items:center;margin:14px 0 4px}.ctl button{flex:none;width:96px}
+input[type=range]{appearance:none;-webkit-appearance:none;background:linear-gradient(#777,#777) center/100% 4px no-repeat;border:0;padding:0;height:44px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;background:#e4002b;border:3px solid #fff;border-radius:50%}input[type=range]::-moz-range-thumb{width:20px;height:20px;background:#e4002b;border:3px solid #fff;border-radius:50%}
+.ev{border-top:1px solid #4a4a4a;padding:12px 0}.ev h3{display:flex;gap:9px;align-items:baseline}.ev h3:before{content:"";flex:none;width:11px;height:11px;background:var(--c)}.ev q{display:block;margin-top:4px;color:#d6d6d6}.ev p,.ev q,.ev a{font-size:15px}
+.sl{margin-bottom:10px}.sl output{font-weight:800}.map input[type=number]{background:#1f1f1f;color:#fff;border-color:#fff;max-width:240px}
+.regs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.regs label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-weight:500;cursor:pointer}.regs input{width:20px;height:20px;min-height:0;accent-color:#e4002b;flex:none}
+.res{display:grid;gap:12px;margin-top:12px;border-top:4px solid #fff;padding-top:14px}.res dt{font-weight:600;font-size:15px}.res dd{margin:0;color:inherit}.res .big,#you .big{font-size:clamp(30px,3.2vw,44px)}
+.named{margin-top:20px;display:flex;flex-wrap:wrap;gap:6px 22px;border-top:1px solid #4a4a4a;padding-top:14px}.named b{font-weight:800}
+#you{border-top:4px solid #fff;margin-top:28px;padding-top:20px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px;margin-top:16px}.two .big{margin-top:10px}
+.bars{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;height:110px;align-items:end;margin-top:12px;border-bottom:2px solid #fff}.bars i{background:#5a5a5a;min-height:2px}.bars i.on{background:#e4002b}
+.src{margin-top:22px;max-width:none}[hidden]{display:none!important}
 .tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px 56px;margin-top:24px}
 label,legend{font-weight:600;font-size:15px;display:block;padding:0;margin-bottom:6px}
 input,textarea,select{width:100%;font:16px/1.45 inherit;font-family:inherit;color:inherit;background:var(--field);border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:10px 12px;min-height:44px}
@@ -38,19 +55,37 @@ pre{margin:0 0 14px;overflow-x:auto;background:#000;padding:16px;font:13.5px/1.5
 dl{margin:0}dt{font-weight:700}dd{margin:0 0 14px}.dark dd{color:#d6d6d6}
 .warn{border-left:0;background:var(--field);padding:14px 16px;margin-top:14px}.warn p+p{margin-top:4px}
 .err{color:var(--red);font-weight:600;padding:16px 0}
-@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.real .in{grid-template-columns:repeat(2,minmax(0,1fr))}.real .in>:last-child{grid-column:1/-1}}
+@media(max-width:860px){.tool,.stage,.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){svg path{transition:none}}
 @media(max-width:560px){.case,.rep{grid-template-columns:minmax(0,1fr)}.case .why{grid-column:auto}}
 </style></head><body>
-<header class="band"><div class="in"><h1>Your supplier was hacked. What does it cost you?</h1>
-<p>Put in your contract to see what you are owed and when you can leave. Then check which Australian reports may be due.</p></div></header>
+<header class="band"><div class="in"><h1>One company is hacked. Who else pays?</h1>
+<p>Replay the attack on Woolworths, then test a longer or wider one. After that, see what it could cost you.</p></div></header>
 
-<section class="real band" aria-label="A real case"><div class="in">
-<div><div class="big">About A$180m</div><p>less in sales at Woolworths Group from 8 to 13 December 2026, after two cyber incidents. <a href="https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks/">Reported by the company</a></p></div>
-<div><div class="big">A$10m to A$20m</div><p>hit to half-year earnings at Inghams, which supplies its poultry. <a href="https://announcements.asx.com.au/asxpdf/20261215/pdf/077vcyp89z1rc9.pdf">Inghams' own estimate</a></p></div>
-<div><h3>One attack, another company's bill</h3><p>Cascade maps how the incident spread. This page works out what an outage means under one contract. <a href="https://telegraph-cascade.vercel.app/live?id=au-woolworths-dc">See the Woolworths case in Cascade</a></p></div>
+<section class="map band" id="map"><div class="in">
+<div class="bar"><div class="modes" role="group" aria-label="View"><button type="button" id="mreplay" aria-pressed="true">What happened</button><button type="button" id="mwhat" aria-pressed="false">What if</button></div>
+<div class="tag2" id="kind">Real events, from public statements</div></div>
+<div class="stage"><div><svg id="svg" role="img" aria-label="Map of Australia"></svg><div class="key" id="key"></div></div>
+<div id="side">
+ <div id="replay"><div class="when"><div class="big" id="day"></div><div id="shelfnote" class="mute"></div></div>
+  <div class="ctl"><button type="button" id="play">Play</button><input id="t" type="range" min="4" max="23" step="1" value="14" aria-label="Day in December 2026"></div>
+  <div id="ev" aria-live="polite"></div></div>
+ <div id="whatif" hidden>
+  <div class="sl"><label for="wd">It lasts <output id="wdo"></output></label><input id="wd" type="range" min="1" max="30" value="14"></div>
+  <div class="sl"><label for="wl">Food sales lost in the states hit <output id="wlo"></output></label><input id="wl" type="range" min="1" max="100" value="15"><small id="wln"></small></div>
+  <fieldset><legend>States hit. You can also tap the map.</legend><div id="regs" class="regs"></div></fieldset>
+  <dl class="res"><div><dt>Stores without normal supply</dt><dd class="big" id="rs"></dd></div><div><dt>Woolworths food sales lost</dt><dd class="big" id="rm"></dd></div></dl>
+ </div>
+</div></div>
+<div id="named" class="named"></div>
+<div id="you" hidden><h2>What that means for you</h2><div class="two">
+ <div><h3>If you sell to Woolworths</h3><div class="sl"><label for="ws">Your sales to them in a normal week, AUD</label><input id="ws" type="number" min="0" max="1000000000" step="any" value="200000"></div><div class="big" id="rv"></div><p id="rvn" class="mute"></p></div>
+ <div><h3>If your own supplier is out for as long</h3><p class="mute" id="cn"></p><div class="bars" id="bars" role="img"></div><div class="big" id="rc"></div><p id="rcn"></p><a href="#contract">Change the contract</a></div></div></div>
+<p class="mute src" id="src"></p>
 </div></section>
 
-<section class="band"><div class="in"><h2>What the contract pays you</h2>
+<section class="band" id="contract"><div class="in"><h2>What your contract pays you</h2>
+<p style="margin-top:10px">Woolworths was hit and Inghams paid too. Put in your own supplier's terms to see where you stand.</p>
 <div class="tool"><form id="cost">
 <div><label for="name">Supplier</label><input id="name" maxlength="80" value="Example Foods"></div>
 <div><label for="terms">Contract terms on outages, credits and leaving</label><textarea id="terms" maxlength="15000" required>Monthly fee AUD 100,000. If the supplier cannot deliver, it pays a credit of 5% of the monthly fee for each full 24 hours, capped at 25% of the monthly fee. The customer may terminate if a disruption lasts longer than 72 hours.</textarea>
@@ -72,9 +107,10 @@ dl{margin:0}dt{font-weight:700}dd{margin:0 0 14px}.dark dd{color:#d6d6d6}
 <div class="tool"><dl>
 <dt>Which service answers</dt><dd>Telegraph Miner #7040, for both parts of this page. The rules and dates are worked out in code. No language model writes the answers.</dd>
 <dt>Through Telegraph</dt><dd>Send the same request to Miner #7040 and the answer gets a public receipt. This one shows the same example and the same figures. <a href="https://devnode.telegraphprotocol.com/engine/v1/signal/0x0514a4724be613528c581358240509dceeb736526a3ef3cb12405842aaf68ffa">See the receipt</a></dd>
+<dt>The map</dt><dd><a href="/incident.json">Every dated fact, source and model figure as JSON</a></dd>
 <dt>On this page</dt><dd>The page calls the same service directly, so trying it costs nothing. These answers carry no Telegraph receipt.</dd>
-<dt>Limits</dt><dd>It reads the terms you give it and Australian federal rules checked on 22 December 2026. It isn't legal advice.</dd>
-<dt>Code</dt><dd><a href="https://github.com/defisensei-maxxing/telegraph-contract-triggers">Open source, MIT licence</a></dd></dl>
+<dt>Limits</dt><dd>It reads the terms you give it and Australian federal rules checked on 22 December 2026. It isn't legal advice, and the what-if view is a simple estimate, not a forecast.</dd>
+<dt>Code</dt><dd><a href="https://github.com/defisensei-maxxing/telegraph-contract-triggers">Open source, MIT licence</a>. Made for the Telegraph Cascade challenge. Asuran's <a href="https://telegraph-cascade.vercel.app/live?id=au-woolworths-dc">Cascade app</a> follows more companies.</dd></dl>
 <div><p style="margin-bottom:10px">The request behind the figures above:</p><pre id="req" tabindex="0"></pre><button id="copy">Copy request</button></div></div></div></section>
 
 <script>{
@@ -121,5 +157,58 @@ $('cost').onsubmit=e=>{e.preventDefault();cost()};$('tell').onsubmit=e=>{e.preve
 $('cost').oninput=()=>{showReq();$('sample').hidden=$('terms').value!=ex.terms};
 $('reset').onclick=()=>{$('name').value=ex.name;$('terms').value=ex.terms;[1,7,30].forEach((v,i)=>$('d'+(i+1)).value=v);$('sample').hidden=false;cost()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('req').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('req'));$('copy').textContent='Selected, now copy it'}setTimeout(()=>$('copy').textContent='Copy request',2500)};
+const N=n=>Number(n).toLocaleString('en-AU',{maximumFractionDigits:0}),aud=n=>n>=1e9?`AUD ${(n/1e9).toFixed(2)} billion`:n>=1e6?`AUD ${N(n/1e6)} million`:'AUD '+N(n);
+async function map(){
+ const r=await fetch('/incident.json');if(!r.ok)throw Error();const D=await r.json(),M=D.model,F=['#4d4d4d','#8d1b2f','#e4002b'],NONE='#2a2a2a';
+ const link=k=>`<a href="${E(D.sources[k].url)}">${E(D.sources[k].name)}</a>`,dd=d=>d+' December';
+ const on=new Set(['NSW','VIC','QLD','SA']),perDay=M.food_sales_quarter_aud/M.quarter_days,rate=M.reported_food_loss_aud/M.reported_days/perDay;
+ let mode='replay',timer=0,byDay=null,key='',ask0=0;
+ const narrow=matchMedia('(max-width:700px)');
+ const reg=c=>M.regions.find(x=>x.states.includes(c));
+ const base=()=>{const w=narrow.matches?D.view[0]:1030;$('svg').setAttribute('viewBox',`0 0 ${w} ${D.view[1]}`);
+  $('svg').innerHTML=Object.entries(D.states).map(([c,s])=>`<path id="s${c}" d="${s.path}"/>`).join('')+Object.entries(D.states).filter(([c])=>c!='ACT').map(([c,s])=>`<text class="st" x="${s.label[0]}" y="${s.label[1]}"${narrow.matches?' style="font-size:32px"':''}>${c}</text>`).join('')+'<g id="cts"></g>';
+  for(const c in D.states)$('s'+c).onclick=()=>{if(mode=='what'){flip(reg(c).id)}}};
+ const flip=i=>{on.has(i)?on.delete(i):on.add(i);$('r'+i).checked=on.has(i);what()};
+ const ROW={Sydney:[800,430],Canberra:[800,540],Melbourne:[800,588]};
+ const replay=()=>{const d=+$('t').value,sh=[...D.shelves].reverse().find(x=>x.day<=d),seen=D.places.filter(p=>p.day<=d),today=D.events.filter(e=>e.day==d);
+  $('day').textContent=dd(d);
+  for(const c in D.states){const v=sh?.states[c];$('s'+c).style.fill=v==null?NONE:F[v];$('s'+c).classList.remove('pick')}
+  $('cts').innerHTML=narrow.matches?'':Object.entries(ROW).map(([c,[x,y]])=>{const l=seen.filter(p=>p.city==c),[cx,cy]=D.cities[c];return l.length?`<path d="M${cx} ${cy}L${x-12} ${y-6}" style="fill:none;stroke:#fff;stroke-width:1.5"/><circle cx="${cx}" cy="${cy}" r="5" fill="#fff"/>`+l.map((p,i)=>`<rect x="${x-4}" y="${y-13+i*25}" width="12" height="12" fill="${p.case?'#e4002b':'#fff'}"/><text class="ct" x="${x+16}" y="${y-1+i*25}">${E(p.name)}</text>`).join(''):''}).join('');
+  $('shelfnote').innerHTML=sh?`Shelves on the map: as Woolworths described them on ${dd(sh.day)}. ${link(sh.source)}`:'No shelf gaps had been reported by state yet.';
+  $('ev').innerHTML=today.length?today.map(e=>`<div class="ev" style="--c:${e.case?'#e4002b':'#fff'}"><h3>${E(e.who)}</h3><p>${E(e.what)}</p>${e.quote?`<q>${E(e.quote)}</q>`:''}${link(e.source)}</div>`).join(''):`<div class="ev" style="--c:#777"><h3>No statement collected for this day</h3><p>The map keeps the last one.</p></div>`;
+  const hit=[...new Set(D.events.filter(e=>e.case&&e.day<=d).map(e=>e.who))];
+  $('named').innerHTML=`<b>Named in this case so far</b>`+hit.map(x=>`<span>${E(x)}</span>`).join('');
+  $('key').innerHTML=[['Among the largest gaps',F[2]],['Some gaps',F[1]],['Supply kept',F[0]],['Not stated',NONE+';outline:1px solid #777']].map(([a,c])=>`<span><i style="background:${c}"></i>${a}</span>`).join('');
+  $('src').textContent='Whole states are coloured, though Woolworths often named only part of one, such as South East Queensland. Companies are shown at their head-office city. White squares are other incidents that month, not caused by this one. '+D.map_credit};
+ const curve=async()=>{const terms=$('terms').value;if(terms==key&&byDay)return;const n=++ask0;byDay=null;key=terms;$('rcn').textContent='';$('rc').textContent='Working it out';
+  try{const get=a=>ask('/disruption-cost',{...body(),lasts_hours:a.map(d=>d*24)}),ten=k=>Array.from({length:10},(_,i)=>k*10+i+1),rs=await Promise.all([0,1,2].map(k=>get(ten(k))));if(n!=ask0)return;
+   byDay=rs.flatMap(r=>(r.suppliers||[])[0]?.scenarios||[]);if(byDay.length!=30)throw Error('The terms could not be worked out.')}catch(e){if(n==ask0){key='';$('rc').textContent='Unknown';$('rcn').textContent=e.message}return}
+  if(mode=='what')what()};
+ const what=()=>{const d=+$('wd').value,l=+$('wl').value,share=M.regions.filter(x=>on.has(x.id)).reduce((a,x)=>a+x.stores,0),part=share/M.stores;
+  $('wdo').textContent=d+(d==1?' day':' days');$('wlo').textContent=l+'%';
+  $('wln').textContent=`From 8 to 13 December the reported loss works out at about ${Math.round(rate*100)}% of an average day.`;
+  for(const c in D.states){$('s'+c).style.fill=on.has(reg(c).id)?F[2]:F[0];$('s'+c).classList.add('pick')}$('cts').innerHTML='';
+  $('rs').textContent=`${N(share)} of ${N(M.stores)}`;$('rm').textContent=aud(perDay*part*l/100*d);
+  const w=Math.max(0,+$('ws').value||0);$('rv').textContent=aud(w/7*d*part*l/100)+' in lost sales';$('rvn').textContent=`Assumes your sales are spread like Woolworths stores and fall by the same ${l}%.`;
+  $('cn').textContent=`Credit owed under the contract below, after each day up to 30${$('terms').value==ex.terms?'. That contract is made up':''}.`;
+  $('key').innerHTML=[['Hit',F[2]],['Not hit',F[0]]].map(([a,c])=>`<span><i style="background:${c}"></i>${a}</span>`).join('');
+  $('src').innerHTML=`How it is worked out: average daily food sales of ${aud(perDay)} (${link('q1')}), times the share of stores in the states hit (${link('f26')}), times the sales lost, times the days. Each store counts the same, and losses don't grow or recover. The 15% start comes from the AUD 140 million reported for six days (${link('w14a')}). December sales usually run above average, so the true share lost may be lower.`;
+  if(byDay&&key==$('terms').value){const x=byDay[d-1],top=Math.max(1,...byDay.map(z=>z.owed?.amount||0)),out=byDay.findIndex(z=>z.can_terminate===true)+1;
+   $('bars').innerHTML=byDay.map((z,i)=>`<i class="${i<d?"on":""}" style="height:${(z.owed?.amount||0)/top*100}%"></i>`).join('');$('bars').setAttribute('aria-label',`Credit owed after each day. After ${d} days: ${x.owed?x.owed.currency+' '+N(x.owed.amount):'unknown'}.`);
+   $('rc').textContent=x.owed?`${x.owed.currency} ${N(x.owed.amount)} owed to you`:'Unknown';
+   $('rcn').textContent=x.can_terminate===true?`You can leave the contract${out?`, from day ${out}`:''}.`:x.can_terminate===false?(out?`You can't leave yet. You could from day ${out}.`:'You can\'t leave within 30 days.'):'The terms don\'t say if you can leave.'}
+  else curve()};
+ const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play'};
+ $('play').onclick=()=>{if(timer)return stop();if(+$('t').value>=23)$('t').value=4;replay();$('play').textContent='Pause';timer=setInterval(()=>{$('t').value=+$('t').value+1;replay();if(+$('t').value>=23)stop()},1800)};
+ $('t').oninput=()=>{stop();replay()};
+ const set=m=>{mode=m;stop();const q=m=='what';$('mreplay').setAttribute('aria-pressed',!q);$('mwhat').setAttribute('aria-pressed',q);$('replay').hidden=q;$('whatif').hidden=!q;$('you').hidden=!q;$('named').hidden=q;$('kind').textContent=q?'Simulation, not a forecast':'Real events, from public statements';q?what():replay()};
+ $('mreplay').onclick=()=>set('replay');$('mwhat').onclick=()=>set('what');
+ $('regs').innerHTML=M.regions.map(x=>`<label for="r${x.id}"><input type="checkbox" id="r${x.id}"${on.has(x.id)?' checked':''}>${E(x.name)}</label>`).join('');
+ M.regions.forEach(x=>$('r'+x.id).onchange=()=>flip(x.id));
+ for(const i of['wd','wl','ws'])$(i).oninput=what;
+ narrow.onchange=()=>{base();set(mode)};
+ $('cost').addEventListener('submit',()=>mode=='what'&&what());$('reset').addEventListener('click',()=>mode=='what'&&what());
+ base();set(location.hash=='#whatif'?'what':'replay')}
+map().catch(()=>{$('side').innerHTML='<p>The map could not be loaded. Please reload the page.</p>'});
 cost();tell();
 }</script></body></html>

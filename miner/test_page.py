@@ -1,0 +1,26 @@
+"""Run: python3 miner/test_page.py. The page, its data file and the figures behind the what-if model."""
+import json, os, threading, urllib.request
+os.environ.setdefault("MINER_LOG", "/tmp/page-test-log")
+import server
+srv = server.Server(("127.0.0.1", 0), server.H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+get = lambda p: urllib.request.urlopen(f"http://127.0.0.1:{srv.server_port}{p}")
+bad = 0
+def ok(name, v):
+    global bad
+    if not v: bad += 1; print("FAIL", name)
+r = get("/"); ok("page", r.headers["Content-Type"].startswith("text/html") and b"What happened" in r.read())
+r = get("/incident.json"); d = json.load(r); m = d["model"]
+ok("open to other apps", r.headers["Access-Control-Allow-Origin"] == "*")
+ok("stores add up", sum(x["stores"] for x in m["regions"]) == m["stores"] == 1130)
+ok("each state in one region", sorted(s for x in m["regions"] for s in x["states"]) == sorted(d["states"]))
+ok("sources", all(e["source"] in d["sources"] for e in d["events"] + d["shelves"]) and all(s["url"].startswith("https://") for s in d["sources"].values()))
+ok("events in order", [e["day"] for e in d["events"]] == sorted(e["day"] for e in d["events"]))
+ok("shelf levels", all(v in (0, 1, 2) and c in d["states"] for x in d["shelves"] for c, v in x["states"].items()))
+per_day = m["food_sales_quarter_aud"] / m["quarter_days"]; rate = m["reported_food_loss_aud"] / m["reported_days"] / per_day
+ok("starting share", round(rate * 100) == 15)
+body = {"contracts": [{"supplier": "X", "terms": "Monthly fee AUD 100,000. If the supplier cannot deliver, it pays a credit of 5% of the monthly fee for each full 24 hours, capped at 25% of the monthly fee. The customer may terminate if a disruption lasts longer than 72 hours."}], "lasts_hours": [24 * x for x in range(1, 11)]}
+q = urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/disruption-cost", json.dumps(body).encode(), {"Content-Type": "application/json", "X-Keep-Text": "no"})
+s = json.load(urllib.request.urlopen(q))["suppliers"][0]["scenarios"]
+ok("day by day", [x["owed"]["amount"] for x in s] == [5000, 10000, 15000, 20000] + [25000] * 6 and [x["can_terminate"] for x in s] == [False] * 3 + [True] * 7)
+ok("words not kept", "text" not in json.loads(open(os.path.join(os.environ["MINER_LOG"], "requests.ndjson")).readlines()[-1]))
+print("failed", bad); raise SystemExit(bool(bad))
