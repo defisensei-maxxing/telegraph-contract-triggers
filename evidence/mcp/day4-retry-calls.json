@@ -1,0 +1,25 @@
+[
+ {
+  "why": "Return policy written in the question",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-return-policy",
+   "params": {
+    "retailer": "Example Shop",
+    "question": "A shop accepts returns within 30 days of delivery with the receipt. My order was delivered on 1 December 2026. What is the last day I can return it?"
+   }
+  }
+ },
+ {
+  "why": "Delivery window written in the question",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-delivery-window",
+   "params": {
+    "carrier": "Example Post",
+    "route": "Sydney to Melbourne",
+    "question": "The carrier says 3 to 5 business days. The parcel was sent on Thursday 10 December 2026. What is the latest delivery day?"
+   }
+  }
+ }
+]
