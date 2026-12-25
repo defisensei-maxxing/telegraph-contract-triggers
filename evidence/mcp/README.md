@@ -93,3 +93,21 @@ Both fixes went live at about 13:27 UTC, and we asked again through Telegraph (2
 |---|---|---|---|
 | The same delay damages question | USD 0, 60,000 and 60,000 | #7040 | Same [0x8229419f](https://devnode.telegraphprotocol.com/engine/v1/signal/0x8229419f4886f9cc3da143f7766a97df35fd6c388e6f17e7bfe3104c3211541e) |
 | 40 desks invoiced at USD 125; 40 ordered at USD 120, 38 received | Overbilled USD 440 | #7044 | Overbilled USD 440 [0xefccc011](https://devnode.telegraphprotocol.com/engine/v1/signal/0xefccc01125416167caa8efda7d657d44b52d8efdd06b86381cd0194c50740534) |
+
+## Day 4: 25 December 2026, 01:54 to 02:07 UTC
+
+A builder who uses #7040 found that it ignored a request sent as JSON inside the `contract` field. We fixed that, and the
+same fault in #7044, then asked both through Telegraph. The return, delivery and uptime Miners were asked for the first time.
+6 answers, 0.06 test USDC. Receipts are in `day4-signals.json`.
+
+| Question | Correct answer | Miner | Its answer |
+|---|---|---|---|
+| Credits and exit for 24 hours, 7 days or 30 days, sent as JSON inside `contract` | AUD 5,000, 25,000 and 25,000; exit after 7 and 30 days | #7040 | Same [0xf9de0510](https://devnode.telegraphprotocol.com/engine/v1/signal/0xf9de05106f763add66a4243cb9af770c298bbec908ea372d38e5562ac10823df) |
+| The same request in its own fields | The same | #7040 | Same [0x70201f06](https://devnode.telegraphprotocol.com/engine/v1/signal/0x70201f06c89324539b1fb67fe1d395594916e1f42ada31a499a1a98d86da54bd) |
+| Invoice and order as JSON inside `ledger`: 40 desks at USD 125, ordered at USD 120 | Overbilled USD 200 | #7044 | Overbilled USD 200 [0x78d25012](https://devnode.telegraphprotocol.com/engine/v1/signal/0x78d250122c1b4344f35eaf2bdd4d26a58193562b157a07d9da11cddcdf0aed7f) |
+| Is wikipedia.org up? | Up | #7074 | Up [0x43ebaa3c](https://devnode.telegraphprotocol.com/engine/v1/signal/0x43ebaa3ccbd4221c696fc6b5ef8d0bea0db9f1e179709e214a301f7774182991) |
+| Last return day, 30 days from delivery on 1 December 2026 | 31 December 2026 | #7069 | Same [0x62d0b9d2](https://devnode.telegraphprotocol.com/engine/v1/signal/0x62d0b9d2e30dde95b97d09f23a81b92df420c43a50293fe0eb6cd0d0dc4b5710) |
+| Latest delivery day, 3 to 5 business days from 10 December 2026 | 17 December 2026 | #7070 | Same [0x0f1d0087](https://devnode.telegraphprotocol.com/engine/v1/signal/0x0f1d008731926261d9882aad7a80e001e1b79f8fa2d001aa16d326da9cf4de5c) |
+
+The return and delivery questions were refused in three earlier tries, at no cost. Those Intents take only `retailer`, or
+`carrier` and `route`, so the facts of a case have to go to the Miner's own endpoint, as in `day4-retry-calls.json`.

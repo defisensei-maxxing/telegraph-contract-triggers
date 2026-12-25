@@ -1,0 +1,1216 @@
+{
+ "source": "https://devnode.telegraphprotocol.com/engine/v1/signal/<signal_hash>",
+ "run": "2026-12-25T01:54 and 02:07 UTC; node run.mjs with day4-calls.json, then day4-retry-calls.json",
+ "records": [
+  {
+   "signal_hash": "0xf9de05106f763add66a4243cb9af770c298bbec908ea372d38e5562ac10823df",
+   "kind": "direct_result",
+   "signal": {
+    "id": "bcfe555a-e7bc-4d21-96fa-276de386905b",
+    "signal_hash": "0xf9de05106f763add66a4243cb9af770c298bbec908ea372d38e5562ac10823df",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "d9308e74-47b3-41a0-b571-a492ace2f210",
+    "created_at": "2026-12-25T01:54:14.472822Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 7040 \u2192 {\"method\":\"POST\",\"endpoint\":\"/disruption-cost\",\"payload\":{\"contract\":\"text too long to store\"}}",
+    "response": {
+     "as_of": "2026-12-25T01:54:14Z",
+     "assumptions": [
+      "The whole disruption falls in one 30-day month.",
+      "The disruption counts in full. Maintenance windows are not applied."
+     ],
+     "clauses": [],
+     "confidence": 0.9,
+     "miner": "disruption-cost/1.0",
+     "missing": [],
+     "obligations": [
+      "24 hours: Service credit: AUD 5,000 on a monthly fee of AUD 100,000, because 24 h of downtime gives 1 chargeable unit of 24 h at 5% each.",
+      "24 hours: The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 3 days.",
+      "7 days: Service credit: 35% before the 25% cap.",
+      "7 days: The right to terminate has arisen, because the disruption lasted 7 days and the limit is 3 days.",
+      "30 days: Service credit: 150% before the 25% cap.",
+      "30 days: The right to terminate has arisen, because the disruption lasted 30 days and the limit is 3 days."
+     ],
+     "providers": [
+      {
+       "by_length": [
+        {
+         "amount_owed": 5000,
+         "can_terminate": false,
+         "cap_reached": false,
+         "currency": "AUD",
+         "hours": 24,
+         "length": "24 hours"
+        },
+        {
+         "amount_owed": 25000,
+         "can_terminate": true,
+         "cap_reached": true,
+         "currency": "AUD",
+         "hours": 168,
+         "length": "7 days"
+        },
+        {
+         "amount_owed": 25000,
+         "can_terminate": true,
+         "cap_reached": true,
+         "currency": "AUD",
+         "hours": 720,
+         "length": "30 days"
+        }
+       ],
+       "caps": [
+        {
+         "applies_to": "service credit",
+         "percent_of_fee": 25
+        }
+       ],
+       "exclusions": [],
+       "missing": [],
+       "provider": "Example Cloud"
+      }
+     ],
+     "simulated": true,
+     "summary": "If the disruption lasts 24 hours: AUD 5,000 owed, and the customer cannot terminate yet; 7 days: AUD 25,000 owed, and the customer can terminate; 30 days: AUD 25,000 owed, and the customer can terminate.",
+     "suppliers": [
+      {
+       "assumptions": [
+        "The whole disruption falls in one 30-day month.",
+        "The disruption counts in full. Maintenance windows are not applied."
+       ],
+       "caps": [
+        {
+         "applies_to": "service credit",
+         "percent_of_fee": 25
+        }
+       ],
+       "exclusions": [],
+       "missing": [],
+       "scenarios": [
+        {
+         "can_terminate": false,
+         "hours": 24,
+         "length": "24 hours",
+         "lines": [
+          "Service credit: AUD 5,000 on a monthly fee of AUD 100,000, because 24 h of downtime gives 1 chargeable unit of 24 h at 5% each.",
+          "The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 3 days."
+         ],
+         "owed": {
+          "amount": 5000,
+          "currency": "AUD"
+         },
+         "service_credit": {
+          "amount": 5000,
+          "currency": "AUD"
+         }
+        },
+        {
+         "can_terminate": true,
+         "hours": 168,
+         "length": "7 days",
+         "lines": [
+          "Service credit: 35% before the 25% cap.",
+          "The right to terminate has arisen, because the disruption lasted 7 days and the limit is 3 days."
+         ],
+         "owed": {
+          "amount": 25000,
+          "currency": "AUD"
+         },
+         "service_credit": {
+          "amount": 25000,
+          "currency": "AUD"
+         }
+        },
+        {
+         "can_terminate": true,
+         "hours": 720,
+         "length": "30 days",
+         "lines": [
+          "Service credit: 150% before the 25% cap.",
+          "The right to terminate has arisen, because the disruption lasted 30 days and the limit is 3 days."
+         ],
+         "owed": {
+          "amount": 25000,
+          "currency": "AUD"
+         },
+         "service_credit": {
+          "amount": 25000,
+          "currency": "AUD"
+         }
+        }
+       ],
+       "supplier": "Example Cloud"
+      }
+     ],
+     "totals": [
+      {
+       "can_terminate": [],
+       "hours": 24,
+       "length": "24 hours",
+       "owed": [
+        {
+         "amount": 5000,
+         "currency": "AUD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [
+        "Example Cloud"
+       ],
+       "hours": 168,
+       "length": "7 days",
+       "owed": [
+        {
+         "amount": 25000,
+         "currency": "AUD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [
+        "Example Cloud"
+       ],
+       "hours": 720,
+       "length": "30 days",
+       "owed": [
+        {
+         "amount": 25000,
+         "currency": "AUD"
+        }
+       ]
+      }
+     ],
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-25T01:54:14.467477245Z"
+   },
+   "result": {
+    "id": "d9308e74-47b3-41a0-b571-a492ace2f210",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T01:54:14.467893Z",
+    "signal_hash": "0xf9de05106f763add66a4243cb9af770c298bbec908ea372d38e5562ac10823df",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "90d6badfe3ec7a2f4a646c9e8ac190f3351e6a79775e9e6d54c50efb2f3d6809",
+     "text": "[direct] 7040 \u2192 {\"method\":\"POST\",\"endpoint\":\"/disruption-cost\",\"payload\":{\"contract\":\"text too long to store\"}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7040",
+     "subnet_name": "Sensei Disruption Cost Calculator",
+     "miner_slug": "sensei-disruption-cost",
+     "reasoning": "user-directed",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "as_of": "2026-12-25T01:54:14Z",
+      "assumptions": [
+       "The whole disruption falls in one 30-day month.",
+       "The disruption counts in full. Maintenance windows are not applied."
+      ],
+      "clauses": [],
+      "confidence": 0.9,
+      "miner": "disruption-cost/1.0",
+      "missing": [],
+      "obligations": [
+       "24 hours: Service credit: AUD 5,000 on a monthly fee of AUD 100,000, because 24 h of downtime gives 1 chargeable unit of 24 h at 5% each.",
+       "24 hours: The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 3 days.",
+       "7 days: Service credit: 35% before the 25% cap.",
+       "7 days: The right to terminate has arisen, because the disruption lasted 7 days and the limit is 3 days.",
+       "30 days: Service credit: 150% before the 25% cap.",
+       "30 days: The right to terminate has arisen, because the disruption lasted 30 days and the limit is 3 days."
+      ],
+      "providers": [
+       {
+        "by_length": [
+         {
+          "amount_owed": 5000,
+          "can_terminate": false,
+          "cap_reached": false,
+          "currency": "AUD",
+          "hours": 24,
+          "length": "24 hours"
+         },
+         {
+          "amount_owed": 25000,
+          "can_terminate": true,
+          "cap_reached": true,
+          "currency": "AUD",
+          "hours": 168,
+          "length": "7 days"
+         },
+         {
+          "amount_owed": 25000,
+          "can_terminate": true,
+          "cap_reached": true,
+          "currency": "AUD",
+          "hours": 720,
+          "length": "30 days"
+         }
+        ],
+        "caps": [
+         {
+          "applies_to": "service credit",
+          "percent_of_fee": 25
+         }
+        ],
+        "exclusions": [],
+        "missing": [],
+        "provider": "Example Cloud"
+       }
+      ],
+      "simulated": true,
+      "summary": "If the disruption lasts 24 hours: AUD 5,000 owed, and the customer cannot terminate yet; 7 days: AUD 25,000 owed, and the customer can terminate; 30 days: AUD 25,000 owed, and the customer can terminate.",
+      "suppliers": [
+       {
+        "assumptions": [
+         "The whole disruption falls in one 30-day month.",
+         "The disruption counts in full. Maintenance windows are not applied."
+        ],
+        "caps": [
+         {
+          "applies_to": "service credit",
+          "percent_of_fee": 25
+         }
+        ],
+        "exclusions": [],
+        "missing": [],
+        "scenarios": [
+         {
+          "can_terminate": false,
+          "hours": 24,
+          "length": "24 hours",
+          "lines": [
+           "Service credit: AUD 5,000 on a monthly fee of AUD 100,000, because 24 h of downtime gives 1 chargeable unit of 24 h at 5% each.",
+           "The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 3 days."
+          ],
+          "owed": {
+           "amount": 5000,
+           "currency": "AUD"
+          },
+          "service_credit": {
+           "amount": 5000,
+           "currency": "AUD"
+          }
+         },
+         {
+          "can_terminate": true,
+          "hours": 168,
+          "length": "7 days",
+          "lines": [
+           "Service credit: 35% before the 25% cap.",
+           "The right to terminate has arisen, because the disruption lasted 7 days and the limit is 3 days."
+          ],
+          "owed": {
+           "amount": 25000,
+           "currency": "AUD"
+          },
+          "service_credit": {
+           "amount": 25000,
+           "currency": "AUD"
+          }
+         },
+         {
+          "can_terminate": true,
+          "hours": 720,
+          "length": "30 days",
+          "lines": [
+           "Service credit: 150% before the 25% cap.",
+           "The right to terminate has arisen, because the disruption lasted 30 days and the limit is 3 days."
+          ],
+          "owed": {
+           "amount": 25000,
+           "currency": "AUD"
+          },
+          "service_credit": {
+           "amount": 25000,
+           "currency": "AUD"
+          }
+         }
+        ],
+        "supplier": "Example Cloud"
+       }
+      ],
+      "totals": [
+       {
+        "can_terminate": [],
+        "hours": 24,
+        "length": "24 hours",
+        "owed": [
+         {
+          "amount": 5000,
+          "currency": "AUD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [
+         "Example Cloud"
+        ],
+        "hours": 168,
+        "length": "7 days",
+        "owed": [
+         {
+          "amount": 25000,
+          "currency": "AUD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [
+         "Example Cloud"
+        ],
+        "hours": 720,
+        "length": "30 days",
+        "owed": [
+         {
+          "amount": 25000,
+          "currency": "AUD"
+         }
+        ]
+       }
+      ],
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 900,
+     "timestamp": "2026-12-25T01:54:14.467477245Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x70201f06c89324539b1fb67fe1d395594916e1f42ada31a499a1a98d86da54bd",
+   "kind": "direct_result",
+   "signal": {
+    "id": "23d6b2f9-31cd-4f05-843a-65e41b209ef4",
+    "signal_hash": "0x70201f06c89324539b1fb67fe1d395594916e1f42ada31a499a1a98d86da54bd",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "result_id": "ba9e881c-47cd-47bd-8584-ab0df0d0e4d1",
+    "created_at": "2026-12-25T01:54:15.343631Z"
+   },
+   "payload": {
+    "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+    "miner_slug": "sensei-disruption-cost",
+    "subnet_id": "7040",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 7040 \u2192 {\"method\":\"POST\",\"endpoint\":\"/disruption-cost\",\"payload\":{\"contracts\":[{\"supplier\":\"Example Cloud\",\"terms\":\"text too long to store\"}],\"lasts_hours\":[24,168,720]}}",
+    "response": {
+     "as_of": "2026-12-25T01:54:15Z",
+     "assumptions": [
+      "The whole disruption falls in one 30-day month.",
+      "The disruption counts in full. Maintenance windows are not applied."
+     ],
+     "clauses": [],
+     "confidence": 0.9,
+     "miner": "disruption-cost/1.0",
+     "missing": [],
+     "obligations": [
+      "24 hours: Service credit: AUD 5,000 on a monthly fee of AUD 100,000, because 24 h of downtime gives 1 chargeable unit of 24 h at 5% each.",
+      "24 hours: The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 3 days.",
+      "7 days: Service credit: 35% before the 25% cap.",
+      "7 days: The right to terminate has arisen, because the disruption lasted 7 days and the limit is 3 days.",
+      "30 days: Service credit: 150% before the 25% cap.",
+      "30 days: The right to terminate has arisen, because the disruption lasted 30 days and the limit is 3 days."
+     ],
+     "providers": [
+      {
+       "by_length": [
+        {
+         "amount_owed": 5000,
+         "can_terminate": false,
+         "cap_reached": false,
+         "currency": "AUD",
+         "hours": 24,
+         "length": "24 hours"
+        },
+        {
+         "amount_owed": 25000,
+         "can_terminate": true,
+         "cap_reached": true,
+         "currency": "AUD",
+         "hours": 168,
+         "length": "7 days"
+        },
+        {
+         "amount_owed": 25000,
+         "can_terminate": true,
+         "cap_reached": true,
+         "currency": "AUD",
+         "hours": 720,
+         "length": "30 days"
+        }
+       ],
+       "caps": [
+        {
+         "applies_to": "service credit",
+         "percent_of_fee": 25
+        }
+       ],
+       "exclusions": [],
+       "missing": [],
+       "provider": "Example Cloud"
+      }
+     ],
+     "simulated": true,
+     "summary": "If the disruption lasts 24 hours: AUD 5,000 owed, and the customer cannot terminate yet; 7 days: AUD 25,000 owed, and the customer can terminate; 30 days: AUD 25,000 owed, and the customer can terminate.",
+     "suppliers": [
+      {
+       "assumptions": [
+        "The whole disruption falls in one 30-day month.",
+        "The disruption counts in full. Maintenance windows are not applied."
+       ],
+       "caps": [
+        {
+         "applies_to": "service credit",
+         "percent_of_fee": 25
+        }
+       ],
+       "exclusions": [],
+       "missing": [],
+       "scenarios": [
+        {
+         "can_terminate": false,
+         "hours": 24,
+         "length": "24 hours",
+         "lines": [
+          "Service credit: AUD 5,000 on a monthly fee of AUD 100,000, because 24 h of downtime gives 1 chargeable unit of 24 h at 5% each.",
+          "The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 3 days."
+         ],
+         "owed": {
+          "amount": 5000,
+          "currency": "AUD"
+         },
+         "service_credit": {
+          "amount": 5000,
+          "currency": "AUD"
+         }
+        },
+        {
+         "can_terminate": true,
+         "hours": 168,
+         "length": "7 days",
+         "lines": [
+          "Service credit: 35% before the 25% cap.",
+          "The right to terminate has arisen, because the disruption lasted 7 days and the limit is 3 days."
+         ],
+         "owed": {
+          "amount": 25000,
+          "currency": "AUD"
+         },
+         "service_credit": {
+          "amount": 25000,
+          "currency": "AUD"
+         }
+        },
+        {
+         "can_terminate": true,
+         "hours": 720,
+         "length": "30 days",
+         "lines": [
+          "Service credit: 150% before the 25% cap.",
+          "The right to terminate has arisen, because the disruption lasted 30 days and the limit is 3 days."
+         ],
+         "owed": {
+          "amount": 25000,
+          "currency": "AUD"
+         },
+         "service_credit": {
+          "amount": 25000,
+          "currency": "AUD"
+         }
+        }
+       ],
+       "supplier": "Example Cloud"
+      }
+     ],
+     "totals": [
+      {
+       "can_terminate": [],
+       "hours": 24,
+       "length": "24 hours",
+       "owed": [
+        {
+         "amount": 5000,
+         "currency": "AUD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [
+        "Example Cloud"
+       ],
+       "hours": 168,
+       "length": "7 days",
+       "owed": [
+        {
+         "amount": 25000,
+         "currency": "AUD"
+        }
+       ]
+      },
+      {
+       "can_terminate": [
+        "Example Cloud"
+       ],
+       "hours": 720,
+       "length": "30 days",
+       "owed": [
+        {
+         "amount": 25000,
+         "currency": "AUD"
+        }
+       ]
+      }
+     ],
+     "verdict": "Non-compliant"
+    },
+    "timestamp": "2026-12-25T01:54:15.338578648Z"
+   },
+   "result": {
+    "id": "ba9e881c-47cd-47bd-8584-ab0df0d0e4d1",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T01:54:15.339079Z",
+    "signal_hash": "0x70201f06c89324539b1fb67fe1d395594916e1f42ada31a499a1a98d86da54bd",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "77a3ca921a2933e412992d74a812c636f2b2e1b65260116aaff1ae2b0b97dc5f",
+     "text": "[direct] 7040 \u2192 {\"method\":\"POST\",\"endpoint\":\"/disruption-cost\",\"payload\":{\"contracts\":[{\"supplier\":\"Example Cloud\",\"terms\":\"text too long to store\"}],\"lasts_hours\":[24,168,720]}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7040",
+     "subnet_name": "Sensei Disruption Cost Calculator",
+     "miner_slug": "sensei-disruption-cost",
+     "reasoning": "user-directed",
+     "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "as_of": "2026-12-25T01:54:15Z",
+      "assumptions": [
+       "The whole disruption falls in one 30-day month.",
+       "The disruption counts in full. Maintenance windows are not applied."
+      ],
+      "clauses": [],
+      "confidence": 0.9,
+      "miner": "disruption-cost/1.0",
+      "missing": [],
+      "obligations": [
+       "24 hours: Service credit: AUD 5,000 on a monthly fee of AUD 100,000, because 24 h of downtime gives 1 chargeable unit of 24 h at 5% each.",
+       "24 hours: The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 3 days.",
+       "7 days: Service credit: 35% before the 25% cap.",
+       "7 days: The right to terminate has arisen, because the disruption lasted 7 days and the limit is 3 days.",
+       "30 days: Service credit: 150% before the 25% cap.",
+       "30 days: The right to terminate has arisen, because the disruption lasted 30 days and the limit is 3 days."
+      ],
+      "providers": [
+       {
+        "by_length": [
+         {
+          "amount_owed": 5000,
+          "can_terminate": false,
+          "cap_reached": false,
+          "currency": "AUD",
+          "hours": 24,
+          "length": "24 hours"
+         },
+         {
+          "amount_owed": 25000,
+          "can_terminate": true,
+          "cap_reached": true,
+          "currency": "AUD",
+          "hours": 168,
+          "length": "7 days"
+         },
+         {
+          "amount_owed": 25000,
+          "can_terminate": true,
+          "cap_reached": true,
+          "currency": "AUD",
+          "hours": 720,
+          "length": "30 days"
+         }
+        ],
+        "caps": [
+         {
+          "applies_to": "service credit",
+          "percent_of_fee": 25
+         }
+        ],
+        "exclusions": [],
+        "missing": [],
+        "provider": "Example Cloud"
+       }
+      ],
+      "simulated": true,
+      "summary": "If the disruption lasts 24 hours: AUD 5,000 owed, and the customer cannot terminate yet; 7 days: AUD 25,000 owed, and the customer can terminate; 30 days: AUD 25,000 owed, and the customer can terminate.",
+      "suppliers": [
+       {
+        "assumptions": [
+         "The whole disruption falls in one 30-day month.",
+         "The disruption counts in full. Maintenance windows are not applied."
+        ],
+        "caps": [
+         {
+          "applies_to": "service credit",
+          "percent_of_fee": 25
+         }
+        ],
+        "exclusions": [],
+        "missing": [],
+        "scenarios": [
+         {
+          "can_terminate": false,
+          "hours": 24,
+          "length": "24 hours",
+          "lines": [
+           "Service credit: AUD 5,000 on a monthly fee of AUD 100,000, because 24 h of downtime gives 1 chargeable unit of 24 h at 5% each.",
+           "The right to terminate has not arisen, because the disruption lasted 24 hours and the limit is 3 days."
+          ],
+          "owed": {
+           "amount": 5000,
+           "currency": "AUD"
+          },
+          "service_credit": {
+           "amount": 5000,
+           "currency": "AUD"
+          }
+         },
+         {
+          "can_terminate": true,
+          "hours": 168,
+          "length": "7 days",
+          "lines": [
+           "Service credit: 35% before the 25% cap.",
+           "The right to terminate has arisen, because the disruption lasted 7 days and the limit is 3 days."
+          ],
+          "owed": {
+           "amount": 25000,
+           "currency": "AUD"
+          },
+          "service_credit": {
+           "amount": 25000,
+           "currency": "AUD"
+          }
+         },
+         {
+          "can_terminate": true,
+          "hours": 720,
+          "length": "30 days",
+          "lines": [
+           "Service credit: 150% before the 25% cap.",
+           "The right to terminate has arisen, because the disruption lasted 30 days and the limit is 3 days."
+          ],
+          "owed": {
+           "amount": 25000,
+           "currency": "AUD"
+          },
+          "service_credit": {
+           "amount": 25000,
+           "currency": "AUD"
+          }
+         }
+        ],
+        "supplier": "Example Cloud"
+       }
+      ],
+      "totals": [
+       {
+        "can_terminate": [],
+        "hours": 24,
+        "length": "24 hours",
+        "owed": [
+         {
+          "amount": 5000,
+          "currency": "AUD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [
+         "Example Cloud"
+        ],
+        "hours": 168,
+        "length": "7 days",
+        "owed": [
+         {
+          "amount": 25000,
+          "currency": "AUD"
+         }
+        ]
+       },
+       {
+        "can_terminate": [
+         "Example Cloud"
+        ],
+        "hours": 720,
+        "length": "30 days",
+        "owed": [
+         {
+          "amount": 25000,
+          "currency": "AUD"
+         }
+        ]
+       }
+      ],
+      "verdict": "Non-compliant"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 288,
+     "timestamp": "2026-12-25T01:54:15.338578648Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x78d250122c1b4344f35eaf2bdd4d26a58193562b157a07d9da11cddcdf0aed7f",
+   "kind": "direct_result",
+   "signal": {
+    "id": "1ba1307c-9499-45c0-a00f-6774a9ed2f2a",
+    "signal_hash": "0x78d250122c1b4344f35eaf2bdd4d26a58193562b157a07d9da11cddcdf0aed7f",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-invoice-match",
+    "subnet_id": "7044",
+    "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+    "result_id": "da58fc1c-5cf0-44dd-b6d7-e6dfb0308717",
+    "created_at": "2026-12-25T01:54:17.042017Z"
+   },
+   "payload": {
+    "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+    "miner_slug": "sensei-invoice-match",
+    "subnet_id": "7044",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 7044 \u2192 {\"method\":\"POST\",\"endpoint\":\"/invoice-match\",\"payload\":{\"ledger\":\"{\\\"invoice\\\": \\\"Invoice: 40 desks at $125, total $5,000.\\\", \\\"ledger\\\": \\\"PO: 40 desks at $120. Receipt: 40 desks received.\\\"}\"}}",
+    "response": {
+     "as_of": "2026-12-25T01:54:16Z",
+     "confidence": 0.9,
+     "discrepancies": [
+      {
+       "amount": 200,
+       "detail": "Desks: unit price $125.00 invoiced against $120.00 ordered.",
+       "item": "Desks",
+       "type": "unit_price"
+      }
+     ],
+     "discrepancy": "Desks: unit price $125.00 invoiced against $120.00 ordered",
+     "explanation": "The documents do not reconcile. 1 mismatch: Desks: unit price $125.00 invoiced against $120.00 ordered. Overbilled before tax: $200.00.",
+     "matched": [
+      "Desks: quantity 40 matches the purchase order.",
+      "Desks: quantity 40 matches the receipt."
+     ],
+     "miner": "invoice-match/1.0",
+     "missing": [],
+     "overbilled": 200,
+     "reconciled": false,
+     "verdict": "Not reconciled"
+    },
+    "timestamp": "2026-12-25T01:54:17.038005902Z"
+   },
+   "result": {
+    "id": "da58fc1c-5cf0-44dd-b6d7-e6dfb0308717",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T01:54:17.038148Z",
+    "signal_hash": "0x78d250122c1b4344f35eaf2bdd4d26a58193562b157a07d9da11cddcdf0aed7f",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "a34e03caf5e5979e9c343410b16f4824bf54436971d44ff2fd3545adcabe89ea",
+     "text": "[direct] 7044 \u2192 {\"method\":\"POST\",\"endpoint\":\"/invoice-match\",\"payload\":{\"ledger\":\"{\\\"invoice\\\": \\\"Invoice: 40 desks at $125, total $5,000.\\\", \\\"ledger\\\": \\\"PO: 40 desks at $120. Receipt: 40 desks received.\\\"}\"}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7044",
+     "subnet_name": "Sensei Invoice Match",
+     "miner_slug": "sensei-invoice-match",
+     "reasoning": "user-directed",
+     "intent": "INVOICE_LEDGER_RECONCILE_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "as_of": "2026-12-25T01:54:16Z",
+      "confidence": 0.9,
+      "discrepancies": [
+       {
+        "amount": 200,
+        "detail": "Desks: unit price $125.00 invoiced against $120.00 ordered.",
+        "item": "Desks",
+        "type": "unit_price"
+       }
+      ],
+      "discrepancy": "Desks: unit price $125.00 invoiced against $120.00 ordered",
+      "explanation": "The documents do not reconcile. 1 mismatch: Desks: unit price $125.00 invoiced against $120.00 ordered. Overbilled before tax: $200.00.",
+      "matched": [
+       "Desks: quantity 40 matches the purchase order.",
+       "Desks: quantity 40 matches the receipt."
+      ],
+      "miner": "invoice-match/1.0",
+      "missing": [],
+      "overbilled": 200,
+      "reconciled": false,
+      "verdict": "Not reconciled"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 1015,
+     "timestamp": "2026-12-25T01:54:17.038005902Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x43ebaa3ccbd4221c696fc6b5ef8d0bea0db9f1e179709e214a301f7774182991",
+   "kind": "direct_result",
+   "signal": {
+    "id": "7423f428-4793-48ea-8613-e6ff7be3b157",
+    "signal_hash": "0x43ebaa3ccbd4221c696fc6b5ef8d0bea0db9f1e179709e214a301f7774182991",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-server-uptime",
+    "subnet_id": "7074",
+    "intent_id": "SERVER_UPTIME_MONITOR_GENERAL",
+    "result_id": "6a0a470d-4713-4b94-b5ab-9dac6a6bd0ec",
+    "created_at": "2026-12-25T01:54:57.518718Z"
+   },
+   "payload": {
+    "intent_id": "SERVER_UPTIME_MONITOR_GENERAL",
+    "miner_slug": "sensei-server-uptime",
+    "subnet_id": "7074",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "Is https://www.wikipedia.org up right now?",
+    "response": {
+     "answer": "www.wikipedia.org is up: 3 of 3 requests answered normally, HTTP 200, 104 ms in total. Checked from London at 2026-12-25T01:54:57Z; this is one moment, not a history.",
+     "as_of": "2026-12-25T01:54:57Z",
+     "certificate_days_left": 68,
+     "checked_at": "2026-12-25T01:54:57Z",
+     "checked_from": "London, UK",
+     "confidence": 0.95,
+     "engine": "uptime",
+     "error": null,
+     "is_up": true,
+     "miner": "server-uptime/1.0",
+     "missing": [],
+     "probes": 3,
+     "probes_ok": 3,
+     "response_ms": 104,
+     "status_code": 200,
+     "timings_ms": {
+      "connect": 7,
+      "dns": 1,
+      "first_byte": 15,
+      "tls": 81
+     },
+     "url": "https://www.wikipedia.org/",
+     "verdict": "Up"
+    },
+    "timestamp": "2026-12-25T01:54:57.512261172Z"
+   },
+   "result": {
+    "id": "6a0a470d-4713-4b94-b5ab-9dac6a6bd0ec",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T01:54:57.512635Z",
+    "signal_hash": "0x43ebaa3ccbd4221c696fc6b5ef8d0bea0db9f1e179709e214a301f7774182991",
+    "routing_mode": "auto",
+    "question": {
+     "hash": "2812d05bb15e251793ec435a603a49b1221aeb0fb31b13b483d59343f63f5555",
+     "text": "Is https://www.wikipedia.org up right now?",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7074",
+     "subnet_name": "Sensei Server Uptime Check",
+     "miner_slug": "sensei-server-uptime",
+     "reasoning": "Intent: miner sensei-server-uptime given by the caller\nMiner: request built from the miner's intent_mapping",
+     "intent": "SERVER_UPTIME_MONITOR_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "www.wikipedia.org is up: 3 of 3 requests answered normally, HTTP 200, 104 ms in total. Checked from London at 2026-12-25T01:54:57Z; this is one moment, not a history.",
+      "as_of": "2026-12-25T01:54:57Z",
+      "certificate_days_left": 68,
+      "checked_at": "2026-12-25T01:54:57Z",
+      "checked_from": "London, UK",
+      "confidence": 0.95,
+      "engine": "uptime",
+      "error": null,
+      "is_up": true,
+      "miner": "server-uptime/1.0",
+      "missing": [],
+      "probes": 3,
+      "probes_ok": 3,
+      "response_ms": 104,
+      "status_code": 200,
+      "timings_ms": {
+       "connect": 7,
+       "dns": 1,
+       "first_byte": 15,
+       "tls": 81
+      },
+      "url": "https://www.wikipedia.org/",
+      "verdict": "Up"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 1170,
+     "timestamp": "2026-12-25T01:54:57.512261172Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x62d0b9d2e30dde95b97d09f23a81b92df420c43a50293fe0eb6cd0d0dc4b5710",
+   "kind": "direct_result",
+   "signal": {
+    "id": "30be6265-304f-4396-a93e-2f6617e620c5",
+    "signal_hash": "0x62d0b9d2e30dde95b97d09f23a81b92df420c43a50293fe0eb6cd0d0dc4b5710",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-return-policy",
+    "subnet_id": "7069",
+    "intent_id": "RETURN_POLICY_VERIFY_GENERAL",
+    "result_id": "cc743bd3-df27-4a1c-89e1-b38cd05bdea8",
+    "created_at": "2026-12-25T02:07:44.130584Z"
+   },
+   "payload": {
+    "intent_id": "RETURN_POLICY_VERIFY_GENERAL",
+    "miner_slug": "sensei-return-policy",
+    "subnet_id": "7069",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 7069 \u2192 {\"method\":\"POST\",\"endpoint\":\"/return-policy\",\"payload\":{\"question\":\"A shop accepts returns within 30 days of delivery with the receipt. My order was delivered on 1 December 2026. What is the last day I can return it?\",\"retailer\":\"Example Shop\"}}",
+    "response": {
+     "answer": "It was delivered on 1 December 2026, so the last day to return it is 31 December 2026. On 25 December 2026 it is in time, with 6 days to spare.",
+     "as_of": "2026-12-25T02:07:43Z",
+     "conditions": [
+      "A shop accepts returns within 30 days of delivery with the receipt."
+     ],
+     "confidence": 0.9,
+     "engine": "returns",
+     "miner": "return-policy/1.0",
+     "missing": [],
+     "region": null,
+     "restocking_fee": null,
+     "retailer": null,
+     "return_by": "2026-12-31",
+     "return_window_days": 30,
+     "returnable": true,
+     "sources": [
+      "the policy in the request"
+     ],
+     "verdict": "Returnable",
+     "verified": true
+    },
+    "timestamp": "2026-12-25T02:07:44.124645803Z"
+   },
+   "result": {
+    "id": "cc743bd3-df27-4a1c-89e1-b38cd05bdea8",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T02:07:44.124957Z",
+    "signal_hash": "0x62d0b9d2e30dde95b97d09f23a81b92df420c43a50293fe0eb6cd0d0dc4b5710",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "644bde9de5ddf4f1ebb1959d9062b9d82f0565e66b48fd7d33ecb918ff5ca8b2",
+     "text": "[direct] 7069 \u2192 {\"method\":\"POST\",\"endpoint\":\"/return-policy\",\"payload\":{\"question\":\"A shop accepts returns within 30 days of delivery with the receipt. My order was delivered on 1 December 2026. What is the last day I can return it?\",\"retailer\":\"Example Shop\"}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7069",
+     "subnet_name": "Sensei Return Policy Check",
+     "miner_slug": "sensei-return-policy",
+     "reasoning": "user-directed",
+     "intent": "RETURN_POLICY_VERIFY_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "It was delivered on 1 December 2026, so the last day to return it is 31 December 2026. On 25 December 2026 it is in time, with 6 days to spare.",
+      "as_of": "2026-12-25T02:07:43Z",
+      "conditions": [
+       "A shop accepts returns within 30 days of delivery with the receipt."
+      ],
+      "confidence": 0.9,
+      "engine": "returns",
+      "miner": "return-policy/1.0",
+      "missing": [],
+      "region": null,
+      "restocking_fee": null,
+      "retailer": null,
+      "return_by": "2026-12-31",
+      "return_window_days": 30,
+      "returnable": true,
+      "sources": [
+       "the policy in the request"
+      ],
+      "verdict": "Returnable",
+      "verified": true
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 1013,
+     "timestamp": "2026-12-25T02:07:44.124645803Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  },
+  {
+   "signal_hash": "0x0f1d008731926261d9882aad7a80e001e1b79f8fa2d001aa16d326da9cf4de5c",
+   "kind": "direct_result",
+   "signal": {
+    "id": "ab357c46-ec1d-42af-bf2e-c4736cd60880",
+    "signal_hash": "0x0f1d008731926261d9882aad7a80e001e1b79f8fa2d001aa16d326da9cf4de5c",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-delivery-window",
+    "subnet_id": "7070",
+    "intent_id": "DELIVERY_WINDOW_VERIFY_GENERAL",
+    "result_id": "29bd0bbe-fb36-4d95-8b8f-e07798caf3d4",
+    "created_at": "2026-12-25T02:07:45.697701Z"
+   },
+   "payload": {
+    "intent_id": "DELIVERY_WINDOW_VERIFY_GENERAL",
+    "miner_slug": "sensei-delivery-window",
+    "subnet_id": "7070",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 7070 \u2192 {\"method\":\"POST\",\"endpoint\":\"/delivery-window\",\"payload\":{\"carrier\":\"Example Post\",\"question\":\"The carrier says 3 to 5 business days. The parcel was sent on Thursday 10 December 2026. What is the latest delivery day?\",\"route\":\"Sydney to Melbourne\"}}",
+    "response": {
+     "answer": "The promise is 3 to 5 business days in transit. Sent on 10 December 2026, it was due between 15 December 2026 and 17 December 2026.",
+     "as_of": "2026-12-25T02:07:45Z",
+     "carrier": null,
+     "confidence": 0.85,
+     "day_type": "business day",
+     "deliver_by": "2026-12-17",
+     "engine": "delivery",
+     "is_estimate": true,
+     "miner": "delivery-window/1.0",
+     "missing": [],
+     "on_time": null,
+     "route": "Sydney to Melbourne",
+     "signature_required": null,
+     "sources": [
+      "the promise in the request"
+     ],
+     "transit_days_max": 5,
+     "transit_days_min": 3,
+     "verdict": "Window found"
+    },
+    "timestamp": "2026-12-25T02:07:45.693565807Z"
+   },
+   "result": {
+    "id": "29bd0bbe-fb36-4d95-8b8f-e07798caf3d4",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-25T02:07:45.693905Z",
+    "signal_hash": "0x0f1d008731926261d9882aad7a80e001e1b79f8fa2d001aa16d326da9cf4de5c",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "7e82a6bf4902f94f751acf3e600f27a2681d4f8b790759739fd34c6a891d29ed",
+     "text": "[direct] 7070 \u2192 {\"method\":\"POST\",\"endpoint\":\"/delivery-window\",\"payload\":{\"carrier\":\"Example Post\",\"question\":\"The carrier says 3 to 5 business days. The parcel was sent on Thursday 10 December 2026. What is the latest delivery day?\",\"route\":\"Sydney to Melbourne\"}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7070",
+     "subnet_name": "Sensei Delivery Window Check",
+     "miner_slug": "sensei-delivery-window",
+     "reasoning": "user-directed",
+     "intent": "DELIVERY_WINDOW_VERIFY_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "The promise is 3 to 5 business days in transit. Sent on 10 December 2026, it was due between 15 December 2026 and 17 December 2026.",
+      "as_of": "2026-12-25T02:07:45Z",
+      "carrier": null,
+      "confidence": 0.85,
+      "day_type": "business day",
+      "deliver_by": "2026-12-17",
+      "engine": "delivery",
+      "is_estimate": true,
+      "miner": "delivery-window/1.0",
+      "missing": [],
+      "on_time": null,
+      "route": "Sydney to Melbourne",
+      "signature_required": null,
+      "sources": [
+       "the promise in the request"
+      ],
+      "transit_days_max": 5,
+      "transit_days_min": 3,
+      "verdict": "Window found"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 857,
+     "timestamp": "2026-12-25T02:07:45.693565807Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  }
+ ]
+}
