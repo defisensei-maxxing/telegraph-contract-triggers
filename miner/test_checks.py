@@ -175,4 +175,22 @@ expect("minimum fee applies", check_fare("Cancellation fee 20% of the fare, at l
 expect("percent above minimum", check_fare("Cancellation fee 20% of the fare, at least 40. Fare 300. What is kept?", T), refund=lambda x: x["amount"] == 240)
 expect("terse rules", check_fare("Check this fare: 0 checked bags, no changes, $0 refund.", T), refundable=X, changes_allowed=False, answer=lambda a: "No checked bag" in a)
 
+# messages with risky files, reply addresses and names we do not hold; saved DNS responses; what a DMARC tag does
+expect("unknown brand, free reply address and archive", mailq("A message to a teacher shows display name 'Grant Office', sender 'info@grant-office-news.net', SPF/DKIM pass. It offers an exclusive award but requires downloading an attachment titled 'form.zip'. The Reply-To is 'grants@gmail.com'. Grade it."), verdict="Phishing", domain="grant-office-news.net", answer=lambda a: "SPF and DKIM passing" in a and "gmail.com, a free mail service" in a)
+expect("sender domain only", mailq("Evaluate the email: Sender domain 'dhl-parcel-fee.com', Subject 'Urgent: pay the fee', attachment 'Label.img'."), verdict="Phishing", impersonates="dhl", answer=lambda a: "disc image" in a)
+expect("plain message with DMARC pass", mailq("An email from 'Example Shop' <news@example.com> shows SPF pass, DKIM pass, DMARC pass. Is this genuine?"), verdict="Authenticated")
+expect("asks for money, fully authenticated", mailq("An email from 'Example Ltd' <accounts@example.com> shows SPF pass, DKIM pass, DMARC pass. It asks me to download an invoice and pay by transfer. Is this genuine?"), verdict="Suspicious")
+expect("saved response", live.check_email('Read the saved TXT lookup of 2026-11-02 for nothing.example: {"Status":3,"TC":false,"Question":[{"name":"nothing.example.","type":16}]}'), verdict="Lookup failed", record_type="TXT", dns_status="NXDOMAIN", answer=lambda a: "did not exist in DNS at that moment" in a)
+expect("monitoring only", mail("Does a.com's DMARC record enforce anything or only monitor? Name the tag.", ["v=spf1 -all"], ["v=DMARC1; p=none; rua=mailto:x@a.com"]), dmarc_policy="none", answer=lambda a: a.startswith("a.com's DMARC record only monitors: its p=none tag"))
+expect("what receivers are asked", mail("What does the DMARC record of a.com ask receivers to do with mail that fails?", ["v=spf1 -all"], ["v=DMARC1; p=quarantine; pct=50"]), answer=lambda a: "sending it to spam" in a and "only 50%" in a)
+# fares: missed trains, advance purchase, fees for several people, bag costs
+expect("booked train only", check_fare("The ticket states 'Valid only for the booked train'. The passenger missed it by 5 minutes. Can they take the next one?", T), verdict="Not allowed", answer=lambda a: a.startswith("No."))
+expect("too late to book", check_fare("Can this fare be booked 3 days before the flight?\nfare: TICKETS MUST BE PURCHASED AT LEAST 7 DAYS BEFORE DEPARTURE", T), verdict="Not allowed", answer=lambda a: "4 days too late" in a)
+expect("in time to book", check_fare("Can this fare be booked 10 days before the flight?\nfare: TICKETS MUST BE PURCHASED AT LEAST 7 DAYS BEFORE DEPARTURE", T), verdict="Allowed")
+expect("fee for each person and flight", check_fare("The change fee is 40 euros per passenger and per flight. Three passengers move both their outward and return flights, with no difference in fare. What is the total?", T), change_fee=40.0, answer=lambda a: a.startswith("EUR 240 in total"))
+expect("fee for each person", check_fare("The change fee is GBP 25 per passenger. Two passengers change. What is the total?", T), answer=lambda a: a.startswith("GBP 50 in total"))
+expect("two bags, round trip", check_fare("American Airlines Main Cabin, domestic round trip Dallas-Miami, no airline card or status. What do two checked bags cost?", T), answer=lambda a: a.startswith("USD 220 in all"))
+expect("bags with a card", check_fare("Delta Main ticket, domestic round trip, I hold a Delta Amex card. What do two checked bags cost?", T), verdict="Unclear")
+expect("24-hour rule leads", check_fare("Under the US DOT 24-hour rule, a non-refundable ticket bought from the airline 12 days before departure is cancelled 3 hours after purchase. Is a refund due?", T), refundable=True, answer=lambda a: a.startswith("Yes, a full refund is due."))
+
 print(f"{n - bad}/{n} passed"); sys.exit(bool(bad))

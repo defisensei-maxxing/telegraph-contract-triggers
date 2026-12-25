@@ -170,47 +170,89 @@ def spf_lookups(rec, depth=0, seen=None):
 SELECTORS = ["google", "selector1", "selector2", "default", "k1", "k2", "s1", "s2", "dkim", "mail", "smtp", "mxvault", "zoho", "protonmail", "fm1"]
 
 BRANDS = {"instagram": ["instagram.com", "mail.instagram.com"], "facebook": ["facebook.com", "facebookmail.com"], "microsoft": ["microsoft.com", "office.com", "outlook.com"], "office 365": ["microsoft.com", "office.com"], "google": ["google.com"], "gmail": ["google.com"], "apple": ["apple.com"], "icloud": ["apple.com", "icloud.com"], "paypal": ["paypal.com"], "amazon": ["amazon.com", "amazon.co.uk"], "netflix": ["netflix.com"],
-          "linkedin": ["linkedin.com"], "docusign": ["docusign.com", "docusign.net"], "dropbox": ["dropbox.com", "dropboxmail.com"], "github": ["github.com"], "whatsapp": ["whatsapp.com"], "coinbase": ["coinbase.com"], "binance": ["binance.com"], "chase": ["chase.com"], "wells fargo": ["wellsfargo.com"], "dhl": ["dhl.com"], "fedex": ["fedex.com"], "ups": ["ups.com"], "usps": ["usps.com"], "hsbc": ["hsbc.com", "hsbc.co.uk"], "barclays": ["barclays.co.uk", "barclays.com"]}
-LURE = [(r"log ?in|sign ?in|password|credential", "asks for a sign-in"), (r"confirm your identity|verify your (?:identity|account)", "asks to confirm an identity"), (r"download|attachment|open the", "asks to open or download something"), (r"wire|payment|invoice|gift cards?|bank details|transfer", "asks for money or payment details"),
+          "linkedin": ["linkedin.com"], "docusign": ["docusign.com", "docusign.net"], "dropbox": ["dropbox.com", "dropboxmail.com"], "github": ["github.com"], "whatsapp": ["whatsapp.com"], "coinbase": ["coinbase.com"], "binance": ["binance.com"], "chase": ["chase.com"], "wells fargo": ["wellsfargo.com"], "dhl": ["dhl.com"], "fedex": ["fedex.com"], "ups": ["ups.com"], "usps": ["usps.com"], "hsbc": ["hsbc.com", "hsbc.co.uk"], "barclays": ["barclays.co.uk", "barclays.com"],
+          "square": ["squareup.com", "square.com"], "stripe": ["stripe.com"], "saudia": ["saudia.com"], "emirates": ["emirates.com", "emirates.email"], "qatar airways": ["qatarairways.com", "qatarairways.com.qa"], "british airways": ["ba.com", "britishairways.com"], "delta air lines": ["delta.com"], "lufthansa": ["lufthansa.com"], "qantas": ["qantas.com", "qantas.com.au"],
+          "adobe": ["adobe.com"], "zoom": ["zoom.us", "zoom.com"], "slack": ["slack.com"], "spotify": ["spotify.com"], "ebay": ["ebay.com", "ebay.co.uk"], "shopify": ["shopify.com"], "steam": ["steampowered.com"], "booking.com": ["booking.com"], "airbnb": ["airbnb.com"], "citibank": ["citi.com", "citibank.com"], "bank of america": ["bankofamerica.com", "bofa.com"], "american express": ["americanexpress.com", "aexp.com"], "revolut": ["revolut.com"], "royal mail": ["royalmail.com"], "salesforce": ["salesforce.com"], "okta": ["okta.com"], "atlassian": ["atlassian.com"]}
+RISKY = {"iso": "a disc image, which can carry a hidden program past the usual download warnings", "img": "a disc image, which can carry a hidden program past the usual download warnings", "exe": "a program", "scr": "a program", "msi": "an installer", "js": "a script", "vbs": "a script", "hta": "a script", "bat": "a script", "ps1": "a script", "lnk": "a shortcut that can run commands", "html": "a web page, often a fake sign-in form", "htm": "a web page, often a fake sign-in form", "zip": "an archive, which hides what is inside from mail filters", "rar": "an archive, which hides what is inside from mail filters", "7z": "an archive, which hides what is inside from mail filters", "docm": "a document with macros", "xlsm": "a workbook with macros"}
+FREE = r"(?i)^(?:gmail|googlemail|outlook|hotmail|live|yahoo|ymail|proton(?:mail)?|aol|gmx|icloud|mail|yandex|tutanota)\.\w+(?:\.\w+)?$"
+LURE = [(r"log ?in|sign ?in|password|credential", "asks for a sign-in"), (r"confirm your identity|verify your (?:identity|account)|account verification", "asks to confirm an identity"), (r"download|attachment|open the", "asks to open or download something"), (r"wire|payment|invoice|gift cards?|bank details|transfer|credit card|card (?:number|details)", "asks for money or payment details"), (r"voucher|prize|reward|discount|exclusive|winner|refund due", "offers something to tempt the reader"),
         (r"urgent|immediately|avoid (?:deletion|suspension|closure)|flagged|suspend\w*|within \d+ hours|quota|maintain service", "presses for quick action")]
 
 def triage(text):
     """Is a described message genuine? Reads the sender's domain, the name shown and the SPF, DKIM and DMARC results. None if no message is described."""
-    t = re.sub(r"\s+", " ", text); frm = re.search(rf"(?i)[\w.+-]+@({HOST})", t)
+    t = re.sub(r"\s+", " ", text); frm = re.search(rf"(?i)[\w.+-]+@({HOST})", re.sub(r"(?i)\b(?:reply-?to|return-?path)\b[^@]{{0,30}}[\w.+-]+@\S+".replace("{{", "{").replace("}}", "}"), " ", t)) or re.search(rf"(?i)\bsender(?:'s)?(?: domain| address)?(?: is|:)? ?['\"“]?({HOST})", t)
     res = {m.group(1).lower(): m.group(2).lower() for m in re.finditer(r"(?i)\b(spf|dkim|dmarc)\b\s*(?:=|:|is |was |shows? |result |check )?\s*\(?(pass|fail|softfail|none|neutral)\w*", t)}
-    for m in re.finditer(r"(?i)\b(spf|dkim|dmarc)(?:,? (?:and|&) |, )(spf|dkim|dmarc)(?:,? and (dmarc))? (?:both |all )?(?:are |is )?(pass|fail)\w*", t):
+    for m in re.finditer(r"(?i)\b(spf|dkim|dmarc)(?:,? (?:and|&) |, |/)(spf|dkim|dmarc)(?:(?:,? and |/)(dmarc))? (?:both |all )?(?:are |is )?(pass|fail)\w*", t):
         for k in m.groups()[:3]:
             if k: res[k.lower()] = m.group(4).lower()
-    if not frm or not re.search(r"(?i)\b(?:e-?mail|message|sender|display name|from)\b", t) or not (re.search(r"(?i)display name|the body|says|asks you|link points|claims to be|pretend|is this (?:a )?(?:spoof|phish|legit|genuine|real|scam)|threat|suspicious|lookalike|receives an e?-?mail", t)): return None
+    if not frm or not re.search(r"(?i)\b(?:e-?mail|message|sender|display name|from)\b", t) or not (re.search(r"(?i)display name|the body|says|asks you|link points|claims to be|pretend|is this (?:a )?(?:spoof|phish|legit|genuine|real|scam)|threat|suspicious|lookalike|receives an e?-?mail|\battachment\b|\bsubject\b|(?:should|can) (?:the |i |we |they )?(?:\w+ )?trust this", t)): return None
     dom = frm.group(1).lower(); shown = " ".join(re.findall(r"(?i)display name (?:is |of |reads |shows )?['\"“]([^'\"”]{2,60})|from:? ['\"“]([^'\"”@]{2,60})['\"”]", t) and [x for m in re.findall(r"(?i)display name (?:is |of |reads |shows )?['\"“]([^'\"”]{2,60})|from:? ['\"“]([^'\"”@]{2,60})['\"”]", t) for x in m if x])
     real = lambda ds: any(dom == d or dom.endswith("." + d) for d in ds)
     flat = re.sub(r"[^a-z0-9]", "", dom.rsplit(".", 1)[0].replace("0", "o").replace("1", "l")); brand = next((b for b in BRANDS if re.search(rf"(?i)\b{b}\b", shown) or b.replace(" ", "") in flat), None)
     said = re.search(rf"(?i)\breal\b[^.]{{0,60}}?(?:from|is|use)\s+['\"“]?({HOST})", t); owners = [said.group(1).lower()] if said else BRANDS.get(brand, []); fake = bool(owners) and not real(owners) or bool(re.search(r"(?i)\blookalike|look-alike", t)) and not real(owners)
     lures = [w for r, w in LURE if re.search(rf"(?i)\b(?:{r})\b", t)]; bad = [k.upper() for k in ("spf", "dkim", "dmarc") if res.get(k) in ("fail", "softfail")]; ok = [k.upper() for k in ("spf", "dkim", "dmarc") if res.get(k) == "pass"]
     links = [h for h in hosts(re.sub(r"[\w.+-]+@\S+", " ", t)) if h != dom and not (owners and any(h == o or h.endswith("." + o) for o in owners))]
-    why = []; who = (brand or "the brand").title() if brand else "the organisation it names"
+    files = list(dict.fromkeys(m.group(1).lower() for m in re.finditer(rf"(?i)[\w-]+\.({'|'.join(RISKY)})\b(?![\w./-])", t) if not re.search(rf"(?i)https?://\S*$", t[:m.start()])))
+    reply = re.search(rf"(?i)\breply-?to\b[^@]{{0,30}}[\w.+-]+@({HOST})", t); reply = reply.group(1).lower() if reply and reply.group(1).lower() != dom and not dom.endswith("." + reply.group(1).lower()) else None
+    extra = []
+    if files: extra.append(f"the attachment is a .{files[0]} file, {RISKY[files[0]]}")
+    if reply: extra.append(f"replies go to {reply}, " + ("a free mail service, " if re.search(FREE, reply) else "") + f"not to {dom}")
+    why = []; who = {"paypal": "PayPal", "linkedin": "LinkedIn", "github": "GitHub", "docusign": "DocuSign", "whatsapp": "WhatsApp", "dhl": "DHL", "ups": "UPS", "usps": "USPS", "hsbc": "HSBC", "ebay": "eBay", "fedex": "FedEx"}.get(brand, (brand or "").title()) if brand else "the organisation it names"
     if fake:
         why.append(f"{dom} is not {who}'s domain" + (f" ({owners[0]})" if owners else "") + ", it only contains the name")
         if ok: why.append(f"{' and '.join(ok)} passing proves only that the mail was sent with the approval of whoever controls {dom}, not that {who} sent it")
-        if lures: why.append("the message " + " and ".join(lures[:3]))
+        if lures or extra: why.append("; ".join(extra + ["the message " + " and ".join(lures[:3])] * bool(lures)))
+        else: why.append("")
         exact = f" It is a lookalike domain with a borrowed display name, which is impersonation, rather than forgery of {owners[0] if owners else 'the real domain'} itself."
         v, act, conf = "Phishing", f"Treat it as phishing. Do not click, reply or sign in. Report it, block {dom}, and open {who}'s site or app yourself to check the account. If anyone entered a password, change it and turn on two-step sign-in.", 0.95
-        a = f"Treat this as phishing: {why[0]}." + (f" {why[1][0].upper() + why[1][1:]}." if len(why) > 1 else "") + (f" Also, {why[2]}." if len(why) > 2 else "") + exact + " " + act.split(". ", 1)[1]
+        why = [x for x in why if x]; a = f"High risk, not to be trusted. Treat this as phishing: {why[0]}." + "".join(f" {x[0].upper() + x[1:]}." for x in why[1:]) + exact + " " + act.split(". ", 1)[1]
     elif bad:
         dm = res.get("dmarc") in ("fail",)
         a = f"Treat this as {'probably spoofed' if dm else 'suspicious'}: high risk until checked. The address shows {dom}, but {' and '.join(bad)} failed" + (f", so the mail is not proven to come from {dom}" if dm else "") + "."
         if ok and dm: a += f" {' and '.join(ok)} passing does not rescue it: with DMARC failing, the domain that passed does not match the one shown in From, or the check would have succeeded." if "SPF" in ok else ""
         a += " A display name, address or link that looks right can be forged, so a match is not proof." + (f" The message also {' and '.join(lures[:2])}." if lures else "") + f" Forwarding or a faulty mail set-up can cause the same result, so it is not certain. Do not open the file or link; go to {dom} by typing the address, or call the number on your card or contract, and report the message."
         v, conf = "Suspicious", 0.9; act = "Do not open it; verify by a known channel and report it."
+    elif not real(owners) and (extra or len(lures) > 1 or lures and "DMARC" not in ok):
+        high = bool(extra) or len(lures) > 1 and "DMARC" not in ok
+        a = f"{'High' if high else 'Medium'} risk: treat this as likely phishing. " + "; ".join(extra + ["the message " + " and ".join(lures[:3])] * bool(lures)).capitalize().replace("reply-to", "Reply-To") + "."
+        a += (f" {' and '.join(ok)} passing proves only that whoever controls {dom} approved the mail. It says nothing about whether that owner is honest or is who the display name says." if ok else f" No SPF, DKIM or DMARC result is given, so nothing shows that the mail really came from {dom}.")
+        a += " Do not open the file, use the link or reply. Contact the organisation through an address you find yourself, and report the message. The text alone cannot prove intent."
+        v, conf, act = "Phishing" if high else "Suspicious", 0.85, "Do not open, click or reply; check with the organisation by a channel you already know, and report it."
     elif ok and "DMARC" in ok:
         a = f"The mail is authenticated as coming from {dom}: {' and '.join(ok)} passed." + (f" That is {who}'s own domain." if owners else " That shows the domain is genuine, not that its owner can be trusted.") + (f" The message {' and '.join(lures[:2])}, so still open the site yourself instead of using its link." if lures else ""); v, conf, act = "Authenticated", 0.8, "Check the domain is the one you expect."
     else: return None
     r = _mail(v, dom, None, {"message_results": res or None, "impersonates": brand if fake else None, "real_domains": owners or None}, a, conf); r["sources"] = ["the message described in the request"]; r["action"] = act; return r
 
+def supplied_dns(text):
+    """A saved DNS response pasted into the request is read as it stands. None if there is none."""
+    i = text.find('{"Status"')
+    if i < 0: i = next((m.start() for m in re.finditer(r'\{\s*"(?:Status|status|TC|Question|Answer)"', text)), -1)
+    if i < 0: return None
+    try: d, _ = json.JSONDecoder().raw_decode(text[i:])
+    except ValueError: return None
+    if not isinstance(d, dict) or type(d.get("Status")) is not int: return None
+    st = d["Status"]; q = (d.get("Question") or [{}])[0]; q = q if isinstance(q, dict) else {}; name = str(q.get("name") or (hosts(text) or [""])[0]).rstrip(".").lower(); kinds = {v: k for k, v in TYPES.items()}; kind = kinds.get(q.get("type"), f"type {q.get('type')}")
+    vals = [str(a.get("data")) for a in d.get("Answer") or [] if isinstance(a, dict)]; at = re.search(r"\b\d{4}-\d\d-\d\d(?:T[\d:.]+(?:Z|[+-]\d\d:\d\d)?)?", text[:i])
+    a = f"The saved {kind} lookup for {name}" + (f", captured {at.group(0)}," if at else "") + f" {'succeeded' if st == 0 else 'failed'}: DNS status {st} ({RCODE.get(st, 'other')})"
+    a += ", which means the name did not exist in DNS at that moment, so it had no " + kind + " record and no SPF policy there" if st == 3 else ", which means the server could not complete the lookup, so nothing is shown about the record" if st else ""
+    a += "." + (" Answers: " + "; ".join(v[:200] for v in vals[:8]) + "." if vals else " The excerpt lists no answer records." if "Answer" in d or st == 0 else "")
+    if d.get("TC") is False: a += " TC is false, so the response was not cut short."
+    elif d.get("TC"): a += " TC is true, so the response was cut short and may be incomplete."
+    r = _mail("Lookup succeeded" if st == 0 else "Lookup failed", name, st, {"record_type": kind, "records": vals[:20]}, a + " This describes the saved response only, not the domain today.", 0.95); r["sources"] = ["the DNS response in the request"]; return r
+
+def dmarc_line(r):
+    """What the DMARC record does, in the words of the tag that decides it."""
+    p, d = r.get("dmarc_policy"), r["domain"]; rec = r.get("dmarc") or ""
+    if not p: return f"{d} has no working DMARC record, so nothing is asked of receivers and nothing is enforced. "
+    does = {"none": "take no special action, so failing mail is delivered as usual and only reported", "quarantine": "treat failing mail as suspicious, usually by sending it to spam", "reject": "refuse failing mail outright"}.get(p, f"apply the policy {p}")
+    pct = re.search(r"(?i)\bpct\s*=\s*(\d+)", rec); sp = re.search(r"(?i)\bsp\s*=\s*(\w+)", rec); part = f" The pct tag applies this to only {pct.group(1)}% of failing mail." if pct and pct.group(1) != "100" else ""
+    return f"{d}'s DMARC record {'only monitors' if p == 'none' else 'is enforced'}: its p={p} tag asks receivers to {does}.{part}" + (f" Subdomains follow sp={sp.group(1)}." if sp else "") + f" Record: {rec} "
+
 def check_email(text):
-    x = triage(text)
+    x = supplied_dns(text) or triage(text)
     if x: return x
     r = _check_email(text); p = r.get("dmarc_policy")
+    if r["lookup_ok"] and re.search(r"(?i)\bdmarc\b", text) and re.search(r"(?i)enforc\w*|monitor\w*|ask\w* (?:of )?receivers|tell\w* receivers|do with (?:mail|messages|e-?mail)|mechanism|\btag\b", text): r["answer"] = dmarc_line(r) + r["answer"]; return r
     if r["lookup_ok"] and re.search(r"(?i)dmarc policy", text): r["answer"] = (f"The DMARC policy of {r['domain']} is {p}. " if p else f"{r['domain']} has no working DMARC policy. ") + r["answer"]
     return r
 

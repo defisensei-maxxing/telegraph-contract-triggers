@@ -30,6 +30,10 @@ FARES = [
  ("Qantas Flex (Australian domestic)", r"qantas", r"flex", True, None, ["Refund allowed, less a cancellation fee", "Changes and refunds allowed until 30 minutes before departure"], QF, "2026-12-23"),
  ("Qantas Business (Australian domestic)", r"qantas", r"business", True, None, ["Refund allowed, less a cancellation fee", "Changes and refunds allowed until 30 minutes before departure"], QF, "2026-12-23"),
 ]
+EX = "https://smart-ex.jp/en/faq/category/detail/?id=474"
+# standard checked-bag fees for one bag each way: (airline words, name, first, second, note, page, read)
+BAGS = [(r"delta", "Delta Main, US domestic", 45, 55, "each bag up to 50 lb", "https://www.delta.com/us/en/baggage/overview", "2026-12-24"),
+        (r"american(?: airlines)?", "American Main Cabin, US domestic", 50, 60, "USD 5 less for each bag if paid online", "https://www.aa.com/i18n/travel-info/baggage/checked-baggage-policy.jsp", "2026-12-24")]
 NOREF = r"(?i)\bnon-?refundable|(?:[$€£]|USD|EUR|GBP|AUD) ?0(?:\.00)? refund|refunds?:? (?:is |of )?(?:[$€£]|USD |EUR |GBP |AUD )0(?:\.00)?(?!\d|[.,]\d)|not refundable|no refunds?\b|refunds? (?:is |are )?(?:not (?:allowed|permitted|available|possible|given)|unavailable)|cannot be refunded|forfeit\w*"
 YESREF = r"(?i)(?<!non-)(?<!non)(?<!not )(?<!is it )(?<!it )\b(?:fully |partially )?refundable\b(?!\?)|refunds? (?:is |are )?(?:allowed|permitted|available|given)|(?:can|may) be refunded|refund(?:ed)? (?:less|minus|with|for a)|full refund"
 US = r"(?i)\bUS\b|\bU\.S\.|\bUSA\b|united states|american|\bdelta\b|\bunited\b|southwest|jetblue|alaska air|spirit|frontier|hawaiian air|\bDOT\b|new york|\bJFK\b|\bLAX\b|\bORD\b|chicago|dallas|atlanta|boston|seattle|san francisco|los angeles|miami"
@@ -40,9 +44,75 @@ def _amount(clause, fare):
     if p and fare: return fare[0], round(fare[1] * float(p.group(1)) / 100, 2)
     return None
 
+_DAY = "day"
+COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+def _n(w): return int(w) if w.isdigit() else COUNTS[w.lower()]
+NUM = r"(\d{1,2}|" + "|".join(COUNTS) + ")"
+
+def bag_cost(t):
+    """The total for checked bags on an airline whose fees are listed here, when nothing in the text changes them."""
+    if not re.search(r"(?i)\bbags?\b|baggage|luggage", t) or not re.search(r"(?i)cost|fee|charge|how much|total|price", t): return None
+    row = next((b for b in BAGS if re.search(rf"(?i)\b(?:{b[0]})\b", t)), None); k = re.search(rf"(?i)\b{NUM} (?:standard |checked |free )*(?:bags?|suitcases?)\b", t)
+    if not row or not k or not re.search(r"(?i)domestic|within the (?:us|united states)|atlanta|seattle|new york|chicago|dallas|denver|miami|boston", t) or re.search(r"(?i)\bbasic\b|first class|business class|comfort|overweight|oversized", t): return None
+    held = re.search(r"(?i)\b(?:no|without|not)\b[^.;]{0,25}(?:card|status|medallion|elite)", t)
+    if re.search(r"(?i)\b(?:amex|credit card|status|medallion|elite|military)\b", t) and not held: return None
+    c = _n(k.group(1)); ways = 2 if re.search(r"(?i)round[- ]?trip|return trip|each way|both ways", t) else 1
+    if c > 2: return None
+    one = row[2] + (row[3] if c == 2 else 0); total = one * ways
+    a = f"USD {total} in all: USD {row[2]} for the first bag" + (f" and USD {row[3]} for the second" if c == 2 else "") + f", USD {one} each way" + (f", so USD {total} for the round trip" if ways == 2 else "") + f". These are the standard fees for {row[1]} ({row[4]}), from the airline's page read on {row[6]}." + ("" if held else " An airline card or status can make a bag free.")
+    return _out(row[1], None, None, None, [f"First checked bag USD {row[2]}, second USD {row[3]}, each way"], [row[5]], "Rules found", a, 0.85, [], None)
+
+def booked_train(t):
+    """A ticket good only for the train or flight that was booked, and a passenger who missed it."""
+    rule = next((m for m in re.finditer(r"(?i)[^.;'\"“”]*(?:reserved (?:train|flight|service) only|no boarding|only valid (?:on|for) the (?:booked|reserved)|valid only (?:on|for) the (?:booked|reserved))[^.'\"“”]*", t)), None); hayatoku = re.search(r"(?i)hayato[kq]u?", t)
+    if not (rule or hayatoku) or not re.search(r"(?i)\bmiss(?:es|ed)?\b|\blate\b|another|next|later|earlier", t): return None
+    kind = "flight" if re.search(r"(?i)\bflight\b", t) and not hayatoku else "train"
+    a = f"No. This ticket is good only for the {kind} that was booked" + (f": the rule says \"{rule.group(0).strip()}\"" if rule else "") + f". It cannot be used on another {kind}, and that includes a non-reserved or unreserved seat. The passenger has to buy a new ticket at the normal fare."
+    src = ["the fare rules in the request"] if rule else []
+    if hayatoku: a += " JR's own page for Smart EX says the same: other products allow a non-reserved seat on a later train that day, but Hayatoku fares are excluded."; src.append(EX)
+    return _out("Smart EX Hayatoku" if hayatoku else None, None, "no", None, [rule.group(0).strip()] if rule else ["Valid only for the reserved train; Hayatoku fares cannot use non-reserved seats on a later train"], src, "Not allowed", a, 0.9, [], None)
+
+def advance_purchase(t):
+    """Is there still time to book under an advance purchase rule?"""
+    r = next((m for m in re.finditer(rf"(?i)[^.;\n]*?\bat least {NUM} (day|week|month)s? (?:before|prior to|in advance)[^.;\n]*", t) if re.search(r"(?i)ticket|reserv|book|purchas|issued", m.group(0))), None)
+    if not r: return None
+    need = _n(r.group(1)) * {"day": 1, "week": 7, "month": 30}[r.group(2).lower()]; rest = t[:r.start()] + " " + t[r.end():]
+    has = re.search(rf"(?i)\b{NUM} (day|week|month)s? (?:before|prior|ahead|in advance|out\b|from now)", rest)
+    if not has: return None
+    got = _n(has.group(1)) * {"day": 1, "week": 7, "month": 30}[has.group(2).lower()]; ok = got >= need
+    a = f"{'Yes' if ok else 'No'}. The fare must be ticketed at least {plural(need, 'day')} before departure, and {plural(got, 'day')} before is {'early enough' if ok else f'{plural(need - got, _DAY)} too late'}." + (" Seats at this fare must still be available." if ok else " A fare with a shorter advance purchase rule, or none, would be needed.")
+    return _out(None, None, None, None, [r.group(0).strip()], ["the fare rules in the request"], "Allowed" if ok else "Not allowed", a, 0.9, [], None)
+
+def multiplied(t):
+    """A fee charged per passenger and per flight, times the numbers given. None if the text gives no such fee or numbers."""
+    f = re.search(r"(?i)\b(change|cancellation|service|booking|bag\w*) (?:fee|charge|penalty)[^.;?]{0,20}?((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|[$€£₹])\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)? ?(?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD))([^.;?]{0,60})", t)
+    if not f or not re.search(r"(?i)\bper (?:passenger|person|traveller|traveler)|each (?:passenger|person)", f.group(3)): return None
+    who = re.search(rf"(?i)\b{NUM} (?:adult |adults and )?(?:passengers|people|travell?ers|persons|adults|of us)\b", t); per = bool(re.search(r"(?i)per (?:flight|segment|sector|leg|way|direction|journey)|each (?:flight|way|leg|sector)", f.group(3)))
+    if not who: return None
+    legs = 1
+    if per:
+        k = re.search(rf"(?i)\b{NUM} (?:flights|segments|sectors|legs)\b", t)
+        if k: legs = _n(k.group(1))
+        elif re.search(r"(?i)both (?:flights|ways|directions|legs)|(?:outward|outbound|going)[^.;]{0,40}(?:and|&)[^.;]{0,20}(?:return|inbound|back)", t): legs = 2
+        elif re.search(r"(?i)\b(?:one|single) (?:flight|way|leg)|only (?:the|their)", t): legs = 1
+        else: return None
+    c, x = money(f.group(2))[0]; n = _n(who.group(1)); total = round(x * n * legs, 2); diff = re.search(r"(?i)no (?:difference|change) in (?:the )?(?:fare|price)|same fare|no fare difference|without (?:a |any )?fare difference", t)
+    a = f"{fmt_money(c, total)} in total: {fmt_money(c, x)} x {n} passengers" + (f" x {legs} flights" if per else "") + "." + (" There is no fare difference to add." if diff else " Any fare difference is added to this.")
+    return _out(None, None, (c, x) if f.group(1).lower() == "change" else None, None, [re.sub(r"\s+", " ", f.group(0)).strip()], ["the fare rules in the request"], "Rules found", a, 0.9, [], None)
+
+def quoted_rule(t):
+    """The rule in the text that shares most words with the question. Used only when nothing else could be worked out."""
+    parts = sentences(t); ask = " ".join(p for p in parts if p.endswith("?")); rest = [re.sub(r"(?i)^fare:\s*", "", p) for p in parts if not p.endswith("?")]
+    words = lambda x: {w[:6] for w in re.findall(r"[a-z]{4,}", x.lower())} - {"fare", "ticket", "what", "does", "this", "with", "that", "under"}
+    best = max(rest, key=lambda p: len(words(p) & words(ask)), default=None)
+    if not ask or not best or not words(best) & words(ask) or not re.search(r"(?i)\bmust\b|not (?:allowed|permitted|valid)|only|permitted|allowed|required|minimum|maximum|at least|no later|valid", best): return None
+    return best.strip().rstrip(".")
+
 def check_fare(text, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     t = re.sub(r"[ \t]+", " ", currencies(text.replace("’", "'"))).strip(); lines, missing, rules, src = [], [], [], []
+    x = booked_train(t) or advance_purchase(t) or multiplied(t) or bag_cost(t)
+    if x: return x
     row = next((f for f in FARES if re.search(rf"(?i)\b(?:{f[1]})", t) and re.search(rf"(?i)\b(?:{f[2]})\b", t)), None)
     fm = next((m for m in re.finditer(r"(?i)(?:\b(?:fare|ticket|paid|price|booking|cost)\b[^.;,]{0,25}?)((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|\$|€|£|₹)\s?\d[\d,]*(?:\.\d+)?)|((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|\$|€|£|₹)\s?\d[\d,]*(?:\.\d+)?) (?!plus|and|or)(?:[\w-]+ ){0,2}(?:fare(?! difference)|ticket)\b", t) if not re.search(r"(?i)fee|charge|penalt|chang|cancel|refund|difference|new", t[m.start():m.end()] + t[m.end():m.end() + 5])), None)
     fare = money(fm.group(1) or fm.group(2))[0] if fm else None; bare = None
@@ -97,13 +167,15 @@ def check_fare(text, today=None):
         why = "The airline cancelled the flight" if cancelled else f"A delay of {delay} hours meets the {need}-hour limit for {'international' if intl else 'domestic'} flights"
         if cancelled or delay >= need: law = why + ", so under US rules a passenger who does not travel and turns down the alternatives is due a refund, even on a non-refundable ticket."
         else: lines.append(f"A {delay}-hour delay is under the US limit of {need} hours for a refund.")
-    if law: src = src + [DOT]; lines.append(law) if own or row else lines.insert(0, law)
+    if law: src = src + [DOT]; lines.insert(0, "Yes, a full refund is due. " + law)
     elif not own and not row:
+        rule = quoted_rule(t)
+        if rule: return _out(None, None, None, None, [rule], ["the fare rules in the request"], "Rules found", " ".join(lines + [f"The rule that decides this is: \"{rule}\"."]), 0.5, ["how the rule applies to the facts given"], None)
         missing.insert(0, "the fare rules, or the airline and fare name"); return _out(None, None, None, None, [], src, "Unclear", " ".join(lines + ["The fare rules are not in the text and this fare is not one we hold."]), 0.3, missing, None)
     noshow = re.search(r"(?i)\b(?:missed|did not (?:show|turn) up|didn't (?:show|turn) up|was a no-?show|no-?showed)\b", t)
     back = None
     if own:
-        if refundable is not None: lines.insert(0, "The ticket is refundable" + (f", less a {fmt_money(*cancel)} charge" if cancel and cancel[1] else "") + "." if refundable else "The ticket is not refundable" + (" under its own rules." if law else "."))
+        if refundable is not None: lines.insert(1 if law else 0, "The ticket is refundable" + (f", less a {fmt_money(*cancel)} charge" if cancel and cancel[1] else "") + "." if refundable else "The ticket is not refundable" + (" under its own rules." if law else "."))
         if early: lines.append(early)
         if change == "no": lines.append("Changes are not allowed.")
         elif change: lines.append(("There is no change fee" if not change[1] else f"Changing it costs {fmt_money(*change)}") + (" plus any fare difference." if diff else "."))

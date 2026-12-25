@@ -37,4 +37,4 @@ Requests are logged, so send example data only.
 - **DKIM selectors cannot be listed.** Common ones are tried, so "no key found" does not prove there is none.
 - **Only CVSS v3 is given as the score.** If a CVE has only a v2 or v4 score, the score field is empty and the text says so.
 
-Tests: `python3 miner/test_checks.py`, 157 written cases. The three live checks are tested with stand-ins for the network.
+Tests: `python3 miner/test_checks.py`, 172 written cases. The three live checks are tested with stand-ins for the network.
