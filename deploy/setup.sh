@@ -14,6 +14,7 @@ python3 "$TMP/miner/test_impact.py"
 python3 "$TMP/miner/test_recon.py"
 python3 "$TMP/miner/test_clauses.py"
 python3 "$TMP/miner/test_checks.py"
+python3 "$TMP/miner/test_forms.py"
 mkdir -p $D; cp "$TMP"/miner/*.py $D/
 id miner >/dev/null 2>&1 || useradd --system --no-create-home miner
 install -d -o miner /var/log/contract-triggers

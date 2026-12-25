@@ -43,19 +43,19 @@ def cost(text, contracts=None, lasts=None):
     x = audit(text)  # a single clause the cost calculator could not price
     return x if not r or x.get("engine", "").startswith("clause_") and x["verdict"] != "Unclear" else r
 
-def unpack(body):
-    """The disruption request when it arrives as JSON inside one text field, which is how it has to travel through Telegraph."""
-    if body.get("contracts"): return body
-    for k in ("contract", "question", "query", "prompt", "text"):
+def unpack(body, keys=("contracts", "lasts_hours")):
+    """The request when it arrives as JSON inside one text field, as some callers send it through Telegraph. `keys` name the fields that mark it."""
+    if body.get(keys[0]) and not (isinstance(body[keys[0]], str) and body[keys[0]].lstrip().startswith("{")): return body
+    for k in ("contract", "question", "query", "prompt", "text", "ledger", "invoice", *keys):
         v = body.get(k)
         if isinstance(v, str) and "{" in v:
             i = v.index("{")
             try: got, end = json.JSONDecoder().raw_decode(v[i:])
             except ValueError: continue
-            if isinstance(got, dict) and (got.get("contracts") or got.get("lasts_hours")):
+            if isinstance(got, dict) and any(got.get(x) for x in keys):
                 asked = (v[:i] + " " + v[i + end:]).strip()  # a question written around the JSON still counts
                 return {**{"question": asked}, **got} if asked else got
-        elif isinstance(v, dict) and (v.get("contracts") or v.get("lasts_hours")): return v
+        elif isinstance(v, dict) and any(v.get(x) for x in keys): return v
     return body
 
 def documents(body, c):
@@ -153,7 +153,19 @@ class H(BaseHTTPRequestHandler):
         try: body = json.loads(raw or b"{}")
         except ValueError: body = {"contract": raw.decode("utf-8", "replace")}
         if not isinstance(body, dict): return self._send(400, {"error": "send a JSON object"})
-        if route == "/disruption-cost": body = unpack(body)
+        if route in ("/disruption-cost", "/contract-triggers"): body = unpack(body)
+        if route in ("/disruption-cost", "/contract-triggers"):
+            for k in ("contracts", "lasts_hours"):  # a list sent as text
+                try: body = {**body, k: json.loads(body[k])} if isinstance(body.get(k), str) else body
+                except ValueError: pass
+        if route in EXTRA: body = unpack(body, (*EXTRA[route], "question"))
+        if route == "/invoice-match":  # only documents sent as text; structured ones are read by the engine itself
+            got = unpack(body, ("ledger",))
+            if got is not body and all(isinstance(v, str) for v in got.values()): body = got
+        if route == "/contract-triggers" and body.get("contracts"):
+            cs = body["contracts"]
+            if not (isinstance(cs, list) and len(cs) == 1 and isinstance(cs[0], dict) and isinstance(cs[0].get("terms"), str)): return self._send(400, {"error": "send one contract here, or several contracts to /disruption-cost"})
+            body = {"contract": f"{cs[0]['terms']} {body.get('question') or ''}".strip()}
         cs, hs = body.get("contracts"), body.get("lasts_hours")
         if route == "/disruption-cost" and (cs or hs):
             if cs is not None and not (isinstance(cs, list) and 0 < len(cs) <= 20 and all(isinstance(x, dict) and isinstance(x.get("terms"), str) for x in cs)): return self._send(400, {"error": "contracts must be a list of 1 to 20 objects with supplier and terms"})
