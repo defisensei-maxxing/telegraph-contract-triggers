@@ -10,7 +10,7 @@ from plain import tidy
 
 N, C, P, U = "Non-compliant", "Compliant", "Partially compliant", "Unclear"
 with open(os.path.join(M, "test_clauses.py"), encoding="utf-8") as f: tree = ast.parse(f.read())  # importing it would run it
-clauses = next(eval(compile(ast.Expression(x.value), "cases", "eval")) for x in tree.body if isinstance(x, ast.Assign) and x.targets[0].id == "CASES")
+clauses = next(eval(compile(ast.Expression(x.value), "cases", "eval")) for x in tree.body if isinstance(x, ast.Assign) and getattr(x.targets[0], "id", "") == "CASES")
 cases = [(q, v, [w]) for q, v, w in trigger_cases.CASES + clauses] + [(q, v, k) for r, q, v, k in test_questions.CASES if r == "contract-triggers"]
 cases = [c for c in cases if len(c[0]) <= 400 and re.search(r"\d", c[0]) and "{" not in c[0]]
 
