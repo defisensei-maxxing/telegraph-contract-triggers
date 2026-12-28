@@ -59,7 +59,7 @@ Python 3 standard library only. `deploy/setup.sh <commit>` serves it over HTTPS 
 The rules are pattern-based, so new wording can still miss. The questions in `test_questions.py` were written before
 their answers were seen, then every miss was fixed, which is why the file passes now. First-try results are lower: on the
 last unseen set, 28 December 2026, 19 of 52 casual questions to six Miners were right first time, 26 came back as `Unclear` or
-incomplete and 7 were wrong. Clear wording with the clause, the figures and the dates does better.
+incomplete and 7 were wrong.
 
 `miner/frames.py` is a second reader. It answers only when every figure in the question has a part to play, and it takes over
 when the main engine has no answer or the two disagree. `miner/plain.py` tidies typos and short forms first.
