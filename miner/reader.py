@@ -83,7 +83,7 @@ def checked(text, got):
 
 def money(w):
     m = re.search(AMT, w, re.I)
-    if not m: raise Unread("money")
+    if not m or len(re.findall(r"\d[\d,.]*", w)) != 1: raise Unread("money")  # a second figure would be passed over
     return cash(m.group(0))
 def percent(w):
     m = re.search(r"(\d+(?:\.\d+)?)\s?(?:%|per ?cent)", w)
@@ -106,6 +106,7 @@ def date(w, today):
     if not d[0][3]: raise Unread("year")  # a guessed year could change the answer
     return d[0][2]
 def unit(w):
+    w = re.sub(r"^(hour|day|week|month)$", r"per \1", w)
     m = re.search(r"(?:\b(?:per|a|an|each|every|for each|for every)|/) ?(?:full |working |business )?(hour|day|week|month)\b|\b(hourly|daily|weekly|monthly)\b", w)
     if not m or re.search("working|business", w): raise Unread("unit")
     return m.group(1) or {"hourly": "hour", "daily": "day", "weekly": "week", "monthly": "month"}[m.group(2)]
@@ -193,10 +194,14 @@ def uptime(r, choice, today):
 def cap(r, choice, today):
     if not r.get("amounts"): raise Unread("amounts")
     sums = []; curs = set(); per, over = one(r, "per"), one(r, "over"); base = one(r, "base")
+    shares = [w for w in r["amounts"] if "%" in w]; plain = [w for w in r["amounts"] if "%" not in w]
+    if choice == "none" and not base and len(shares) == len(plain) == 1: base, r["amounts"] = plain[0], shares  # "200% of the charge, which is $45,000"
     for w in r["amounts"]:
         if "%" in w or "percent" in w or "per cent" in w:
             if not base: raise Unread("base")
             c, b = money(base); sums.append((b * percent(w) / 100, f"{percent(w):g}% of {fmt(c, b)}"))
+        elif m := re.fullmatch(rf"(\d+) months?['’]? (?:of |worth of )?(?:the )?(?:fees|charges|payments|rent)(?: paid)? (?:at|of) ({AMT}) (?:a|per|each) month", w, re.I):
+            c, x = money(m.group(2)); n = int(m.group(1)); sums.append((n * x, f"{plural(n, 'month')} at {fmt(c, x)}"))
         else: c, x = money(w); sums.append((x, fmt(c, x)))
         curs.add(c)
     if per or over:

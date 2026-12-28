@@ -31,6 +31,9 @@ t("percent cap", "Liability is limited to 150% of annual fees. Annual fees are �
 t("share", "Pick up 90% of calls. 1,710 of 2,000 calls made it.", P("share", "at_least", target="90%", part="1,710", whole="2,000"), "Non-compliant", "85.5%")
 t("faulty share", "No more than 2% of 5,000 units may be faulty. 90 of 5,000 were faulty.", P("share", "at_most", target="2%", part="90", whole="5,000"), "Compliant", "1.8%")
 t("added up", "We can leave if they are down over 10 days. They were down 6 days in March and 5 days in July.", P("duration_limit", limit="10 days", took=["6 days", "5 days"]), "Non-compliant", "11 days")
+t("bare unit", "We get $90 an hour, nothing for the first two hours, never more than $500. It was out 9 hours.", P("late_payment", rate="$90", per="hour", free="first two hours", cap="$500", delay="9 hours"), "Non-compliant", "USD 500")
+t("months in one phrase", "The higher of £250,000 or 12 months of fees at £30,000 a month.", P("cap", "greater", amounts=["£250,000", "12 months of fees at £30,000 a month"]), "Obligation found", "GBP 360,000")
+t("share of a sum", "Liability stops at 200% of the yearly charge, which is $45,000. We lost $130,000.", P("cap", amounts=["200%", "$45,000"], claim="$130,000"), "Obligation found", "USD 90,000 is covered")
 
 # labels that must not be used
 t("made-up rate", LD, P("late_payment", **{**ld, "rate": "0.2%"}))
@@ -42,6 +45,7 @@ t("a sum passed over", LD + " £2,000 has been paid.", P("late_payment", **ld))
 t("two rates", LD, P("late_payment", **{**ld, "rate": ["0.1%", "£850,000"]}))
 t("fourth day", FREE.replace("after the first 3 days", "from the fourth day"), P("late_payment", rate="$750", per="a day", free="from the fourth day", cap="$6,000", delay="9 days"))
 t("part day", FREE.replace("9 days", "100 hours"), P("late_payment", rate="$750", per="a day", free="after the first 3 days", cap="$6,000", delay="100 hours"))
+t("two figures in one phrase", "The higher of £250,000 or 6 times the £30,000 fee.", P("cap", "greater", amounts=["£250,000", "6 times the £30,000 fee"]))
 t("no year", "Notice of 30 days before 15 February. We gave it 20 January.", P("deadline", length="30 days", before="15 February", done="20 January"))
 t("planned work", "99.9% uptime. In June 2026: 3 hours of planned maintenance, 20 minutes of outage.", P("uptime", target="99.9%", down="20 minutes", planned="3 hours", period="June 2026"))
 t("role of another kind", LD, P("uptime", **ld))
