@@ -106,6 +106,8 @@ def check_uptime(text, probes=3):
         r["answer"] = f"A live check cannot confirm what happened on {d}; only a monitoring record from then can. What it shows now: " + r["answer"] if d != "the period you ask about" else "A live check cannot confirm the past; only a monitoring record from then can. What it shows now: " + r["answer"]
         r["missing"] = [*r["missing"], "a monitoring record for the date asked about"]
         if re.search(r"(?i)^\W*(?:did|was|were|had)\b", text.strip()): r["verdict"], r["is_up"], r["confidence"] = "Unclear", None, 0.5
+    if r["certificate_days_left"] is not None and re.search(r"(?i)\bcert\w*|\bssl\b", text) and "certificate expires" not in r["answer"]:
+        n = r["certificate_days_left"]; end = dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(n); r["answer"] = f"The TLS certificate has {n} day{'' if n == 1 else 's'} left, so it runs out around {say(end)}. " + r["answer"]
     if r["timings_ms"] and re.search(r"(?i)timing|\btls\b|\bconnect\b|latency|numbers|phase|breakdown", text):
         r["answer"] += " Timings: " + ", ".join(f"{k.replace('_', ' ').replace('dns', 'DNS').replace('tls', 'TLS')} {v} ms" for k, v in r["timings_ms"].items()) + f", total {r['response_ms']} ms."
     return r
@@ -264,6 +266,7 @@ def check_email(text):
     if x: return x
     r = _check_email(named(text)); ask = re.search(r"(?i)\b(?:what|show|give|see|find|get|look up|which|full|exact)\b[^.?]*\b(spf|dmarc)\b(?! policy)|\b(spf|dmarc) (?:record|entry|txt)\b", text)
     if ask and r["lookup_ok"] and r.get((ask.group(1) or ask.group(2)).lower()): k = (ask.group(1) or ask.group(2)).lower(); r["answer"] = f"The {k.upper()} record of {r['domain']} is \"{r[k][:400]}\". " + r["answer"]
+    if r["lookup_ok"] and r.get("mx") and re.search(r"(?i)\b(?:receiv\w*|get|gets|handl\w+|deliver\w*|route\w*|goes?|go)\b[^.?]{0,20}\be?-?mails?\b|\bmail servers?\b|\bwho (?:hosts|runs)\b[^.?]*\bmail", text) and not re.search(r"(?i)fake|spoof|phish|spam", text): r["answer"] = f"Mail for {r['domain']} goes to: " + ", ".join(x.split()[-1].rstrip(".") for x in r["mx"][:6]) + ". " + r["answer"]
     p = r.get("dmarc_policy")
     if r["lookup_ok"] and re.search(r"(?i)\bdmarc\b", text) and re.search(r"(?i)enforc\w*|monitor\w*|ask\w* (?:of )?receivers|tell\w* receivers|do with (?:mail|messages|e-?mail)|mechanism|\btag\b", text): r["answer"] = dmarc_line(r) + r["answer"]; return r
     if r["lookup_ok"] and re.search(r"(?i)dmarc policy", text): r["answer"] = (f"The DMARC policy of {r['domain']} is {p}. " if p else f"{r['domain']} has no working DMARC policy. ") + r["answer"]
