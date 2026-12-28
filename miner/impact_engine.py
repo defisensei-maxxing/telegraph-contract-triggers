@@ -34,7 +34,7 @@ def lengths(sents):
     """Lengths the question asks about: 'lasts 24 hours, 7 days or 30 days', 'was down for 3 days'."""
     out = []
     for s in sents:
-        ask = re.search(r"(?i)\b(?:was|were|went|been|is) (?:down|offline|unavailable|out|disrupted|stopped|closed)|\b(?:lasts?|lasted|lasting|disrupt\w*|outage|down|scenario|simulate\w*|what if|suppose|closure|clos(?:es|ed)|shuts?|knock(?:s|ed)|offline)\b|\?", s)
+        ask = re.search(r"(?i)\b(?:was|were|went|been|is) (?:down|offline|unavailable|out|disrupted|stopped|closed)|\b(?:lasts?|lasted|lasting|disrupt\w*|outage|down|scenario|simulate\w*|what if|suppose|closure|clos(?:es|ed)|shuts?|knock(?:s|ed)|offline|los(?:es?|t|ing) (?:power|electricity)|without (?:power|electricity)|power cut)\b|\?", s)
         if not ask: continue
         for m in re.finditer(rf"(?i)\b{LEN}", s):
             pre = s[max(0, m.start() - 34):m.start()]; event = re.match(r"(?i)\s*(?:outage|disruption|closure|delay|stoppage|shutdown|incident)\b", s[m.end():]) and s.rstrip().endswith("?")
@@ -206,7 +206,7 @@ def impact(text, contracts=None, lasts=None):
     """None when the text does not ask what a disruption of a given length costs."""
     text = T.exceptions(E.currencies(re.sub(r"\s+", " ", text or "").strip())); sents = [s for _, s in S.sentences(text)]
     spans = sorted({float(x) for x in (lasts or []) if isinstance(x, (int, float)) and 0 < x <= 8784}) or lengths(sents)
-    if not spans or not (contracts or re.search(r"(?i)\b(?:owe[ds]?|cost\w*|expos\w*|financial\w*|impact|consequence\w*|worth|recover|compensat\w*|how much|what (?:is|are) (?:due|payable)|scenario\w*|simulate\w*|what happens|our (?:legal |contract )?position|where do we stand)\b", text)): return None
+    if not spans or not (contracts or re.search(r"(?i)\b(?:owe[ds]?|cost\w*|expos\w*|financial\w*|impact|consequence\w*|worth|recover|compensat\w*|how much|what (?:is|are) (?:due|payable)|scenario\w*|simulate\w*|what happens|our (?:legal |contract )?position|where do we stand|(?:could|may|might|can) last)\b", text)): return None
     m = re.search(r"(?i)\b(January|February|March|April|May|June|July|August|September|October|November|December) (20\d\d)\b", text)
     month = (int(m.group(2)), dt.datetime.strptime(m.group(1).title(), "%B").month) if m else None
     subs = [supplier(str(c.get("supplier") or f"Contract {i + 1}")[:200], T.exceptions(E.currencies(str(c.get("terms") or ""))), spans, month, text) for i, c in enumerate(contracts)] if contracts else [supplier("The supplier", text, spans, month)]

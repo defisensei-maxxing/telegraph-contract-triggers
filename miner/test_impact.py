@@ -1,7 +1,7 @@
 """Disruption-cost cases, all invented, with amounts worked out by hand."""
 import json
 from impact_engine import impact
-from server import unpack
+from server import unpack, cost
 bad = n = 0
 FEE = "Service credits are 10% of the AUD 120,000 monthly fee below 99.9% uptime, 25% below 99.0% and 50% below 95.0%. "
 OUT = "The customer may terminate if an outage lasts longer than 72 hours. "
@@ -106,5 +106,14 @@ J = {"contracts": P, "lasts_hours": [24, 168, 720]}
 for body in (J, {"contract": json.dumps(J)}, {"question": json.dumps(J)}, {"contract": J}, {"contract": json.dumps(J, indent=2)}): p(unpack(body), J)
 p(unpack({"contract": "A cyber attack caused the outage. What is owed? " + json.dumps(J)}), {"question": "A cyber attack caused the outage. What is owed?", **J})
 for body in ({"contract": FEE}, {"contract": '{"contracts": ['}, {"contract": '{"note": 1}'}, {}): p(unpack(body), body)
+# the wording the shared Cascade app sends from Simulate, and people describing their own situation
+SIM = "FreshFreight has a disruption. It could last 24 hours, 7 days or 30 days. Contract terms supplied by the user: "
+t(SIM + "Supplier pays liquidated damages of AUD 5,000 per day of delay after a grace period of 2 days, not exceeding AUD 60,000.", [0, 25000, 60000])
+t(SIM + "Uptime target 99.9% per month. Credit of 10% of the monthly fee of AUD 40,000 below 99.9% and 50% below 95%.", [4000, 20000, 20000])
+p([x["can_terminate"] for x in impact(SIM + "The customer may terminate if the disruption continues for more than 14 days.")["totals"]], [[], [], ["The supplier"]])
+p(impact("A force majeure event may last 30 days. The event began on 1 June 2026."), None)
+r = cost("I sell strawberries. What am I owed if the market shuts?"); p((r["engine"], "milestone" in r["answer"]), ("needs_terms", False))
+r = cost("I sell strawberries at a roadside stand. My cold store loses power for 3 days. What do I owe?"); p((r["verdict"], "milestone" in r["summary"], len(r["missing"])), ("Unclear", False, 1))
+p(cost("What happens under this contract if a milestone is missed?")["engine"], "general_answer")
 print(f"{n - bad}/{n} passed")
 raise SystemExit(bool(bad))

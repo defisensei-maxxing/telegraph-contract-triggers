@@ -44,6 +44,10 @@ def cost(text, contracts=None, lasts=None):
                 "missing": rep["missing"], "confidence": 0.85 if rep["verdict"] != "Unclear" else 0.6, "clauses": [], "engine": "reporting"}
     if contracts or r and r["verdict"] != "Unclear": return r or audit(text)
     x = audit(text)  # a single clause the cost calculator could not price
+    if not r and x.get("engine") == "general_answer" and re.search(r"(?i)\b(?:I|we|my|our|me|us)\b", text) and not re.search(r"(?i)\b(?:contracts?|clauses?|agreements?|terms|credits?|damages|sla|warranty|milestones?)\b", text):
+        need = "what your agreement with that supplier says about outages, credits or late delivery"  # someone describing their own situation, with no terms to work from
+        say = f"What you are owed cannot be worked out yet, because no agreement was given. Still needed: {need}. Paste that part and say how long the problem lasted."
+        return {**x, "summary": say, "reason": say, "answer": f"Unclear: {say}", "missing": [need], "obligations": [], "confidence": 0.8, "engine": "needs_terms"}
     return x if not r or x.get("engine", "").startswith("clause_") and x["verdict"] != "Unclear" else r
 
 def unpack(body, keys=("contracts", "lasts_hours")):
@@ -171,6 +175,8 @@ class H(BaseHTTPRequestHandler):
             for k in ("contracts", "lasts_hours"):  # a list sent as text
                 try: body = {**body, k: json.loads(body[k])} if isinstance(body.get(k), str) else body
                 except ValueError: pass
+            f, k = body.get("facts"), next((k for k in ("contract", "question", "query", "prompt", "text") if isinstance(body.get(k), str) and body[k].strip()), None)
+            if k and isinstance(f, str) and f.strip() and f not in body[k]: body = {**body, k: f"{body[k].strip()} {f.strip()}"}  # what happened, sent beside the terms
         if route in EXTRA: body = unpack(body, (*EXTRA[route], "question"))
         if route == "/invoice-match":  # only documents sent as text; structured ones are read by the engine itself
             got = unpack(body, ("ledger",))
