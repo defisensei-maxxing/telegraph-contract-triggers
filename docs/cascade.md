@@ -13,18 +13,18 @@ instead of guessing.
 |---|---|---|
 | Registration | #6893, `sensei-contract-triggers` | #6830, `sensei-sla-check` |
 | Intent | `CONTRACT_OBLIGATION_AUDIT_GENERAL` | `SLA_COMPLIANCE_GENERAL` |
-| Status on 23 December 2026 | Registered, queued for Telegraph's validation | Active |
+| Status on 28 December 2026 | Active | Active |
 | Current status | [6893](https://devnode.telegraphprotocol.com/api/miners/6893/validation) | [6830](https://devnode.telegraphprotocol.com/api/miners/6830/validation) |
 | Direct endpoint | `POST https://34-153-169-35.sslip.io/contract-triggers` | `POST https://34-39-1-153.sslip.io/miner/sla-compliance` |
 | Input | `{"contract": "<terms and what happened>"}` | `{"service": "...", "period": "...", "question": "<terms and what was measured>"}` |
 | Main output | `verdict`, `summary`, `obligations`, `missing` | `compliant`, `uptime_pct`, `sla_target_pct`, `answer`, `missing` |
 
-Two more Miners run beside them, both queued for validation on 23 December 2026:
+Two more Miners run beside them, both active:
 
 - #7040 `sensei-disruption-cost`, `POST https://34-153-169-35.sslip.io/disruption-cost`: what each supplier owes for each outage length.
 - #7044 `sensei-invoice-match`, `POST https://34-153-169-35.sslip.io/invoice-match`: purchase order, invoice and receipt matched line by line.
 
-No key is needed for the direct endpoints. Once a Miner is approved, call it through Telegraph with
+No key is needed for the direct endpoints. To get a public receipt, call it through Telegraph with
 `telegraph_ask_miner` and its slug. Requests are logged, so do not send confidential contracts.
 
 ## Example: was the customer told in time?

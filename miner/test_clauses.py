@@ -21,7 +21,7 @@ CASES = [  # question, verdict, words the answer must contain
  ("The contract renews automatically each year unless cancelled with 90 days' notice before expiry. It expires on 30 June 2026. We gave notice on 1 April 2026. Did we stop the renewal?", C, "does not renew"),
  ("The contract renews automatically each year unless cancelled with 90 days' notice before expiry. It expires on 30 June 2026. We gave notice on 2 April 2026. Did we stop the renewal?", N, "1 day too late"),
  ("Auto-renewal: either side may opt out by written notice at least 3 months before the end date. The term ends on 31 May 2026. Notice was given on 27 February 2026.", C, "last day was 28 February 2026"),
- ("This lease renews automatically unless the tenant gives 2 months' notice. The lease ends on 31 December 2026. When is the last day to give notice?", U, "31 October 2026"),
+ ("This lease renews automatically unless the tenant gives 2 months' notice. The lease ends on 31 December 2026. When is the last day to give notice?", "Obligation found", "31 October 2026"),
  # delay damages
  ("Delay damages of 1% of the contract price per full week, up to 10%. The contract price is AUD 400,000. Completion was due on 1 May 2026 and took place on 20 May 2026.", N, "AUD 8,000"),
  ("Delay damages of 1% of the contract price per week or part thereof, up to 10%. The contract price is AUD 400,000. Completion was due on 1 May 2026 and took place on 20 May 2026.", N, "AUD 12,000"),

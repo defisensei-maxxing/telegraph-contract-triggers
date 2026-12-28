@@ -347,9 +347,20 @@ def _safe(f, *a):
     try: return f(*a)
     except Exception: return None
 
+# Names people use for well-known flaws, and the CVE each one stands for
+NAMED = {r"log4 ?shell|log4j": "CVE-2021-44228", r"heart ?bleed": "CVE-2014-0160", r"shell ?shock": "CVE-2014-6271", r"eternal ?blue|wanna ?cry": "CVE-2017-0144", r"blue ?keep": "CVE-2019-0708",
+         r"print ?nightmare": "CVE-2021-34527", r"zero ?logon": "CVE-2020-1472", r"proxy ?logon": "CVE-2021-26855", r"spring4 ?shell": "CVE-2022-22965", r"follina": "CVE-2022-30190", r"citrix ?bleed(?! ?2)": "CVE-2023-4966",
+         r"regre ?sshion": "CVE-2024-6387", r"xz(?: utils)?(?: backdoor)?": "CVE-2024-3094", r"moveit": "CVE-2023-34362", r"dirty ?cow": "CVE-2016-5195", r"dirty ?pipe": "CVE-2022-0847", r"meltdown": "CVE-2017-5754",
+         r"poodle": "CVE-2014-3566", r"looney ?tunables": "CVE-2023-4911", r"baron samedit": "CVE-2021-3156", r"pwn ?kit": "CVE-2021-4034"}
+
 def check_cve(text):
-    ids = list(dict.fromkeys(x.upper().replace("_", "-") for x in re.findall(r"(?i)\bCVE[-_]\d{4}[-_]\d{4,7}\b", text)))[:5]
-    if not ids: return _cve("Unclear", None, {}, "No CVE number was given.", 0.3, missing=["a CVE number such as CVE-2021-44228"])
+    ids = list(dict.fromkeys(x.upper().replace("_", "-") for x in re.findall(r"(?i)\bCVE[-_ ]?\d{4}[-_]\d{4,19}\b", re.sub(r"(?i)\bCVE[ -]?(?=\d{4}-)", "CVE-", text))))[:5]
+    if not ids:
+        named = next(((m.group(0), c) for k, c in NAMED.items() for m in [re.search(rf"(?i)\b(?:{k})\b", text)] if m), None)
+        if named: r = check_cve(named[1]); return {**r, "answer": f"{named[0][0].upper() + named[0][1:]} is {named[1]}. " + r["answer"]}
+        odd = re.search(r"(?i)\bCVE[-_ ]?[\d-]+", text)
+        if odd: return _cve("Unclear", None, {}, f"{odd.group(0).strip()} is not a complete CVE number. One looks like CVE-2021-44228: a year, then at least four digits.", 0.6, missing=["the full CVE number"])
+        return _cve("Unclear", None, {}, "No CVE number was given, and no flaw we know by name.", 0.3, missing=["a CVE number such as CVE-2021-44228"])
     if len(ids) > 1:
         rs = list(map(check_cve, ids)); rs.sort(key=lambda r: (not r.get("known_exploited"), -(r["cvss_score"] or 0)))
         return {**rs[0], "answer": f"Fix {rs[0]['cve']} first. " + " ".join(r["answer"] for r in rs), "all": [{k: r[k] for k in ("cve", "cvss_score", "severity", "known_exploited", "epss")} for r in rs]}

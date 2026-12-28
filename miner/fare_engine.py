@@ -6,6 +6,7 @@ Uses the rules given in the text, or the airline's published page for the fares 
 import datetime as dt, re
 from dates import fmt_money, found_dates, lengths, money, plural, say, sentences
 from engine import currencies
+from airports import late_flight
 
 DOT = "https://www.transportation.gov/individuals/aviation-consumer-protection/refunds"
 EU261 = "https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm"
@@ -118,10 +119,49 @@ def claim_only(t):
     a = f"This cannot be confirmed. What {who.group(1)[0].lower() + who.group(1)[1:]} said is a claim, and the fare rules themselves are not in the request. Send the written rules for this booking, or the airline and fare name, and each point can be checked."
     return _out(None, None, None, None, [], [], "Unclear", a, 0.6, ["the written fare rules for this booking"], None)
 
+def own_rules(t): return re.search(r"(?i)\b(?:fare|ticket) rules?\b|non-?refundable|\bfee\b|penalt", t)
+
+def per_ticket(t):
+    """The charge named for the thing asked about, times the number of tickets: 'date change costs $100 per ticket', 3 tickets."""
+    k = re.search(rf"(?i)\b{NUM} (?:tickets?|passengers?|people|bookings?)\b", t); ask = " ".join(s for s in sentences(t) if re.search(r"(?i)\b(?:I|we)\b[^.;]*\b(?:need|want|have|must|like)\b|\?", s)).lower()
+    if not k or not ask: return None
+    fees = [(m.group(1).lower(), money(m.group(2))[0]) for m in re.finditer(r"(?i)\b(name|date|time|route|seat|flight) changes? (?:costs?|fees?|is|are|charge)[^.;,\d$€£]{0,15}((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|[$€£₹])\s?\d[\d,]*(?:\.\d+)?)", t)]
+    pick = [f for f in fees if re.search(rf"\b{f[0]}\b", ask)]
+    if len(pick) != 1 or not re.search(r"(?i)\bper (?:ticket|passenger|person|booking)|\beach\b", t): return None
+    w, (c, x) = pick[0]; n = _n(k.group(1)); return _out(None, None, (c, x), None, [f"{w} change {fmt_money(c, x)} each"], ["the fare rules in the request"], "Rules found", f"{fmt_money(c, round(n * x, 2))} in total: {fmt_money(c, x)} for a {w} change x {n}. Any fare difference is added to this.", 0.88, [], None)
+
+def delayed(t):
+    """How many hours late a flight was, from 'delayed 5 hours', 'arrived 4 hours late', 'a 5-hour delay'."""
+    return next((k for a, b, k, u, _ in lengths(t) if u == "hour" and (re.search(r"(?i)delay\w*(?: \w+){0,3}\s*$|\b(?:late|later) by\s*$", t[max(0, a - 35):a]) or re.match(r"(?i)[ -]*(?:delay|late\b)", t[b:b + 10]))), None)
+
+def moved(t):
+    """Hours by which the airline itself moved the flight, or None."""
+    k = re.search(r"(?i)\b(?:airline|carrier|they|delta|united|american|southwest|jetblue)\b[^.;]{0,25}\b(?:mov|chang|reschedul|push|shift|brought|retim)\w+\b[^.;]{0,30}\bfrom (\d{1,2})(?::(\d\d))? ?([ap]m)? to (\d{1,2})(?::(\d\d))? ?([ap]m)\b", t)
+    if k:
+        at = lambda h, m, p: int(h) % 12 + int(m or 0) / 60 + (12 if (p or k.group(6)).lower() == "pm" else 0)
+        return abs(at(*k.group(4, 5, 6)) - at(*k.group(1, 2, 3)))
+    for a, b, k, u, _ in lengths(t):
+        near = t[max(0, a - 90):b + 20]
+        if u == "hour" and re.search(r"(?i)\b(?:airline|carrier|they|delta|united|american|southwest|jetblue|schedule change)\b[^.;]{0,30}\b(?:mov\w+|chang\w+|reschedul\w+|push\w+|shift\w+|brought|retim\w+|delay\w+|now (?:leaves|departs|arrives))\b|\bschedule change\b|\b(?:flight|departure|arrival) (?:was|has been|got) (?:moved|rescheduled|changed|brought forward|pushed back|retimed)\b", near): return k
+    return None
+
 def check_fare(text, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
-    t = re.sub(r"[ \t]+", " ", currencies(text.replace("’", "'"))).strip(); lines, missing, rules, src = [], [], [], []
-    x = claim_only(t) or booked_train(t) or advance_purchase(t) or multiplied(t) or bag_cost(t)
+    t = re.sub(r"[ \t]+", " ", currencies(text.replace("’", "'"))).strip(); t = re.sub(r"(?i)\b(\d+) and a half (hours?)\b", r"\g<1>.5 \2", t); lines, missing, rules, src = [], [], [], []
+    late = delayed(t)
+    if late is not None and re.search(r"(?i)compensat|\bowed?\b|entitle|claim|uk ?261|e[cu] ?261", t) and (y := late_flight(t, late)):
+        cash = (y[3][:3], float(y[3][4:])) if y[3] else None
+        return {**_out(None, None, None, None, ["Fixed compensation for a flight that arrives at least 3 hours late"], y[1], "Compensation due" if cash else "No compensation due", y[0], 0.85, y[2], None), "compensation": {"currency": cash[0], "amount": cash[1]} if cash else None}
+    off = re.search(r"(?i)\bflight\b[^.;?]{0,60}\b(?:was|is|got|been) cancel\w+|\b(?:airline|carrier|they|ryanair|easyjet|british airways|lufthansa|air france|klm|iberia|wizz air|vueling|jet2|tui)\b[^.;]{0,12} cancel\w+", t)
+    if off and re.search(r"(?i)compensat|\bowed?\b|entitle|my rights|what can i|uk ?261|e[cu] ?261", t) and not re.search(r"(?i)cancel\w* by (?:me|the passenger)", t) and not next((1 for a, b, k, u, _ in lengths(t) if (u == "week" and k >= 2 or u == "month" or u == "day" and k >= 14) and re.search(r"(?i)notice|before|ahead|in advance", t[a:b + 25])), 0) and (y := late_flight(t, 9, True)):
+        return {**_out(None, True, None, None, ["A cancelled flight: refund or another flight, and fixed compensation at under 14 days' notice"], y[1], "Refund or rerouting due", y[0], 0.85, y[2], None), "compensation": {"currency": y[3][:3], "amount": float(y[3][4:])}}
+    if off and re.search(r"(?i)compensat|\bowed?\b|entitle|uk ?261|e[cu] ?261", t) and (y := late_flight(t, 9, True)):  # at least 14 days' notice
+        return _out(None, True, None, None, ["No fixed compensation at 14 or more days' notice"], y[1], "No compensation due", "No fixed compensation is due, because you were told at least 14 days before departure. You still choose between a full refund and another flight.", 0.85, [], None)
+    part = re.search(r"(?i)\b(infant|child|senior|student|youth)\w*\b[^.;]{0,25}?\b(\d+(?:\.\d+)?)\s?% (off|of|discount)?", t); full = money(t)
+    if part and len({m for m in full}) == 1 and "?" in t and len(re.findall(r"\d\s?%", t)) == 1:
+        c, v = full[0]; p = float(part.group(2)); less = (part.group(3) or "of").lower() != "of"; pay = round(v * (100 - p if less else p) / 100, 2)
+        return _out(None, None, None, None, [part.group(0).strip()], ["the fare rules in the request"], "Rules found", f"The {part.group(1).lower()} fare is {fmt_money(c, pay)}: {p:g}% {'off' if less else 'of'} {fmt_money(c, v)}. Taxes and fees may be added.", 0.87, [], None)
+    x = claim_only(t) or per_ticket(t) or booked_train(t) or advance_purchase(t) or multiplied(t) or bag_cost(t)
     if x: return x
     row = next((f for f in FARES if re.search(rf"(?i)\b(?:{f[1]})", t) and re.search(rf"(?i)\b(?:{f[2]})\b", t)), None)
     fm = next((m for m in re.finditer(r"(?i)(?:\b(?:fare|ticket|paid|price|booking|cost)\b[^.;,]{0,25}?)((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|\$|€|£|₹)\s?\d[\d,]*(?:\.\d+)?)|((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|\$|€|£|₹)\s?\d[\d,]*(?:\.\d+)?) (?!plus|and|or)(?:[\w-]+ ){0,2}(?:fare(?! difference)|ticket)\b", t) if not re.search(r"(?i)fee|charge|penalt|chang|cancel|refund|difference|new", t[m.start():m.end()] + t[m.end():m.end() + 5])), None)
@@ -142,8 +182,12 @@ def check_fare(text, today=None):
         elif re.search(r"(?i)cancel\w*|refund\w*", c) and cancel is None and not re.search(r"(?i)no-?show", c):
             if re.search(r"(?i)no cancel\w* fee|free cancel\w*|cancel\w* (?:is |are )?free|full(?:y)? refund|without (?:a )?(?:fee|charge)", c): cancel = ((fare or ("USD", 0))[0], 0)
             else: cancel = _amount(c, fare)
+            back_pc = re.search(r"(?i)(\d+(?:\.\d+)?)\s?% (?:(?:of (?:the )?(?:fare|price|ticket) )?(?:is |are )?(?:refund\w*|back|returned)|(?:of (?:the )?(?:fare|price|ticket)) back)|\brefund\w* (?:of |is |are |at )?(\d+(?:\.\d+)?)\s?%", c)
+            if back_pc and fare and not re.search(r"(?i)fee|charge|penalt|credit|voucher", c): cancel = (fare[0], round(fare[1] * (100 - float(back_pc.group(1) or back_pc.group(2))) / 100, 2))
             low = re.search(r"(?i)\b(?:at least|minimum(?: of)?|min\.?|not less than|no less than)\s*(?:(?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|[$€£₹])\s?)?(\d[\d,]*(?:\.\d+)?)(?!\s?%)", c); pc = re.search(r"(\d+(?:\.\d+)?)\s?%", c)
             if low and pc and fare: x, y = round(fare[1] * float(pc.group(1)) / 100, 2), float(low.group(1).replace(",", "")); cancel = (fare[0], max(x, y)); lines.append(f"{pc.group(1)}% of {fmt_money(*fare)} is {fmt_money(fare[0], x)}, and the minimum is {fmt_money(fare[0], y)}, so the fee kept is {fmt_money(*cancel)}."); early = lines.pop()
+            elif (pick := re.search(r"(?i)\b(lower|lesser|smaller|higher|greater|larger)(?: of)?\b", c)) and pc and fare and (flat := [m for m in money(c) if m[0] == fare[0] and m[1] != fare[1]]):
+                x, y = round(fare[1] * float(pc.group(1)) / 100, 2), flat[0][1]; low_one = pick.group(1).lower()[0] in "ls" and pick.group(1).lower() != "larger"; cancel = (fare[0], (min if low_one else max)(x, y)); early = f"{pc.group(1)}% of {fmt_money(*fare)} is {fmt_money(fare[0], x)}, against {fmt_money(fare[0], y)}, so the fee is {fmt_money(*cancel)}."
             elif bare and pc and fare: cancel = (fare[0], round(fare[1] * float(pc.group(1)) / 100, 2))
             if pc and not fare and cancel is None and not re.search(r"(?i)credit|voucher|refund", c): kept = pc.group(1); refundable = True if refundable is None else refundable
             if cancel and cancel[1] and refundable is None and not re.search(r"(?i)credit|voucher", c): refundable = True
@@ -156,33 +200,40 @@ def check_fare(text, today=None):
         lines.append(f"{row[0]} {'can be refunded' if refundable else 'cannot be refunded to your card'} under its ordinary rules (page read on {row[7]}). {'. '.join(rules)}.")
 
     # the US rules that override the fare
-    law = None
+    law = None; soft = False
     booked = next((k for a, b, k, u, _ in lengths(t) if u == "hour" and re.match(r"(?i)\s*(?:ago|after (?:booking|purchase|buying|paying)|later)", t[b:b + 20])), None)
-    ahead = next(((k, u) for a, b, k, u, _ in lengths(t) if u in ("day", "week", "month") and re.match(r"(?i)\s*(?:before (?:the )?(?:departure|flight|travel)|from now|away|out\b|ahead|later)", t[b:b + 28]) or u in ("day", "week", "month") and re.search(r"(?i)(?:flight|flies|fly|departs?|departure|travel) (?:is )?in\s*$", t[:a])), None)
+    ahead = next(((k, u) for a, b, k, u, _ in lengths(t) if u in ("day", "week", "month") and re.match(r"(?i)\s*(?:before (?:the )?(?:departure|flight|travel)|from now|away|out\b|ahead|later)", t[b:b + 28]) or u in ("day", "week", "month") and re.search(r"(?i)(?:flight|flies|fly|flying|departs?|departing|departure|travel|leaves?|leaving|go|trip|it)(?: is|'s)? in\s*$", t[:a])), None)
     days = ahead[0] * {"day": 1, "week": 7, "month": 30}[ahead[1]] if ahead else None
     ds = found_dates(t, today); near = lambda a: t[max(0, a - 40):a]
     dep = next((d for a, _, d, _ in ds if re.search(r"(?i)\b(?:depart\w*|flight|fl(?:y|ies|ying)|travel\w*|leaves?|leaving)\b[^.;,]*$", near(a))), None)
     bk = next((d for a, _, d, _ in ds if re.search(r"(?i)\b(?:booked|bought|purchased|paid)\b[^.;,]*$", near(a))), None)
     if dep and bk: days = (dep - bk).days
     if booked is None and re.search(r"(?i)(?:booked|bought|purchased)[^.;]*\b(?:this morning|an? hour ago|minutes ago|earlier today|today)\b|within (?:the first )?24 hours of (?:booking|purchase)", t) and not re.search(r"(?i)policy", t): booked = 23
+    near_day = booked is None and re.search(r"(?i)\b(?:booked|bought|purchased)\b[^.;]*\byesterday\b|\byesterday\b[^.;]*\b(?:booked|bought|purchased)\b", t)
     us = bool(re.search(US, t)); agent = re.search(r"(?i)travel agen\w+|expedia|booking\.com|priceline|orbitz|kayak|online agency|third[- ]party", t)
-    delay = next((k for a, b, k, u, _ in lengths(t) if u == "hour" and (re.search(r"(?i)delay\w*(?: \w+){0,3}\s*$|\b(?:late|later) by\s*$", t[max(0, a - 35):a]) or re.match(r"(?i)[ -]*(?:delay|late\b)", t[b:b + 10]))), None)
+    shift = moved(t); delay = shift if shift is not None else late
     cancelled = re.search(r"(?i)airline cancel\w+|flight (?:was|is|has been|got) cancel\w+|cancel\w+ by the (?:airline|carrier)|(?:they|delta|united|american|southwest|jetblue) cancel\w+ (?:the|my|our) flight", t)
     if us and booked is not None and booked <= 24:
         if agent: lines.append("The US 24-hour rule binds airlines, not travel agencies, so the agency's own terms decide.")
-        elif days is not None and days >= 7: law = f"Booked {plural(booked, 'hour') if booked != 23 else 'less than 24 hours'} ago and at least 7 days before departure, so the US 24-hour rule applies: the airline must allow a full refund with no penalty, unless it offered a free 24-hour hold instead."
+        elif days is not None and days >= 7: law = f"{'This was ' + plural(booked, 'hour') if booked != 23 else 'This was less than 24 hours'} after booking and at least 7 days before departure, so the US 24-hour rule applies: the airline must allow a full refund with no penalty, unless it offered a free 24-hour hold instead."
         elif days is not None: lines.append(f"The US 24-hour rule does not help: the flight was {plural(days, 'day')} away when booked and the rule needs at least 7.")
+        elif not own_rules(t) and not re.search(r"(?i)basic", t): lines.append(f"Yes, if the flight leaves at least 7 days from when you booked. {plural(booked, 'hour') + ' after booking' if booked != 23 else 'Less than 24 hours after booking'}, the US 24-hour rule then gives a full refund with no penalty, unless the airline offered a free 24-hour hold instead."); soft = True; src.append(DOT); missing.append("the departure date")
         else: missing.append("the departure date: the US 24-hour rule needs at least 7 days between booking and departure")
+    if us and near_day and not agent and not (days is not None and days < 7):
+        lines.append("Yes, if fewer than 24 hours have passed since you booked. The US 24-hour rule then gives a full refund with no penalty on a ticket booked with the airline at least 7 days before departure, unless the airline offered a free 24-hour hold instead. After 24 hours, the rules of your fare decide."); soft = True; missing.append("the hour you booked")
+        if days is None: missing.append("the departure date")
+        src.append(DOT)
     if us and (cancelled or delay is not None):
         intl = re.search(r"(?i)\binternational|london|paris|tokyo|sydney|toronto|mexico|frankfurt|dublin|rome|madrid", t); need = 6 if intl else 3
-        why = "The airline cancelled the flight" if cancelled else f"A delay of {delay} hours meets the {need}-hour limit for {'international' if intl else 'domestic'} flights"
+        why = "The airline cancelled the flight" if cancelled else f"The airline moved the flight by {plural(delay, 'hour')}, which meets the {need}-hour limit for {'international' if intl else 'domestic'} flights" if shift is not None else f"A delay of {delay} hours meets the {need}-hour limit for {'international' if intl else 'domestic'} flights"
         if cancelled or delay >= need: law = why + ", so under US rules a passenger who does not travel and turns down the alternatives is due a refund, even on a non-refundable ticket."
-        else: lines.append(f"A {delay}-hour delay is under the US limit of {need} hours for a refund.")
+        else: soft = shift is not None; lines.append(f"{'No refund is due under US rules on this change alone. ' if soft else ''}A {delay:g}-hour {'change' if shift is not None else 'delay'} is under the US limit of {need} hours for a refund.")
     by_airline = cancelled and not re.search(r"(?i)cancel\w* by (?:the |a )?(?:passenger|customer|travell?er|me\b|us\b)", t) and (re.search(r"(?i)by the (?:airline|carrier)|(?:airline|carrier) (?:has |have )?cancel", cancelled.group(0)) or re.search(r"(?i)\bflight\b", cancelled.group(0)))
     if by_airline and not law and not us:
         law = "The airline cancelled the flight. Under US, EU and UK rules a passenger who turns down rebooking is owed the money back, even on a non-refundable ticket, and need not accept a voucher. Other countries can differ."; missing.append("the countries flown from and to, which decide whose rules apply"); src = src + [EU261]
     if law: src = src + [DOT]; lines.insert(0, "Yes, a full refund is due. " + law)
     elif not own and not row:
+        if soft: return _out(None, None, None, None, ["US 24-hour rule"], src, "Rules found", " ".join(lines), 0.8, missing + ["the fare name, for the rules after 24 hours"], None)
         rule = quoted_rule(t)
         if rule: return _out(None, None, None, None, [rule], ["the fare rules in the request"], "Rules found", " ".join(lines + [f"The rule that decides this is: \"{rule}\"."]), 0.5, ["how the rule applies to the facts given"], None)
         missing.insert(0, "the fare rules, or the airline and fare name"); return _out(None, None, None, None, [], src, "Unclear", " ".join(lines + ["The fare rules are not in the text and this fare is not one we hold."]), 0.3, missing, None)
@@ -190,24 +241,40 @@ def check_fare(text, today=None):
     back = None
     if own:
         if refundable is not None: lines.insert(1 if law else 0, "The ticket is refundable" + (f", less a {fmt_money(*cancel)} charge" if cancel and cancel[1] else "") + "." if refundable else "The ticket is not refundable" + (" under its own rules." if law else "."))
+        tax = re.search(r"(?i)\btax\w*(?: and (?:fees|charges))?[^.;\d$€£]{0,15}((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|[$€£₹])\s?\d[\d,]*(?:\.\d+)?)[^.;]{0,12}\b(?:are|is|can be|get) (?:refund\w*|returned)", t)
+        if tax and refundable is False: x = money(tax.group(1))[0]; back = x; lines.append(f"The taxes come back, so you get {fmt_money(*x)}.")
         if early: lines.append(early)
         if kept: lines.append(f"Cancelling costs {kept}% of the fare.")
         if change == "no": lines.append("Changes are not allowed.")
+        elif (then := re.search(r"(?i)\b(?:1|one|first) (?:free )?change\b[^.;]{0,20}?(?:free)?[^.;]{0,12}\b(?:then|after that|afterwards|further changes?)\b[^.;\d$€£]{0,20}((?:USD|EUR|GBP|AUD|CAD|[$€£])\s?\d[\d,]*(?:\.\d+)?)", t)):
+            used = re.search(r"(?i)\b(?:already|have) (?:\w+ )?(?:changed|used)|\bsecond change|\bnext change|\bchanged (?:it )?once", t); x = money(then.group(1))[0]; change = x if used else change
+            lines.append(f"The next change costs {fmt_money(*x)}, because the free one is used." if used else f"The first change is free and each one after it costs {fmt_money(*x)}.")
         elif change and not change[1] and re.search(r"(?i)\b(?:1|one) free change\b", t): lines.append("One change is free. The rules given do not say what a further change costs.")
         elif change: lines.append(("There is no change fee" if not change[1] else f"Changing it costs {fmt_money(*change)}") + (" plus any fare difference." if diff else "."))
         if noshow and any(re.search(r"(?i)no-?show", c) for c in said): c = next(c for c in said if re.search(r"(?i)no-?show", c)); lines.append(f"This was a no-show, so this rule decides: \"{c}\".")
         elif refundable and fare and not law and (not cancel or cancel[0] == fare[0]) and re.search(r"(?i)cancel|refund", t): back = (fare[0], max(0, round(fare[1] - (cancel[1] if cancel else 0), 2))); lines.append(f"On a {fmt_money(*fare)} fare that returns {fmt_money(*back)}.")
         new = re.search(r"(?i)\b(?:new|later|replacement|other)\b[^.;]{0,25}?\b(?:costs?|is|at|fare of|priced at)\s*((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|\$|€|£|₹)\s?\d[\d,]*(?:\.\d+)?)", t)
-        if new and fare and isinstance(change, tuple):
+        less = re.search(r"(?i)\b((?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|[$€£₹])\s?\d[\d,]*(?:\.\d+)?) (cheaper|less|lower|more expensive|dearer|more|higher)\b", t); less = less if less and re.search(r"(?i)\b(?:new|later|replacement|other) (?:fare|flight|ticket|date|price)", t) else None
+        if less and isinstance(change, tuple) and money(less.group(1))[0][0] == change[0]:
+            x = money(less.group(1))[0]; up = less.group(2).lower() in ("more expensive", "dearer", "more", "higher")
+            lines.append(f"You pay {fmt_money(change[0], round(change[1] + (x[1] if up else 0), 2))}: the {fmt_money(*change)} fee" + (f" plus the {fmt_money(*x)} fare difference." if up else f". The new fare is {fmt_money(*x)} cheaper; whether that is given back depends on the rules, and many fares keep it."))
+        elif new and fare and isinstance(change, tuple):
             n = money(new.group(1))[0]
             if n[0] == fare[0] == change[0] or not change[1]: gap = max(0, n[1] - fare[1]); lines.append(f"Moving to the {fmt_money(*n)} fare costs {fmt_money(fare[0], round(change[1] + gap, 2))} in all: {fmt_money(fare[0], change[1])} fee and {fmt_money(fare[0], round(gap, 2))} fare difference.")
         bag = [c for c in said if re.search(r"(?i)\bbags?\b|baggage|carry-on", c)]
         none = re.search(r"(?i)\b(?:0|no|zero) (?:free )?(?:checked|hold) (?:bags?|baggage|luggage)", t)
         if none: lines.append("No checked bag is included.")
         elif bag and re.search(r"(?i)\bbags?\b|baggage|luggage", t): lines.append("Bags: " + "; ".join(re.sub(r"^[^:]*:\s+(?=\w)", "", b) for b in bag).rstrip(".") + ".")
-        if refundable is None and not law: missing.append("whether the fare is refundable")
+        if refundable is None and not law and not (isinstance(change, tuple) and re.search(r"(?i)\b(?:chang|switch|mov)\w*", t) and not re.search(r"(?i)refund|cancel|money back|get back", t)): missing.append("whether the fare is refundable")
     if law: refundable = True
     if bare: lines = [re.sub(r" +", " ", x) for x in lines]
+    if noshow and refundable and not law and any(re.search(r"(?i)no-?show", c) and re.search(NOREF, c) for c in said): refundable = False; back = None; lines = ["No refund is due. This was a no-show, and the rules give nothing back for one: \"" + next(c for c in said if re.search(r"(?i)no-?show", c)).rstrip(".") + "\"."] + [x.replace("The ticket is refundable", "If it had been cancelled before departure it was refundable") for x in lines if x.startswith("The ticket is refundable")]
+    if row and not own and not law and re.search(r"(?i)\bbags?\b|baggage|luggage|carry[- ]?on", t) and not re.search(r"(?i)refund|cancel|money back|\bchang", t):  # asked about bags
+        rule = [r for r in rules if re.search(r"(?i)\bbags?\b|carry-on", r)]
+        if rule: return _out(row[0], refundable, change, cancel, rules, src, "Rules found", f"{row[0]}: {'; '.join(x[0].lower() + x[1:] if not x[:1].isdigit() else x for x in rule)}. From the airline's page read on {row[7]}.", 0.88, missing, None)
+    if row and not own and not law and change is None and re.search(r"(?i)\bchang\w*|\bswitch|\bmove\b", t) and not re.search(r"(?i)refund|cancel|money back", t):  # asked about changing, not about a refund
+        rule = next((r for r in rules if re.search(r"(?i)\bchang\w*|upgraded", r)), None)
+        if rule: lines.insert(0, f"On changing: {rule[0].lower() + rule[1:]}."); return _out(row[0], refundable, "no" if re.search(r"(?i)not allowed|must be upgraded", rule) else None, cancel, rules, src, "Not allowed" if re.search(r"(?i)not allowed|must be upgraded", rule) else "Rules found", " ".join(lines), 0.85, missing, None)
     v = "Refundable" if refundable else "Not refundable" if refundable is False else "Rules found"
     return _out(row[0] if row else None, refundable, change, cancel, rules, src, v, " ".join(lines), 0.85 if not missing else 0.7, missing, back)
 

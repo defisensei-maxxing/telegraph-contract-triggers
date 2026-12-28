@@ -4,7 +4,7 @@ Reads the promise in the text (days in transit, an appointment slot, a fixed dat
 named without one, the time its carrier publishes. Business days leave out weekends but not public holidays.
 """
 import datetime as dt, re
-from dates import add, business_days, found_dates, lengths, plural, say, sentences
+from dates import spoken_dates, add, business_days, found_dates, lengths, plural, say, sentences
 from delivery_data import SERVICES, STATE
 
 T12 = r"(?:(?:1[0-2]|0?[1-9])(?:[:.][0-5]\d)?\s?(?:am|pm)|(?:[01]?\d|2[0-3]):[0-5]\d|noon|midday|midnight)"
@@ -28,6 +28,13 @@ def _clock(s, other=None):
     return h * 60 + mi
 def _hm(m): return f"{m // 60 % 24:02d}:{m % 60:02d}"
 def _dur(m): return plural(m, "minute") if m < 60 else plural(m // 60, "hour") + (f" {plural(m % 60, 'minute')}" if m % 60 else "")
+
+SATURDAY = ("Royal Mail 1st Class",)  # "the next working day including Saturdays", royalmail.com/personal/uk-delivery/1st-class-mail, read 2026-12-28
+def _six(d, n):
+    """n working days on, when Saturday is one of them."""
+    while n > 0:
+        d += dt.timedelta(1); n -= d.weekday() != 6
+    return d
 
 def route_of(t):
     m = re.search(r"\b(?:[Ff]rom )?([A-Z][\w.'-]*(?:,? (?:[A-Z][\w.'-]*|\d{4,5}))*) (?:to|→|->) ([A-Z][\w.'-]*(?:,? (?:[A-Z][\w.'-]*|\d{4,5}))*)", t)
@@ -60,9 +67,11 @@ def _near(t, a, words):
 
 def check_delivery(text, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
-    t = re.sub(r"[ \t]+", " ", text.replace("’", "'").replace("–", "-")).strip(); lines, missing = [], []
-    ds = found_dates(t, today); sent = got = due = None; spare = []
+    t = re.sub(r"[ \t]+", " ", spoken_dates(text.replace("’", "'").replace("–", "-"), today)).strip(); lines, missing = [], []
+    ds = found_dates(t, today); sent = got = due = None; spare = []; start = None
     for a, b, d, _ in ds:
+        if re.search(r"(?i)\b(?:today is|today,?|it(?: is|'s)(?: now)?|now|as of)\s*(?:\w+day,? )?$", t[max(0, a - 28):a]): today = d; continue  # the day the question is asked
+        if re.search(r"(?i)\b(?:days?|weeks?) (?:from|after|starting|of)\s*(?:\w+day,? )?$", t[max(0, a - 30):a]): start = d; continue  # 'within 5 days from 7 December'
         s = {"sent": _near(t, a, SENT), "got": _near(t, a, GOT), "due": _near(t, a, DUE)}
         k = max(s, key=s.get)
         if re.match(r"(?i),? (?:delivery|deadline)", t[b:b + 12]): k, s["due"] = "due", 1
@@ -70,6 +79,7 @@ def check_delivery(text, today=None):
         if k == "sent": sent = sent or d
         elif k == "got": got = got or d
         else: due = due or d
+    sent = sent or start
     sig = re.search(r"(?i)[^.;?]*\bsignature\b[^.;?]*[.;]?", t); sig = None if not sig or "?" in t[sig.start():sig.end() + 1] else not re.search(r"(?i)\bno signature|not (?:need|requir)\w*|without a signature|signature (?:is )?not", sig.group(0))
     r = {"route": route_of(t), "signature_required": sig}
 
@@ -82,6 +92,10 @@ def check_delivery(text, today=None):
         rest = t[:(slot or by).start()] + " " * ((slot or by).end() - (slot or by).start()) + t[(slot or by).end():]
         zones = {z.upper() for z in re.findall(r"\b(UTC|GMT|BST|CET|CEST|EST|EDT|CST|CDT|MST|MDT|PST|PDT|AEST|AEDT|ACST|AWST)\b", t)}
         c = max(((_near(rest, m.start(), GOT), m) for m in ONE.finditer(rest)), key=lambda x: x[0], default=(-1, None))
+        many = [m for m in ONE.finditer(rest) if _clock(m.group(0)) is not None]
+        if by and len(many) > 1 and re.search(r"(?i)\bhow many\b|\bwhich\b|\bdeliveries\b", t):
+            bad = [m.group(0) for m in many if _clock(m.group(0)) > hi]; n = len(many)
+            return _out(r, "Late" if bad else "On time", f"{len(bad)} of {n} deliveries {'was' if len(bad) == 1 else 'were'} late against {_hm(hi)}" + (": " + ", ".join(f"{_hm(_clock(x))} ({_dur(_clock(x) - hi)} late)" for x in bad) if bad else "") + f". That is {round((n - len(bad)) / n * 100, 1):g}% on time.", None, None, None, False, 0.88, missing, not bad)
         name = f"The window was {_hm(lo)} to {_hm(hi)}" if slot else f"Delivery was due by {_hm(hi)}"
         day = due or (spare[0] if spare else None)
         if c[0] < 0:
@@ -103,9 +117,12 @@ def check_delivery(text, today=None):
     m = re.search(r"(?i)\b(\d{1,2})\s?(?:-|to|or)\s?(\d{1,2})\s+(business |working |calendar |week)?[ -]?(days?|weeks?)\b", t)
     if m: lo, hi, biz, unit = int(m.group(1)), int(m.group(2)), (m.group(3) or "").strip().lower() in ("business", "working", "week"), m.group(4).lower().rstrip("s")
     else:
+        nm = row and re.search(rf"(?i)\b(?:{row[1]})", t)
         for a, b, n, u, bz in lengths(t):
+            if nm and a < nm.end() and b > nm.start(): continue  # '2Day' in a service's own name
+            if u == "hour" and n % 24 == 0 and re.search(r"(?i)\b(?:within|in|under|inside)\s*$", t[max(0, a - 10):a]): n, u = n // 24, "day"
             if u not in ("day", "week") or re.match(r"(?i)\s*(?:ago|later|late|early|after (?:that|dispatch|it))", t[b:b + 20]) or re.search(r"(?i)\b(?:took|arrived|after|delivered|received)(?: \w+)?\s*$", t[max(0, a - 25):a]): continue
-            if re.search(r"(?i)(?:\b(?:in|within|takes?|up to|promis\w*|guarantee\w*|quoted?|of|is|a|maximum|than|sla|deliver\w*|offers?|time|window|:)\s*|[(:]\s*)$", t[max(0, a - 25):a]) or re.match(r"(?i)[ -]*(?:deliver|ship|transit|service|promise|window|sla)", t[b:b + 14]): lo, hi, unit, biz = n, n, u, bz; break
+            if re.search(r"(?i)(?:\b(?:in|within|takes?|up to|promis\w*|guarantee\w*|quoted?|of|is|a|maximum|than|sla|deliver\w*|offers?|time|window|(?:promise|estimate|target|quote|sla) was|:)\s*|[(:]\s*)$", t[max(0, a - 25):a]) or re.match(r"(?i)[ -]*(?:deliver|ship|transit|service|promise|window|sla)", t[b:b + 14]): lo, hi, unit, biz = n, n, u, bz; break
         if hi and not re.search(r"(?i)exactly|\bday \d", t): lo = 1 if re.search(r"(?i)within|up to|no more|maximum|or less", t) else hi
         nd = re.search(r"(?i)\b(?:next|following)[- ](business |working )?day\b(?=[^.;]{0,30}(?:deliver|service|guarant|ship|promis))|\b(?:promis\w*|guarante\w*|deliver\w*) [^.;]{0,30}next[- ](business |working )?day\b", t)
         if not hi and nd: lo = hi = 1; biz = True
@@ -118,8 +135,11 @@ def check_delivery(text, today=None):
     took = next(((n, u, bz) for a, b, n, u, bz in lengths(t) if u in ("day", "week") and (re.search(r"(?i)\b(?:took|arrived|delivered|received|came|after)(?: (?:it|them|in|after|only))?\s*$", t[max(0, a - 25):a]) and not re.search(r"(?i)(?:will|must|shall|be|is|are) delivered (?:in|within)?\s*$", t[max(0, a - 30):a]) or re.match(r"(?i)\s*later", t[b:b + 8]))), None)
     if due is None and spare and not hi and got: due = spare[0]
     if hi and sent:
-        last = add(sent, hi, unit, biz); first = add(sent, lo, unit, biz); r["deliver_by"] = last.isoformat()
+        sat = biz and row and row[0] in SATURDAY and not src[0].startswith("the")
+        last = add(sent, hi, unit, biz); last = last if not sat else _six(sent, hi); first = add(sent, lo, unit, biz); r["deliver_by"] = last.isoformat()
         lines.append(f"Sent on {say(sent)}, {'it was' if got or last < today else 'it is'} due {'by' if lo == hi or lo == 1 else 'between ' + say(first) + ' and'} {say(last)}.")
+        if biz and not got and last >= today - dt.timedelta(10) and (last.month, last.day) in ((12, 25), (12, 26), (1, 1)): lines.append(f"{last.day} {last:%B} is a public holiday in many countries, so allow until the next working day.")
+        if sat: lines.append("Saturday counts as a working day for this service.")
         due = last
     if took and not got and sent: got = add(sent, *took)
     if due and got:
@@ -139,7 +159,7 @@ def check_delivery(text, today=None):
     if hi:
         if not row or src[0].startswith("the"): lines.insert(0, f"The promise is {f'{lo} to {hi}' if lo not in (hi, 1) else 'up to ' + str(hi) if lo != hi else hi} {word}{'' if hi == 1 else 's'} in transit.")
         if re.search(r"(?i)\b(?:on time|late|met|meet|breach|miss\w*|arrived|delivered on)\b", t): missing += [x for x, v in (("the dispatch date", sent), ("the delivery date", got)) if not v and not took]
-        if sent and not got and due < today and re.search(r"(?i)not (?:yet )?(?:arrived|been delivered|turned up)|still (?:waiting|not)|hasn't", t): lines.append(f"It has not arrived, so it is {plural((today - due).days, 'day')} late as of {say(today)}."); return _out(r, "Late", " ".join(lines), lo, hi, src, est, 0.85, missing, False, unit, word)
+        if sent and not got and due < today and re.search(r"(?i)not (?:yet )?(?:arrived|been delivered|turned up)|still (?:waiting|not)|hasn't|(?:and|still) nothing\b|nothing (?:has |had |'s )?(?:come|came|arrived|turned up|been delivered)|no sign of|never (?:came|arrived|turned up)|not here", t): missing = [x for x in missing if x != "the delivery date"]; lines.append(f"It has not arrived, so it is {plural((today - due).days, 'day')} late as of {say(today)}."); return _out(r, "Late", " ".join(lines), lo, hi, src, est, 0.85, missing, False, unit, word)
         return _out(r, "Window found", " ".join(lines), lo, hi, src, est, 0.85, missing, None, unit, word)
     if due: return _out(r, "Window found", f"Delivery is due on {say(due)}." + ("" if sig is None else f" A signature is {'required' if sig else 'not required'}."), None, None, ["the promise in the request"], est, 0.7, ["the delivery date"])
     if re.search(r"(?i)\border\b|\broute\b|\bstop\b", t): missing.append("the dispatch record for this order; no live dispatch system is connected")

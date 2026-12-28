@@ -37,17 +37,18 @@ from live_engine import check_uptime, check_email, check_cve, keep_kev
 
 def cost(text, contracts=None, lasts=None):
     """The disruption cost, or the ordinary contract audit when the text asks something else."""
-    r = impact(text, contracts, lasts); rep = check(text) if not contracts and re.search(r"(?i)\bregulator|\breports? (?:is |are |may be |might be )?due|\bwhich (?:\w+ ){0,4}reports?\b", text) else None
+    r = impact(text, contracts, lasts); rep = check(text) if not contracts and re.search(r"(?i)\bregulator|\breports? (?:is |are |may be |might be )?due|\bwhich (?:\w+ ){0,4}reports?\b|\b(?:must|should|does|do|has|have) (?:it|we|they|I|\w+)(?: have)?(?: to)? (?:report|notify)\b", text) else None
     if rep and rep["deadlines"]:
         if r and r["totals"]: return {**r, "summary": r["summary"] + " Regulator reports: " + rep["answer"], "answer": r["summary"] + " Regulator reports: " + rep["answer"]}
         return {"verdict": rep["verdict"], "summary": rep["answer"], "answer": rep["answer"], "obligations": [f"{x['report']} ({x['report_to']})" for x in rep["deadlines"]], "totals": [], "providers": [], "suppliers": [], "reporting": {k: rep[k] for k in ("answer", "deadlines", "missing", "checked_on")},
                 "missing": rep["missing"], "confidence": 0.85 if rep["verdict"] != "Unclear" else 0.6, "clauses": [], "engine": "reporting"}
     if contracts or r and r["verdict"] != "Unclear": return r or audit(text)
     x = audit(text)  # a single clause the cost calculator could not price
-    if not r and x.get("engine") == "general_answer" and re.search(r"(?i)\b(?:I|we|my|our|me|us)\b", text) and not re.search(r"(?i)\b(?:contracts?|clauses?|agreements?|terms|credits?|damages|sla|warranty|milestones?)\b", text):
+    if not r and x.get("engine") in ("general_answer", "needs_terms") and re.search(r"(?i)\b(?:I|we|my|our|me|us)\b", text) and not re.search(r"(?i)\b(?:contracts?|clauses?|agreements?|terms|credits?|damages|sla|warranty|milestones?)\b", text):
         need = "what your agreement with that supplier says about outages, credits or late delivery"  # someone describing their own situation, with no terms to work from
         say = f"What you are owed cannot be worked out yet, because no agreement was given. Still needed: {need}. Paste that part and say how long the problem lasted."
         return {**x, "summary": say, "reason": say, "answer": f"Unclear: {say}", "missing": [need], "obligations": [], "confidence": 0.8, "engine": "needs_terms"}
+    if str(x.get("summary", "")).startswith(f"{x['verdict']}: "): x = {**x, "summary": x["summary"].split(": ", 1)[1]}
     return x if not r or x.get("engine", "").startswith("clause_") and x["verdict"] != "Unclear" else r
 
 def unpack(body, keys=("contracts", "lasts_hours")):

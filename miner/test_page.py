@@ -1,6 +1,6 @@
 """Run: python3 miner/test_page.py. The page, its data file and the figures behind the what-if model."""
 import json, os, threading, urllib.request
-os.environ.setdefault("MINER_LOG", "/tmp/page-test-log")
+os.environ["MORE_MINERS"] = "1"; os.environ.setdefault("MINER_LOG", "/tmp/page-test-log")
 import server
 srv = server.Server(("127.0.0.1", 0), server.H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 get = lambda p: urllib.request.urlopen(f"http://127.0.0.1:{srv.server_port}{p}")
@@ -23,8 +23,13 @@ q = urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/disruption-cost"
 s = json.load(urllib.request.urlopen(q))["suppliers"][0]["scenarios"]
 ok("day by day", [x["owed"]["amount"] for x in s] == [5000, 10000, 15000, 20000] + [25000] * 6 and [x["can_terminate"] for x in s] == [False] * 3 + [True] * 7)
 ok("words not kept", "text" not in json.loads(open(os.path.join(os.environ["MINER_LOG"], "requests.ndjson")).readlines()[-1]))
-# what the page says about other builders' Miners must match the saved receipts
 page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "page.html")).read()
+# the question box: every example gets a decided answer from the route it names
+import re
+rows = re.findall(r"\['(\d{4})','[^']+','([^']+)','(\w+)','([^']+)'\]", page); ok("ten Miners", len({r[0] for r in rows}) == 10)
+for n, path, field, text in rows:
+    if path in server.ROUTES and path not in ("/server-uptime", "/email-security", "/cve-lookup"): ok("example " + n, server.ROUTES[path][0] == field and server.ROUTES[path][1](text)["verdict"] != "Unclear")
+# what the page says about other builders' Miners must match the saved receipts
 f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "evidence", "mcp", "day4-partner-signals.json")
 if os.path.exists(f):
     ship, links, spend = [x["payload"]["response"] for x in json.load(open(f))["records"]]

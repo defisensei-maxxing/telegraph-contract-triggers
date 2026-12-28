@@ -4,7 +4,7 @@ from engine import DATE_RE, MON, MONTHS, NUMW, fmt_money, money, parse_date
 
 NUMWORD = "|".join(sorted(NUMW, key=len, reverse=True))
 COUNT = rf"(\d{{1,4}}|{NUMWORD}|an?)"
-LENGTH = re.compile(rf"(?i)\b{COUNT}[ -]?(?:\(\d+\) )?(?:full |clear |more )?(calendar |business |working |week)?[ -]?(day|week|month|year|hour)s?\b")
+LENGTH = re.compile(rf"(?i)(?<![\d.])\b(\d{{1,4}}(?:\.\d{{1,2}}(?=[ -]?hour))?|{NUMWORD}|an?)[ -]?(?:\(\d+\) )?(?:full |clear |more )?(calendar |business |working |week)?[ -]?(day|week|month|year|hour)s?\b")
 SHORT = re.compile(rf"(?i)\b(?:(\d{{1,2}})(?:st|nd|rd|th)?\s+({MON})|({MON})\s+(\d{{1,2}})(?:st|nd|rd|th)?)\b(?!,?\s*\d{{4}})")
 
 def count(w):
@@ -13,7 +13,7 @@ def count(w):
 
 def lengths(t):
     """[(start, end, number, unit, business)] for each length of time in the text."""
-    return [(m.start(), m.end(), count(m.group(1)), m.group(3).lower(), (m.group(2) or "").strip().lower() in ("business", "working", "week")) for m in LENGTH.finditer(t)]
+    return [(m.start(), m.end(), float(m.group(1)) if "." in m.group(1) else count(m.group(1)), m.group(3).lower(), (m.group(2) or "").strip().lower() in ("business", "working", "week")) for m in LENGTH.finditer(t)]
 
 def day_count(n, unit): return n * {"day": 1, "week": 7, "year": 365}[unit] if unit in ("day", "week", "year") else None
 
@@ -37,6 +37,18 @@ def business_days(a, b):
     while a < b:
         a += dt.timedelta(1); n += a.weekday() < 5
     return n
+
+def spoken_dates(t, today):
+    """'before Christmas' and the like, written as dates. The year is the one named nearby, or the nearest Christmas to today."""
+    m = re.search(r"(?i)\b(?:it's|it is|today is|now)(?: now)? the (\d{1,2})(?:st|nd|rd|th)\b(?! of)(?: today)?", t); full = [parse_date(x.group(0)) for x in DATE_RE.finditer(t)]
+    if m and full and full[-1]:  # 'it's the 16th today', in the month of the date before it
+        d = full[-1]; d = d if not isinstance(d, dt.datetime) else d.date(); k = int(m.group(1)); d = add_months(d.replace(day=1), 1) if k < d.day else d.replace(day=1)
+        try: t = t[:m.start()] + f"today is {d.replace(day=k).day} {d:%B %Y}" + t[m.end():]
+        except ValueError: pass
+    if not re.search(r"(?i)\bchristmas\b", t): return t
+    y = re.search(r"\b(20\d\d)\b", t); y = int(y.group(1)) if y else today.year if today.month > 2 else today.year - 1
+    t = re.sub(r"(?i)\bbefore christmas(?: day)?\b(?! eve)", f"by 24 December {y}", t); t = re.sub(r"(?i)\bchristmas eve\b", f"24 December {y}", t)
+    return re.sub(r"(?i)\b(by|on|for) christmas(?: day)?\b", rf"\1 25 December {y}", t)
 
 def found_dates(t, today):
     """[(start, end, date, year_was_given)]. A date with no year takes the year given nearby, or else the latest one not far ahead."""

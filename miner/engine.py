@@ -36,6 +36,7 @@ def currencies(t):
     """'A$80,000' is AUD, and a bare '$' is AUD when the text is plainly Australian and names no other dollar."""
     for pre, code in (("AU?", "AUD"), ("US", "USD"), ("NZ", "NZD"), ("CA?", "CAD"), ("SG?", "SGD")): t = re.sub(rf"(?<![A-Za-z]){pre}\$\s?(?=\d)", code + " ", t)
     if re.search(r"\bAUD\b|\bAustralian?\b|\bA[EWC][DS]T\b|\bAPRA\b|\bNSW\b", t) and not re.search(r"\b(?:USD|NZD|CAD|SGD)\b", t): t = re.sub(r"(?<![A-Za-z])\$\s?(?=\d)", "AUD ", t)
+    t = re.sub(r"(?i)(?<![\w.,$€£₹])(\d[\d,]*(?:\.\d+)?) euros?\b", r"EUR \1", t); t = re.sub(r"(?i)(?<![\w.,$€£₹])(\d[\d,]*(?:\.\d+)?) (?:US )?dollars?\b", r"$\1", t)  # '300 euros', '450 dollars'
     return re.sub(r"(?i)(?<![\w.,$€£₹])(?<!USD )(?<!EUR )(?<!GBP )(?<!INR )(?<!AUD )(?<!NZD )(?<!SGD )(?<!CAD )(?<!JPY )(?<!CHF )(\d[\d,]*(?:\.\d+)?(?:\s?(?:million|m|k)\b)?)\s?(USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|JPY|CHF)\b(?!\s?\d)", lambda m: f"{m.group(2).upper()} {m.group(1)}", t)  # '1,000 GBP'
 
 def money(s):
@@ -243,9 +244,17 @@ def calc_interest(text):
     """Simple interest on a late invoice, from a stated number of days or from the due date and the payment (or as-of) date."""
     m = re.search(r"(?i)(\d+(?:\.\d+)?)\s?%\s*(?:simple |interest )*(?:per|a|each|/)\s*(month|annum|year)", text) or re.search(r"(?i)(\d+(?:\.\d+)?)\s?%\s*(p\.?a\b)", text)
     o = re.search(r"(?i)(\d+)\s*days\s*(?:past|overdue|late|beyond)", text); mon = money(text)
+    ago = None if o else re.search(r"(?i)\b(\d+|" + "|".join(NUMW) + r"|an?) (week|month)s? (?:past due|overdue|late)\b|\b(?:late|overdue|unpaid) (?:by|for) (\d+|" + "|".join(NUMW) + r"|an?) (week|month)s?\b", text)
     if not m or not mon or not re.search(r"(?i)interest|late|overdue|unpaid", text) or re.search(r"(?i)\bcompound", text): return None
     note = ""
     if o: days = int(o.group(1))
+    elif ago:  # whole months at a monthly rate need no day count
+        w, u = (ago.group(1) or ago.group(3)).lower(), (ago.group(2) or ago.group(4)).lower(); k = 1 if w in ("a", "an") else int(w) if w.isdigit() else NUMW[w]
+        if u == "month" and m.group(2).lower() == "month":
+            c, amt = mon[0]; rate = float(m.group(1)); it = round(amt * rate / 100 * k, 2); what = "late fee" if re.search(r"(?i)\bfee\b", text) and not re.search(r"(?i)\binterest\b", text) else "interest"
+            line = f"{rate:g}% x {k} month{'' if k == 1 else 's'} x {fmt_money(c, amt)} = {fmt_money(c, it)}"
+            return dict(verdict="Non-compliant", obligations=[line + ", not compounded."], summary=f"The {what} is {fmt_money(c, it)}: {line}. That is on top of the {fmt_money(c, amt)} and assumes the charge does not compound.", confidence=0.88)
+        days = k * (7 if u == "week" else 30)
     else:
         due = re.search(r"(?i)\b(?:due|payable|to be paid)\s+(?:on |by )?(" + DATE_RE.pattern + ")", text); ds = dates_in(text); n = len({(x, y) for x, y in mon})
         if not due or len(ds) != 2 or n != 1 or not re.search(r"(?i)\binterest\b", text): return None
@@ -506,10 +515,15 @@ def general_answer(text):
     summary = ("The figures and dates in the text could not be matched to a clause, so no result is given for them. State the clause, what happened and when in separate sentences. In general: " + " ".join(summ) if given else " ".join(summ) + " No specific contract text or performance facts were supplied, so this states the governing duties and the test for breach; apply it to the actual clause and dates to reach a final verdict.")
     return dict(verdict="Unclear", obligations=obligations, summary=summary, confidence=0.6)
 
+ASKS_DEADLINE = r"(?i)\b(?:last (?:day|date|moment)|latest|deadline|by when|by what|when (?:must|do|does|should|is)|how long (?:do|does|have))\b[^.?]*\?"
+
 def audit(contract: str) -> dict:
     """The audit, with the everyday clauses in clause_engine tried before the generic answers."""
-    r = _audit(contract)
-    if r.get("engine") in ("general_answer", "audit_general", "calc_notice"):  # the generic readers: a clause read exactly wins
+    r = _audit(contract); due = r.get("engine") == "trigger_notices" and len(r.get("missing", [])) == 1 and re.search(r"the date the (.+) was given \(the deadline is (.+)\)$", r["missing"][0])
+    if due and re.search(ASKS_DEADLINE, contract):  # the question is the deadline itself
+        say = f"The last day for the {due.group(1)} is {due.group(2)}." if ":" not in due.group(2) else f"The {due.group(1)} must be given by {due.group(2)}."
+        return {**r, "verdict": "Obligation found", "summary": say, "reason": say, "answer": say + " " + " ".join(r["obligations"]), "missing": [], "confidence": 0.9}
+    if r.get("engine") in ("general_answer", "audit_general", "calc_notice", "needs_terms") or r["verdict"] == "Unclear" and re.search(r"(?i)\bwithin (?:\w+ ){1,3}(?:of|after) (?:\w+ )?notice\b|\bhours?'? (?:\w+ )?notice\b", contract or ""):  # the generic readers: a clause read exactly wins
         from clause_engine import clauses
         text = currencies((contract or "").strip()); x = clauses(text)
         if x and (x["verdict"] != "Unclear" or r["verdict"] == "Unclear"): return {**x, "clauses": r["clauses"], "reason": x["summary"], "answer": f"{x['verdict']}: {x['summary']}"}
@@ -538,6 +552,10 @@ def _audit(contract):
             r["answer"] = f"{r['verdict']}: {r['summary']}"
             r["engine"] = f.__name__
             return r
+    if re.search(r"(?i)\b(?:I|we|my|our|me|us)\b", text) and not re.search(r"(?i)\b(?:contracts?|clauses?|agreements?|terms|credits?|damages|sla|warranty|milestones?|shall|must|applies|penalt\w+)\b|\d\s?%", text):
+        need = "the clause that covers this, and what happened and when"  # someone describing their own situation, with no terms to work from
+        say = f"This depends on the agreement, and none was given. Still needed: {need}. Paste that part of the agreement and add the dates."
+        return {"verdict": "Unclear", "obligations": [], "clauses": [], "summary": say, "reason": say, "answer": f"Unclear: {say}", "missing": [need], "confidence": 0.8, "engine": "needs_terms"}
     r = general_answer(text)
     r.update(clauses=clauses_of(text), reason=r["summary"], answer=f"{r['verdict']}: {r['summary']}", engine="general_answer")
     return r

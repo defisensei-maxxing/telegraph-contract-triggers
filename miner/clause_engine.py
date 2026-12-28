@@ -76,13 +76,14 @@ def renewal(t, ds):
         while business_days(last, end) < n: last -= dt.timedelta(1)
     else: last = add(end, -n, unit)
     line = f"The term ends on {say(end)}. {plural(n, ('business ' if biz else '') + unit)} before that is {say(last)}, the last day for notice."
+    if not sent and re.search(E.ASKS_DEADLINE, t): return out("Obligation found", [line], f"The last day to give notice is {say(last)}. Without notice by then the agreement renews.", 0.9)
     if not sent: return out("Unclear", [line], f"Notice must be given by {say(last)} to stop the renewal. Still needed: whether and when notice was given.", 0.85, ["the date notice was given"])
     late = (sent - last).days
     return out("Compliant", [line], f"Notice was in time, so the agreement does not renew: it was given on {say(sent)} and the last day was {say(last)}. It ends on {say(end)}.") if late <= 0 else out("Non-compliant", [line], f"Notice was {plural(late, 'day')} too late, so the agreement renews: it was given on {say(sent)} and the last day was {say(last)}.")
 
 # ---- delay damages
 def delay(t, ds):
-    if not named(t, r"\bdelay\w*|\blate\b|liquidated|\blds?\b"): return None
+    if not named(t, r"\bdelay\w*|\blate\b|liquidated|\blds?\b|\bdamages\b|\bpenalt\w*"): return None
     q = r"(?:per|for each|for every|a|each|every|for any)\s+"; per = rf"{q}(full |complete |started |commenced |part )?(calendar |business |working )?(hour|day|week)\b"
     m = re.search(rf"(?i)({AMT}|{PCT})(?!\s*(?:discount))[^.;]{{0,60}}?\b{per}", t)
     if not m or named(m.group(0), r"\binterest\b|\bcredit"): return None
@@ -156,6 +157,8 @@ def shortfall(t, ds):
     if len(a) != 1: return unclear(f"how many {w} were actually bought")
     got = int(a[0].group(1).replace(",", "")); sh = need - got
     if sh <= 0: return out("Compliant", [], f"The minimum was met: {got:,} {w} against {need:,}.")
+    fee = re.search(rf"(?i)\bshortfall (?:charge|fee|payment|penalty)[^.;%\d]{{0,20}}?({AMT})\s*(?:each|per|a|for each|for every)\b|({AMT})\s*(?:each|per \w+|for each \w+|for every \w+)[^.;]{{0,25}}\b(?:short|shortfall|missed|under)\b", t)
+    if fee: c, x = cash(fee.group(1) or fee.group(2)); return out("Non-compliant", [f"{sh:,} x {fmt(c, x)} = {fmt(c, sh * x)}."], f"The buyer is {sh:,} {w} short: {got:,} against a minimum of {need:,}. The shortfall charge is {fmt(c, sh * x)} ({sh:,} x {fmt(c, x)}).")
     p = re.search(rf"(?i)({AMT})\s*(?:each|per \w+|a \w+|apiece)", t); r = re.search(rf"(?i)\bshort\w*[^.;]{{0,60}}?{PCT}", t); full = named(t, r"take[- ]or[- ]pay|shortfall[^.;]{0,40}\b(?:at|for) (?:the )?(?:full )?(?:unit |contract )?price")
     s = f"The buyer is {sh:,} {w} short: {got:,} against a minimum of {need:,}."
     if p and (r or full): c, x = cash(p.group(1)); k = float(r.group(1)) / 100 if r else 1; return out("Non-compliant", [f"{sh:,} x {fmt(c, x)}" + (f" x {k * 100:g}%" if r else "") + f" = {fmt(c, sh * x * k)}."], f"{s} The shortfall payment is {fmt(c, sh * x * k)} ({sh:,} x {fmt(c, x)}{f' x {k * 100:g}%' if r else ''}).")
@@ -260,6 +263,126 @@ def share(t, ds):
     if e != c: return unclear(f"the {c} to {e} exchange rate", line)
     return out("Non-compliant" if gap > 0 else "Compliant", [line], line + (f" {fmt(c, y)} was paid, so {fmt(c, gap)} is still owed." if gap > 0 else f" {fmt(c, y)} was paid, " + ("which is right." if not gap else f"which is {fmt(c, -gap)} more than owed.")))
 
+def escalation(t, ds):
+    """A price that goes up by a fixed share every year, worked forward from a year whose price is given."""
+    m = re.search(rf"(?i)\b(?:goes up|go up|increas\w*|ris\w*|rais\w*|uplift\w*|escalat\w*)\b[^.;%]{{0,30}}?\b(?:by |of )?{PCT}[^.;]{{0,20}}?\b(?:every|each|per|a) (?:year|january|february|march|april|may|june|july|august|september|october|november|december|anniversary)|{PCT} (?:annual|yearly) (?:increase|rise|uplift)", t)
+    if not m or named(t, r"\bCPI|\bRPI|inflation|index\w*|\bcap\w*|\bup to\b|\bnot exceed"): return None
+    sums = list(re.finditer(AMT, t, re.I)); ys = [(y.start(), int(y.group(0))) for y in re.finditer(r"\b20\d\d\b", t)]
+    if len(sums) != 1 or len({y for _, y in ys}) != 2: return None
+    base = min(ys, key=lambda y: abs(y[0] - sums[0].start()))[1]; goal = next(y for _, y in ys if y != base); n = goal - base
+    if not 0 < n <= 30: return None
+    p = float(m.group(1) or m.group(2)); c, x = cash(sums[0].group(0)); vals = [x * (1 + p / 100) ** k for k in range(n + 1)]
+    return out("Obligation found", [f"{base + k}: {fmt(c, v)}" for k, v in enumerate(vals)], f"It is {fmt(c, vals[-1])} in {goal}: {fmt(c, x)} in {base}, raised by {p:g}% {plural(n, 'time')}, each rise on top of the last." + ("" if n == 1 else f" If each rise is on the {base} price only, it is {fmt(c, x * (1 + n * p / 100))}."), 0.85)
+
+def deposit(t, ds):
+    """A share paid up front, and what is left."""
+    m = re.search(rf"(?i){PCT}\s+(?:up[- ]?front |advance )?(deposit|down ?payment|advance|retainer|retention)\b[^.;%]{{0,30}}?({AMT})", t) or None; sums = list(re.finditer(AMT, t, re.I))
+    if not m or len(sums) != 1 or named(t, r"\binterest|\brefund|\blate\b"): return None
+    c, x = cash(m.group(3)); p = float(m.group(1)); a = round(x * p / 100, 2); w = m.group(2).lower()
+    return out("Obligation found", [f"{p:g}% of {fmt(c, x)} is {fmt(c, a)}."], f"The {w} is {fmt(c, a)}, which is {p:g}% of {fmt(c, x)}. That leaves {fmt(c, x - a)}.", 0.88)
+
+def notice_run(t, ds):
+    """A notice period, the day notice was given and the day the person left: was the notice long enough?"""
+    m = re.search(rf"(?i)\b{COUNT}\s*(?:\(\d+\)\s*)?(day|week|month)s?'?\s+(?:prior |advance |written )*notice\b", t)
+    if not m or len(ds) != 2 or named(t, r"\brenew|\bcure|\bbreach|\bpric|\bfix"): return None
+    gave = near(t, ds, r"(?:gave|given|giving|served|sent|handed in|submitted)(?: \w+){0,3}(?: notice)?(?: on)?|notice(?: was| is)?(?: \w+)?(?: on)?"); left = near(t, [d for d in ds if d[2] != gave], r"left|leaves?|leaving|moved out|moves? out|vacated?|ended|ends|stopped|quit|last day(?: was| is)?|terminat\w*|cancell?ed")
+    if not gave or not left: return None
+    n, u = count(m.group(1)), m.group(2).lower(); end = add(gave, n, u); short = (end - left).days; line = f"{say(gave)} plus {plural(n, u)} is {say(end)}."
+    return out("Compliant" if short <= 0 else "Non-compliant", [line], "The notice was long enough. " + line if short <= 0 else f"The notice was {plural(short, 'day')} too short. It was given on {say(gave)}, so it ran to {say(end)}, but the end was on {say(left)}. Payment is normally due to the end of the notice period.", 0.86)
+
+CLOCK = r"(\d{1,2})(?::(\d\d))? ?([ap])\.?m\b\.?|\b(\d{1,2}):(\d\d)\b"
+def hours_notice(t, ds):
+    """'24 hours' notice' where the text gives a clock time and a date for the notice and for the visit or change."""
+    m = re.search(rf"(?i)\b{COUNT}\s*hours?'?\s+(?:prior |advance |written )*notice\b", t)
+    if not m or len(ds) != 2 or ds[0][2] > ds[1][2]: return None
+    at = []
+    for i, j, d in ds:
+        x = re.search(rf"(?i)({CLOCK})\W*(?:on )?(?:\w+day,? )?(?:the )?$", t[max(0, i - 34):i]) or re.match(rf"(?i)\W*(?:at )?({CLOCK})", t[j:j + 14])
+        if not x: return None
+        h, mi, p, h2, m2 = x.groups()[1:]; at.append(dt.datetime(d.year, d.month, d.day, int(h) % 12 + (12 if p.lower() == "p" else 0) if h else int(h2), int(mi or m2 or 0)))
+    n = count(m.group(1)); got = (at[1] - at[0]).total_seconds() / 3600; ok = got >= n
+    return out("Compliant" if ok else "Non-compliant", [f"{got:g} hours passed between the two times."], f"{'Yes, enough' if ok else 'Not enough'} notice was given: {got:g} hours against the {n:g} required" + ("." if ok else f", {n - got:g} hours short."), 0.88)
+
+def monthly_day(t, ds):
+    """Something due by the same day of every month, and the day it came."""
+    m = re.search(r"(?i)\b(?:by|before|no later than|on or before) the (\d{1,2})(?:st|nd|rd|th)(?: day)? of (?:each|every|the following|the next) (?:calendar )?month\b", t)
+    if not m or len(ds) != 1 or not re.search(r"(?i)\b(?:arriv\w+|came|deliver\w+|received|sent|submitted|paid|made|filed|provided)(?: \w+)?(?: on)?\s*$", t[max(0, ds[0][0] - 30):ds[0][0]]): return None
+    d = ds[0][2]; due = d.replace(day=int(m.group(1))); late = (d - due).days
+    if late > 20: return None  # it may belong to the month after
+    return out("Compliant" if late <= 0 else "Non-compliant", [f"Due by {say(due)}, came on {say(d)}."], f"It was {'on time' if late <= 0 else plural(late, 'day') + ' late'}: due by {say(due)}, and it came on {say(d)}.", 0.86)
+
+def cured(t, ds):
+    """A breach that had to be put right within so many days of notice."""
+    m = re.search(rf"(?i)\b(?:fix\w*|cur\w+|remed\w+|correct\w*|put right|resolv\w+)\b[^.;]{{0,30}}?\bwithin {COUNT} (business |calendar |working )?(day|week|month)s?\b[^.;]{{0,25}}?\bnotice", t)
+    if not m or len(ds) != 2: return None
+    told = near(t, ds, r"notice(?: of \w+)?(?: was| is)?(?: \w+)?(?: on)?|notified|told|wrote|informed"); done = near(t, [d for d in ds if d[2] != told], r"fixed|cured|remedied|corrected|resolved|put right|repaired|today is|it is(?: now)?|as of")
+    if not told or not done: return None
+    n, biz, u = count(m.group(1)), (m.group(2) or "").strip().lower() in ("business", "working"), m.group(3).lower(); last = add(told, n, u, biz); late = (done - last).days; line = f"{say(told)} plus {plural(n, ('business ' if biz else '') + u)} is {say(last)}."
+    return out("Compliant" if late <= 0 else "Non-compliant", [line], f"{'No, there is no right to terminate for this' if late <= 0 else 'Yes, the right to terminate has arisen'}: the breach had to be fixed by {say(last)} and it was {'fixed' if not named(t, r'not (?:been )?fixed|still') else 'open'} on {say(done)}" + ("." if late <= 0 else f", {plural(late, 'day')} late."), 0.87)
+
+def ratio(t, ds):
+    """A target share, such as 98% on time, against a count such as 470 of 490."""
+    k = [x for x in re.finditer(r"(?i)(?<![\d.,])(\d[\d,]*) (?:out )?of (?:the |its |our |their )?(\d[\d,]*)\b(?!\s?%)", t)]; ps = [x for x in re.finditer(PCT, t)]
+    if len(k) != 1 or len(ps) != 1 or re.search(AMT, t, re.I) or not named(t, r"\btarget|\bmust|\bat least|\bpromis\w+|\bguarant\w+|\bcommit\w*|\bminimum|\bshall|\brequire\w*|\bmeet\b|\bmet\b"): return None
+    a, b = (int(x.replace(",", "")) for x in k[0].groups())
+    if not 0 < b or a > b: return None
+    want = float(ps[0].group(1)); bad = named(t[k[0].end():k[0].end() + 40], r"\b(?:late|failed|missed|wrong|defective|faulty|rejected|damaged)\b") or named(t[max(0, k[0].start() - 30):k[0].start()], r"\b(?:late|failed|missed|lost|damaged)\b[^.;]*$")
+    if bad: a = b - a
+    got = a / b * 100; ok = got >= want; need = -int(-b * want // 100)
+    return out("Compliant" if ok else "Non-compliant", [f"{a:,} of {b:,} is {got:.2f}%."], f"The target was {'met' if ok else 'missed'}: {a:,} of {b:,} is {got:.2f}% against {want:g}%." + ("" if ok else f" It needed {need:,}, so it was {need - a:,} short."), 0.9)
+
+def overage(t, ds):
+    """So many units included, a price for each, and a different price for the extra ones."""
+    inc = re.search(rf"(?i)\b(?:allows?|includes?|covers?|up to|first|for)\s+(?:up to |the first )?(\d[\d,]*)\s+(\w+)", t); ex = re.search(rf"(?i)\b(?:extra|additional|further|over(?:age)?|beyond)\b[^.;\d]{{0,30}}?({AMT})(?: each| per| a\b)?|({AMT})(?: each)? (?:for each|per|for every) (?:extra|additional|further)", t)
+    if not inc or not ex or inc.group(2).lower() in ("days", "months", "years", "hours", "weeks", "minutes"): return None
+    n = int(inc.group(1).replace(",", "")); w = inc.group(2).lower(); rest = t[inc.end():]
+    used = [x for x in re.finditer(rf"(?i)\b(?:have|has|had|used|use|sent|made|reached|with|are|were)\s+(?:now |only |about )?(\d[\d,]*)\b(?!\s?%)", rest)]
+    if len(used) != 1: return None
+    got = int(used[0].group(1).replace(",", "")); c, x = cash(ex.group(1) or ex.group(2)); more = max(0, got - n)
+    sums = [m for m in re.finditer(AMT, t, re.I) if not ex.start() <= m.start() < ex.end()]
+    if len(sums) > 1: return None
+    each = sums and re.match(rf"(?i)\s*(?:per|each|a|for each)\s*(?:{re.escape(w.rstrip('s'))}|each)?", t[sums[0].end():]) and named(t[sums[0].end():sums[0].end() + 20], rf"^\s*(?:each|per {re.escape(w.rstrip('s'))}|a {re.escape(w.rstrip('s'))})"); base = 0; lines = []
+    if sums: b = cash(sums[0].group(0)); base = b[1] * (min(n, got) if each else 1); lines.append(f"{min(n, got):,} x {fmt(c, b[1])} = {fmt(c, base)}." if each else f"Base charge {fmt(c, base)}.")
+    lines.append(f"{more:,} extra x {fmt(c, x)} = {fmt(c, more * x)}.")
+    return out("Obligation found", lines, f"The extra charge is {fmt(c, more * x)} for {more:,} {w} over the {n:,} included" + (f", so the total is {fmt(c, base + more * x)}: {fmt(c, base)} plus {fmt(c, more * x)}." if sums else "."), 0.87)
+
+def early_discount(t, ds):
+    """A discount for paying within so many days."""
+    m = re.search(rf"(?i){PCT}\s*(?:early[- ]payment |prompt[- ]payment |cash )?(?:discount|off|reduction)\b[^.;]{{0,40}}?\b(?:within|in)\s+{COUNT}\s+(?:calendar )?days?|\b{PCT}\s*/\s*(\d+)\b[^.;]{{0,12}}\bnet\b", t); sums = list(re.finditer(AMT, t, re.I))
+    if not m or len(sums) != 1: return None
+    p, n = float(m.group(1) or m.group(3)), count(m.group(2) or m.group(4)); c, x = cash(sums[0].group(0)); inv = near(t, ds, r"dated|issued|sent|raised|invoice(?: date)?(?: is| was| of)?|invoiced(?: on)?|received", r"") ; paid = near(t, [d for d in ds if d[2] != inv], r"paid|pay|payment(?: was)?(?: made)?|settled")
+    cut = round(x * p / 100, 2)
+    if not inv or not paid: return unclear("the invoice date and the payment date", f"Paid within {n} days, {fmt(c, x)} becomes {fmt(c, x - cut)}.")
+    last = inv + dt.timedelta(n); ok = paid <= last; line = f"The discount ran to {say(last)}: {plural(n, 'day')} from {say(inv)}."
+    return out("Compliant" if ok else "Obligation found", [line], f"The {'discounted' if ok else 'full'} amount is due, {fmt(c, x - cut if ok else x)}. {line} Payment on {say(paid)} was {'in time' if ok else plural((paid - last).days, 'day') + ' too late'}" + (f", which takes {p:g}% ({fmt(c, cut)}) off {fmt(c, x)}." if ok else f", so the {fmt(c, cut)} discount is lost."), 0.88)
+
+def warranty(t, ds):
+    """Cover for so many months from a date, and the day the fault appeared."""
+    m = re.search(rf"(?i)\b(?:warrant\w*|guarantee\w*|cover\w*|insur\w*)\b[^.;]{{0,50}}?\b{COUNT}[- ](day|week|month|year)s?\b|\b{COUNT}[- ](day|week|month|year)s?[' ]+(?:warranty|guarantee)", t)
+    if not m or len(ds) != 2 or named(t, r"\bterminat|\brenew|\bnotice\b"): return None
+    a, b = sorted(d for *_, d in ds); n, u = count(m.group(1) or m.group(3)), (m.group(2) or m.group(4)).lower(); end = add(a, n, u); ok = b <= end; line = f"{say(a)} plus {plural(n, u)} is {say(end)}."
+    return out("Compliant" if ok else "Non-compliant", [line], f"{'It is covered' if ok else 'It is not covered'}: cover ran to {say(end)} and this was on {say(b)}" + ("." if ok else f", {plural((b - end).days, 'day')} too late."), 0.87)
+
+def per_unit_day(t, ds):
+    """So much for each container (or pallet, truck, person) for each day, after some free days."""
+    m = re.search(rf"(?i)({AMT})\s*(?:per|each|a|for each|/)\s*(\w+)\s*(?:per|each|a|for each|/)\s*(day|week|hour)\b", t)
+    if not m or named(t, r"\bcap\w*|\bmax\w*|\bup to\b"): return None
+    w, u = re.sub(r"s$", "", m.group(2).lower()), m.group(3).lower(); rest = t[m.end():]
+    k = re.search(rf"(?i)\b{COUNT} (?:\w+ )?{re.escape(w)}s?\b", t[:m.start()] + " " * (m.end() - m.start()) + rest); free = re.search(rf"(?i)\b{COUNT} free {u}s?\b|\b(?:after|first) (?:the )?(?:first )?{COUNT} {u}s?(?: free| are free)?", t)
+    q = [x for x in re.finditer(rf"(?i)\b{COUNT} {u}s?\b", t) if not (free and x.start() < free.end() and x.end() > free.start())]
+    if not k or len(q) != 1: return None
+    c, x = cash(m.group(1)); n, d, f = count(k.group(1)), count(q[0].group(1)), count(free.group(1) or free.group(2)) if free else 0; pay = max(0, d - f)
+    return out("Non-compliant" if pay else "Compliant", [f"{n} x {pay} x {fmt(c, x)} = {fmt(c, n * pay * x)}."], f"The charge is {fmt(c, n * pay * x)}: {plural(n, w)} x {plural(pay, u)} x {fmt(c, x)}" + (f", after {plural(f, 'free ' + u)}." if f else "."), 0.87)
+
+def each_time(t, ds):
+    """A flat charge for each missed, late or repeated thing, and how many there were."""
+    m = re.search(rf"(?i)({AMT})\s+(?:\w+ ){{0,3}}?(?:for each|for every|per|each|every)\s+((?:missed|late|failed|bounced|broken|cancelled|lost|extra|additional|returned|unreturned) )(\w+)", t)
+    if not m or named(t, r"\bcap\w*|\bmax\w*|\bup to\b|\bnot exceed"): return None
+    how, what = m.group(2).strip().lower(), re.sub(r"s$", "", m.group(3).lower()); rest = t[:m.start()] + " " + t[m.end():]
+    k = [x for x in re.finditer(rf"(?i)\b{how}\s+{COUNT}\b(?!\s*(?:days?|weeks?|hours?|months?))|\b{COUNT}\s+(?:\w+ )?{re.escape(what)}s?\b", rest)]
+    if len(k) != 1: return None
+    n = count(k[0].group(1) or k[0].group(2)); c, x = cash(m.group(1)); return out("Non-compliant", [f"{n} x {fmt(c, x)} = {fmt(c, n * x)}."], f"The charge is {fmt(c, n * x)}: {plural(n, how + ' ' + what)} at {fmt(c, x)} each.", 0.88)
+
 def within(t, ds):
     """One period, one starting date and one later date. The sentence with the period says what the period is for."""
     P = rf"\b{COUNT}\s*(?:\(\d+\)\s*)?[- ]?(full |clear )?(business |working |calendar )?(day|week|month|year)s?\b"
@@ -272,6 +395,7 @@ def within(t, ds):
     a, b = sorted(d for *_, d in ds); end = add(a, n, unit, biz); late = (b - end).days; line = f"{say(a)} plus {plural(n, ('business ' if biz else '') + unit)} is {say(end)}."
     if named(s, r"\bwarrant\w*|\bguarantee\w*|\bcover\w*"): return out("Compliant" if late <= 0 else "Non-compliant", [line], f"{'It is covered' if late <= 0 else 'It is not covered'}: the period ran to {say(end)} and this was on {say(b)}" + ("." if late <= 0 else f", {plural(late, 'day')} after it ended."))
     if named(s, r"\bnon-?(?:compete|solicit\w*)|\bmay not\b|\b(?:must|shall) not\b|\brestrict\w*|\bprohibit\w*"): return out("Non-compliant" if late <= 0 else "Compliant", [line], f"{'This falls inside the restricted period' if late <= 0 else 'The restriction had ended'}: it ran to {say(end)} and this was on {say(b)}." + (" Whether the restriction can be enforced is a separate legal question." if late <= 0 else ""))
+    if named(s, r"\bconfidential\w*|\bsecret\w*"): return out("Non-compliant" if late <= 0 else "Compliant", [line], f"{'It was still confidential' if late <= 0 else 'It was no longer confidential'}: the duty ran to {say(end)} and this was on {say(b)}" + ("." if late <= 0 else f", {plural(late, 'day')} after it ended."))
     if not named(s, r"\bmust\b|\bshall\b|\bwill\b|\bhas to\b|\bhave to\b|\brequire\w*|\bagree\w*|\bcan\b|\bmay\b"): return None
     if re.search(r"(?i)\b(?:not|never|hasn't|has not|still)\b", t[ds[0][1]:]): return None
     return out("Compliant" if late <= 0 else "Non-compliant", [line], f"It was {'in time' if late <= 0 else plural(late, 'day') + ' late'}: it was due by {say(end)} and was done on {say(b)}." + (" Business days leave out weekends but not public holidays." if biz else ""))
@@ -302,7 +426,7 @@ def pembayaran(t, ds):
 def clauses(text):
     """The first clause that applies, or None."""
     t = re.sub(r"\s+", " ", text).strip(); ds = dates(t)
-    for f in (owed_by, pembayaran, renewal, extra_hours, delay, price_rise, shortfall, standing, support, part_delivery, milestones, payment, share, within):
+    for f in (deposit, hours_notice, monthly_day, notice_run, cured, escalation, ratio, early_discount, owed_by, pembayaran, renewal, extra_hours, delay, price_rise, shortfall, standing, support, part_delivery, milestones, payment, share, overage, per_unit_day, each_time, within, warranty):
         try: r = f(t, ds)
         except (ValueError, IndexError, AttributeError, KeyError, TypeError, ZeroDivisionError): r = None
         if r: r["engine"] = "clause_" + f.__name__; return r

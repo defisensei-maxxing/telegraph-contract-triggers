@@ -4,7 +4,7 @@ Uses the policy given in the text. If none is given and the shop is one of those
 shop's published policy and says when that page was read. Dates and fees are computed in code.
 """
 import datetime as dt, re
-from dates import add, count, day_count, fmt_money, found_dates, lengths, money, plural, say, sentences
+from dates import spoken_dates, add, count, day_count, fmt_money, found_dates, lengths, money, plural, say, sentences
 from engine import currencies
 from returns_data import SHOPS
 
@@ -31,7 +31,7 @@ def _windows(t):
     for s in sentences(t):
         for part in re.split(r"(?i);|,? (?:but|while|whereas) |, (?=(?:un)?opened|and (?:un)?opened)", s):
             if NOT_WINDOW.search(part) and not re.search(r"(?i)return\w* (?:\w+ ){0,6}within|within[^.]{0,40}\breturn", part): continue
-            back = re.search(r"(?i)\b(?:allows?|gives?|offers?)\b[^.;]{0,30}\b(?:from|of|after) (?:the )?(?:delivery|receipt|purchase)", part) and re.search(rf"(?i)\b(?:{BACK}|send it back)\b", t) or re.search(rf"(?i)\b(?:{BACK}|accepts? (?:only )?(?:un)?opened|only accepts?)\b", part) or (out and re.search(r"(?i)opened|sealed|\bitems\b", part))
+            back = re.search(r"(?i)\b(?:allows?|gives?|offers?)\b[^.;]{0,30}\b(?:from|of|after) (?:the )?(?:delivery|receipt|purchase)", part) and re.search(rf"(?i)\b(?:{BACK}|send it back)\b", t) or re.search(rf"(?i)\b(?:{BACK}|accepts? (?:only )?(?:un)?opened|only accepts?)\b", part) or re.search(r"(?i)\bpolicy\b[^.;\d]{0,15}\d+[ -]?(?:\w+ )?days?\b", part) or (out and re.search(r"(?i)opened|sealed|\bitems\b", part))
             if not back: continue
             for a, b, n, unit, biz in lengths(part):
                 tail = part[b:b + 45]; head = part[max(0, a - 40):a]
@@ -78,11 +78,44 @@ def damage_claim(t, today):
     lines.append("Your legal rights on goods that arrive damaged may still apply whatever the shop's own window says.")
     return _out(None, day_count(k, u) if end else day_count(n, unit), [rule] + ([rest] if rest else []), True, ["the policy in the request"], "Returnable" if ok else "Not returnable", " ".join(lines), 0.88, missing, end or last)
 
+def credit_after(t, today):
+    """'Full refund for 14 days, store credit after that': which one applies now."""
+    m = re.search(r"(?i)\b(?:store credit|credit note|exchange|voucher|gift card)s?\b[^.;,]{0,25}\b(after|beyond)\b", t)
+    if not re.search(r"(?i)\brefund\b", t): return None
+    two = re.search(r"(?i)[^.;]*\brefund\b[^.;]*\bexchange\b[^.;]*", t)
+    if not m and two and len(w := [x for x in lengths(t) if two.start() <= x[0] < two.end() and x[3] != "hour"]) == 2:  # '14 days for a refund and 30 days for an exchange'
+        got = next((d for a, _, d, _ in found_dates(t, today) if re.search(r"(?i)\b(?:bought|purchased|delivered|received|arrived|ordered)[^.;]{0,20}$", t[max(0, a - 40):a])), None); ago = next((x for x in lengths(t) if re.match(r"(?i)\s*ago", t[x[1]:x[1] + 6])), None)
+        if ago: got = add(today, -ago[2], ago[3], ago[4])
+        if not got: return None
+        ref, exc = add(got, w[0][2], w[0][3], w[0][4]), add(got, w[1][2], w[1][3], w[1][4]); rule = [two.group(0).strip()]
+        if today <= ref: return _out(None, day_count(w[0][2], w[0][3]), rule, True, ["the policy in the request"], "Returnable", f"Yes, for a refund until {say(ref)}" + (f", and for an exchange until {say(exc)}." if exc > ref else "."), 0.87, [], ref)
+        if today <= exc: return _out(None, day_count(w[1][2], w[1][3]), rule, True, ["the policy in the request"], "Returnable", f"An exchange, not a refund. The refund window closed on {say(ref)}, and an exchange is open until {say(exc)}.", 0.87, [], exc)
+        return _out(None, day_count(w[1][2], w[1][3]), rule, True, ["the policy in the request"], "Not returnable", f"Neither. The refund window closed on {say(ref)} and the exchange window on {say(exc)}.", 0.87, [], exc)
+    if not m: return None
+    L = [x for x in lengths(t) if x[0] >= m.start() and x[0] - m.end() < 6] or [x for x in lengths(t) if x[0] < m.start()][:1]; since = next((x for x in lengths(t) if re.match(r"(?i)\s*ago", t[x[1]:x[1] + 6])), None)
+    if not L or L[0][3] == "hour" or L[0] == since: return None
+    _, b, n, u, biz = L[0]; got = next((d for a, _, d, _ in found_dates(t, today) if re.search(r"(?i)\b(?:bought|purchased|delivered|received|arrived|ordered)[^.;]{0,20}$", t[max(0, a - 40):a])), None)
+    if since: got = add(today, -since[2], since[3], since[4])
+    if not got or len([x for x in lengths(t) if x != since and x[3] != "hour"]) != 1: return None
+    last = add(got, n, u, biz); word = re.sub(r"s$", "", re.match(r"(?i)(?:store credit|credit note|exchange|voucher|gift card)", m.group(0)).group(0).lower()); ok = today <= last; rule = next(s for s in sentences(t) if m.group(0) in s)
+    return _out(None, day_count(n, u), [rule], True, ["the policy in the request"], "Returnable", (f"Yes, for a full refund until {say(last)}. After that it is {word} only." if ok else f"Yes, but for {word}, not a refund. The full refund ran for {plural(n, u)}, to {say(last)}, and today is {say(today)}."), 0.85, [], last if ok else None)
+
+def until_date(t, today):
+    """A shop that takes returns until a named date."""
+    m = re.search(r"(?i)\b(?:returns?|refunds?|bring (?:it|them) back)\b[^.;?]{0,30}\b(?:until|by|up to|no later than|before)\s+(?:the )?", t)
+    if not m: return None
+    full = found_dates(t, today); end = next((d for a, _, d, _ in full if a == m.end()), None)
+    if not end or lengths(t): return None
+    seg = next(((a, y) for a, _, _, y in full if a == m.end())); others = [d for a, _, d, _ in full if a != m.end()]
+    if not seg[1] and others and end < max(others) and (max(others) - end).days > 200: end = end.replace(year=end.year + 1)
+    when = next((d for a, _, d, _ in full if a != m.end() and re.search(rf"(?i)\b(?:{NOW}|return(?: it| them)?(?: on)?|on)\s*$", t[max(0, a - 25):a]) and not re.search(r"(?i)(?:arrived|delivered|bought|purchased|received|ordered) (?:\w+ )?on\s*$", t[max(0, a - 30):a])), today); ok = when <= end
+    return _out(None, None, [next(s for s in sentences(t) if m.group(0).strip() in s)], True, ["the policy in the request"], "Returnable" if ok else "Not returnable", f"{'Yes' if ok else 'No'}. Returns are taken until {say(end)}, and {say(when)} is " + ("in time." if ok else f"{plural((when - end).days, 'day')} too late."), 0.87, [], end)
+
 def check_return(text, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
-    t = re.sub(r"[ \t]+", " ", currencies(text.replace("’", "'"))).strip(); shop = _shop(t); x = damage_claim(t, today)
+    t = re.sub(r"[ \t]+", " ", spoken_dates(currencies(text.replace("’", "'")), today)).strip(); shop = _shop(t); x = damage_claim(t, today) or credit_after(t, today) or (None if shop else until_date(t, today))
     if x: return x
-    facts = " ".join(s for s in sentences(t) if re.search(FACTISH, s)) or t
+    facts = " ".join(s for s in sentences(t) if re.search(FACTISH, s) or len(s.split()) < 4) or t
     wins = _windows(t); lines = []; missing = []; src = []; verified = False
     opened = bool(re.search(OPENED, facts)) and not re.search(SEALED, re.sub(r"(?i)[^.;]*\b(?:must|only|if)\b[^.;]*", "", facts))
     prices = [m for s in sentences(t) for m in money(re.sub(r"(?i)[^,.;]*\b(?:fee|charge)\b[^,;]*", "", s))]
@@ -109,6 +142,14 @@ def check_return(text, today=None):
         nv = shop.get("never") and re.search(rf"(?i)\b(?:{shop['never']})\b", rest)
         if nv: return _out(shop, 0, conditions, True, src, "Not returnable", f"{shop['name']} does not take back {nv.group(0).lower()} for a change of mind, going by the policy page read on {shop['read']}. Faulty goods are different.", 0.8)
     else:
+        f = re.search(r"(?i)[^.;]*\b(?:final[- ]sale|all sales (?:are )?final|(?:sale|clearance|discounted|reduced)(?: items?| goods| purchases)? (?:is|are) (?:all )?(?:final|non-?returnable|not returnable)|non-?returnable|no returns?|no refunds?)\b[^.;?]*(?=[.;]|$)", t)
+        if f and (re.search(r"(?i)\ball sales\b|\bno (?:returns?|refunds?)\b(?! on)", f.group(0)) or re.search(r"(?i)\b(?:sale|clearance|discounted|reduced|final)\b", " ".join(s for s in sentences(facts) if f.group(0).strip() not in s))):
+            return _out(None, None, [f.group(0).strip()], True, ["the policy in the request"], "Not returnable", f"No, not for a change of mind: the shop's rule is \"{f.group(0).strip()}\". A faulty or misdescribed item is different, and in the UK and EU most online orders can be cancelled within 14 days of delivery whatever the shop says.", 0.8, ["whether it was bought online, and in which country"])
+        bar = re.search(r"(?i)\b(?:no returns?|no refunds?|(?:do not|don't|cannot|can't) (?:accept returns?|take back|return))(?: or exchanges?)? (?:on|for|of) ([^.;:]+?)(?=,? (?:everything|all other|other|anything)\b|[.;:]|$)", t)
+        if bar:
+            stem = {w[:4] for w in re.findall(r"[a-z]{4,}", bar.group(1).lower())} - {"item", "good", "prod", "sale"}; mine = " ".join(s for s in sentences(t) if bar.group(0) not in s).lower()
+            hit = next((w for w in re.findall(r"[a-z]{4,}", mine) if w[:4] in stem), None)
+            if hit: return _out(None, None, [bar.group(0).strip()], True, ["the policy in the request"], "Not returnable", f"No, not for a change of mind: the policy says \"{bar.group(0).strip()}\", and that covers this {hit}. A faulty item is different.", 0.85)
         return _out(None, None, [], False, [], "Unclear", "No return window is stated and the shop's policy is not one we hold.", 0.3, ["the shop's return policy, or its name if it is a large US, UK or Australian shop"])
 
     final = re.search(r"(?i)[^.;]*\b(?:final[- ]sale|all sales (?:are )?final|non-?returnable|not returnable|(?:cannot|can't|can not|may not) be returned|no returns?)\b[^.;]*", t)
@@ -131,7 +172,7 @@ def check_return(text, today=None):
         else: bought.setdefault("purchase", d) if not bought else None
     for a, b, k, u, bz in lengths(t):
         tail, head = t[b:b + 60], t[max(0, a - 60):a]; head = re.split(r"[.;,]", head)[-1]
-        if re.match(r"(?i)\s*(?:ago|have passed|had passed|later|after|since)", tail) and u != "hour" and not re.match(r"(?i)\s*(?:after|since) (?:the )?(?:purchase|delivery|receipt|date|shipping|shipment|buying the)", tail) or re.match(r"(?i)\s*(?:after|since) (?:the )?(?:purchase|delivery|receipt|buying)", tail) and re.search(r"(?i)returned|return(?:ing)? (?:it|them)|is it|brought", head):
+        if re.match(r"(?i)\s*(?:ago|have passed|had passed|later|after|since)", tail) and u != "hour" and not re.match(r"(?i)\s*(?:after|since) (?:the )?(?:purchase|delivery|receipt|date|shipping|shipment|buying the)", tail) or re.match(r"(?i)\s*(?:after|since) (?:the )?(?:purchase|delivery|receipt|buying)", tail) and re.search(r"(?i)returned|return(?:ing)? (?:it|them)|is it|brought", head) or shop and not wins and u != "hour" and re.search(r"(?i)\breturn\w*\b[^.;]{0,50}\bafter\s*$", head) and re.match(r"(?i)\s*(?:[.?!,]|$)", tail):
             ev = next((e for e, r in BOUGHT if re.search(rf"(?i)\b(?:{r})", head) or re.match(rf"(?i)\s*(?:after|since) (?:the )?(?:{r})", tail)), "purchase"); ago = (k, u, bz, ev); break
     pretty = {"delivery": "it was delivered", "shipping": "it was shipped", "purchase": "it was bought"}
     window_from = start or ("delivery" if shop and re.search(r"deliver|receive", shop["start"]) and "delivery" in bought else None)
@@ -172,6 +213,12 @@ def check_return(text, today=None):
 
     worn = re.search(WORN, facts); rule = re.search(r"(?i)\b(?:unworn|unused|unwashed|not (?:been )?(?:worn|used)|original condition|new condition)\b", " ".join(conditions) + " " + t)
     needs_sealed = wins and re.search(r"(?i)\b(?:must (?:be|remain) (?:\w+ ){0,3}(?:unopened|sealed)|unopened (?:items|products) only|only (?:accept\w* )?(?:unopened|sealed)|opened (?:\w+ )?(?:cannot|can't|are not|may not))", t)
+    tags = re.search(r"(?i)\b(?:cut|removed|took|taken|ripped|tore|lost|threw)\b[^.;?]{0,25}\btags?\b(?: off| away)?|\bwithout (?:the |its )?tags?\b|\bno tags?\b|\btags? (?:are|is|have been|were|was) (?:off|gone|removed|missing|cut)", facts)
+    if ok and tags and re.search(r"(?i)\btags? (?:still )?(?:on|attached|in place|intact)|\bwith (?:the |all |its |original )*tags?\b", " ".join(conditions) + " " + t.replace(tags.group(0), "")): return _out(shop, days, conditions, verified, src, "Not returnable", " ".join(lines) + " But the policy needs the tags on, and they are off.", 0.85, missing, deadline)
+    box = re.search(r"(?i)\b(?:threw|thrown|lost|binned|recycled|no longer have|don't have|without|do not have)\b[^.;?]{0,20}\b(?:box|packaging|package)\b", t)
+    if ok and box and re.search(r"(?i)\boriginal (?:box|pack\w*)|\bin (?:its|the) (?:box|packaging)", " ".join(conditions) + " " + t.replace(box.group(0), "")): return _out(shop, days, conditions, verified, src, "Not returnable", " ".join(lines) + " But the policy needs the original packaging, and it is gone. The shop may still agree if you ask.", 0.83, missing, deadline)
+    slip = re.search(r"(?i)\b(?:threw away|lost|binned|no longer have|don't have|without|do not have)\b[^.;?]{0,14}\b(?:receipt|proof of purchase)\b", t); asks = t.replace(slip.group(0), "") if slip else ""
+    if ok and slip and re.search(r"(?i)\b(?:with|need\w*|requir\w*|must (?:have|show|bring)|original|valid|show(?:ing)?|keep)\b[^.;?]{0,14}\b(?:receipt|proof of purchase)\b", asks): return _out(shop, days, conditions, verified, src, "Not returnable", " ".join(lines) + " But the policy asks for the receipt. Without one the shop can refuse, so ask whether a bank statement or order email will do.", 0.8, missing, deadline)
     if ok and worn and rule: return _out(shop, days, conditions, verified, src, "Not returnable", " ".join(lines) + " But the policy needs it unused, and it has been used or worn.", 0.8, missing, deadline)
     if ok and opened and needs_sealed: return _out(shop, days, conditions, verified, src, "Not returnable", " ".join(lines) + " But the policy needs it unopened, and it was opened.", 0.85, missing, deadline)
     cost = None
@@ -182,6 +229,11 @@ def check_return(text, today=None):
         else: lines.append(f"A fee of {rate:g}% of the price applies."); missing.append("the price, to work out the fee")
         if opened and fee[2] and wins: lines.append("The fee applies because it was opened.")
     elif fee and not re.search(SEALED, facts) and ok is not False: lines.append("A restocking fee applies if it was opened."); missing.append("whether it was opened")
+    post = re.search(r"(?i)\b(?:buyer|customer|you|shopper|I)s? (?:must |have to |has to )?pays?\b[^.;?]{0,20}\b(?:return (?:postage|shipping)|postage|shipping)[^.;?]*", t)
+    if post and wins and ok and not cost:
+        z = money(post.group(0)); paid = [m for m in prices if m not in z]
+        if z and paid and z[0][0] == paid[0][0]: lines.append(f"You pay the return postage of {fmt_money(*z[0])}, so of the {fmt_money(*paid[0])} you keep {fmt_money(z[0][0], round(paid[0][1] - z[0][1], 2))}.")
+        elif z: lines.append(f"You pay the return postage of {fmt_money(*z[0])}.")
     ship = re.search(r"(?i)[^.;]*\bshipping\b[^.;]*\b(?:not refund\w*|non-?refund\w*|not returned)|[^.;]*\b(?:not|no) refund[^.;]*\bshipping\b[^.;]*", t)
     if ship and wins and ok:
         z = next((m for m in re.finditer(r"(?i)((?:USD|EUR|GBP|AUD|CAD|INR|SGD|NZD|[$€£₹])\s?\d[\d,]*(?:\.\d+)?) (?:for )?(?:shipping|postage|delivery)", t)), None)

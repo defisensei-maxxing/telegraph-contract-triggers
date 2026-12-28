@@ -14,7 +14,7 @@ UNIT = r"(?:units?|pieces?|pcs|ea|items?|boxes|box|cartons?|cases?|pallets?|roll
 WORDN = {w: i for i, w in enumerate("zero ONE two three four five six seven eight nine ten eleven twelve".split())}
 KINDS = [
     ("invoice", rf"^\s*INV[-#]?\d[\w-]*\s*[:(-](?=.*(?:@|\bx\b|\bat\b|{UNIT}\b))|(?:(?:supplier|vendor|tax|sales)(?:'s)? )?invoices?\b|\binvoiced\b|\bbilled\b|\bbills\b|\bbill\b(?! of)|\bcharged\b|\bcharges\b(?= (?:us )?(?:[$€£A-Z\d]|for))|\bcharges for\b"),
-    ("po", r"purchase orders?\b|\bP\.?O\.?s?\b(?=[\s:#-]|$)|\bPO(?=-?\d)|\bordered\b|\bthe order\b|\border (?=(?:is|was|says|shows|for|states|lists)\b)|\border:"),
+    ("po", r"purchase orders?\b|\b(?:the |their |our |your )?(?:quotes?|quotation|estimate)\b(?= (?:was|is|of|said|for|came|:)|:)|\bP\.?O\.?s?\b(?=[\s:#-]|$)|\bPO(?=-?\d)|\bordered\b|\bthe order\b|\border (?=(?:is|was|says|shows|for|states|lists)\b)|\border:"),
     ("receipt", r"goods[- ]rece(?:ipt|ived)(?: notes?)?\b|\bGRNs?\b|\breceiving (?:report|log|record)\b|\breceipts?\b|\bdelivery (?:notes?|dockets?|receipt)\b|\bpacking slips?\b|\breceived\b|\bdelivered\b|\bshipped\b|\bsupplied\b|\btime ?sheets?\b|\bwarehouse\b|\bsigned for\b|\bcounted\b|\barrived\b"),
     ("ledger", r"(?:(?:general|AP|accounts payable|purchase|supplier|our|the) )*ledger\b|\bGL\b|\bbooks\b|\bbooked\b|\bposted\b|\brecorded\b"),
     ("payment", r"bank (?:statement|feed|records?|account)\b|\bbank\b|\bremittance\b|\bpayments?\b(?! (?:for|terms?|due|of)\b)|\bpaid\b|\b(?:supplier|vendor) statement\b|\bstatement\b"),
@@ -267,10 +267,76 @@ def from_json(o):
     walk(o); return docs, notes
 
 # ------------------------------------------------------------------ checks
+def settle(text):
+    """Invoice amounts against the payments made, when the text gives plain sums: what is still open. None when a figure is left unexplained."""
+    sums = rf"(?:{CUR})\s?{NUM}|(?<![\w.,])\d[\d,]*\.\d\d(?![\d%])"; inv, paid, seen = [], [], 0; t = re.sub(r"\s+", " ", text)
+    if len(set(re.findall(CUR, t))) > 1 or re.search(rf"(?i)\b(?:PO|purchase order|quote|receipt|received|delivered|tax|VAT|GST|discount|credit note|refund\w*|fee|units?|each)\b| x | @ ", t): return None
+    kind = None; bank = re.search(r"(?i)\bledger\b[^?]*\bbank\b", t) and not re.search(r"(?i)\b(?:invoices?|paid|payments?|balances?|outstanding|che(?:que|ck)s?)\b", t)
+    if bank: t = re.sub(r"(?i)\bbank(?: statement| account)?\b", "payments", re.sub(r"(?i)\bledger\b", "invoices", t))
+    for m in re.finditer(rf"(?i)\b(?P<i>invoices?|bills?|billed|invoiced)\b|\b(?P<p>payments?|paid|pay|remitted|transferred)\b|(?P<a>{sums})|(?P<n>\b(?!(?:which|what)\b){ID})(?=[ :]*(?:for |of |is |was )?(?:{sums}))", t):
+        if m.group("i"): kind = "i"
+        elif m.group("p"): kind = "p"
+        elif m.group("n"): num = m.group("n"); kind = kind or "i"; (inv if kind == "i" else paid).append([num, None])
+        elif kind:
+            x = dec(m.group("a")); L = inv if kind == "i" else paid
+            if L and L[-1][1] is None: L[-1][1] = x
+            else: L.append([None, x])
+        else: return None
+    inv, paid = [x for x in inv if x[1] is not None], [x for x in paid if x[1] is not None]
+    if not inv or not paid: return None
+    cur = re.search(CUR, t); c = cur.group(0) if cur else ""; M = lambda x: (f"{c}{x:,.2f}" if len(c) == 1 else f"{c} {x:,.2f}") if c else f"{x:,.2f}"
+    a, b = sum(x for _, x in inv), sum(x for _, x in paid); gap = a - b; left = list(inv)
+    odd = []
+    for p in paid:
+        hit = next((x for x in left if x[1] == p[1]), None)
+        if hit: left.remove(hit)
+        else: odd.append(p)
+    name = lambda x: f"invoice {x[0]} ({M(x[1])})" if x[0] else f"the {M(x[1])} invoice"
+    if bank and len(left) == len(odd) == 1:
+        x, y = left[0][1], odd[0][1]; swap = sorted(q(x)) == sorted(q(y))
+        s = f"{left[0][0] or 'One entry'} is {M(x)} in the ledger but {M(y)} at the bank, a difference of {M(abs(x - y))}." + (" The digits look swapped in one of them." if swap else "") + (f" The other {len(inv) - 1} agree." if len(inv) > 2 else " The other entry agrees." if len(inv) == 2 else "")
+    elif gap == 0: s = f"The payments of {M(b)} cover the invoices of {M(a)} in full."
+    elif gap < 0: s = f"The payments of {M(b)} are {M(-gap)} more than the invoices of {M(a)}."
+    elif len(inv) > 1 and left and sum(x for _, x in left) == gap: s = f"{cap(' and '.join(name(x) for x in left))} {'is' if len(left) == 1 else 'are'} unpaid. Paid {M(b)} of {M(a)}, so {M(gap)} is still open."
+    else: s = f"{M(gap)} is still open: {M(b)} was paid against {M(a)} invoiced."
+    return s, gap, (left if len(inv) > 1 else [])
+
+def over_order(text):
+    """Several invoice amounts drawn against one order total."""
+    t = re.sub(r"\s+", " ", text); po = re.search(rf"(?i)\b(?:PO|purchase order|order|budget)\b[^.;\d]{{0,20}}?\b(?:total|value|is|was|of|for)\b[^.;\d]{{0,12}}?({CUR})\s?({NUM})", t); iv = re.search(r"(?i)\binvoic(?:es|ed)\b([^?]*)", t)
+    if not po or not iv or iv.start() < po.end() or re.search(r"(?i)\b(?:tax|VAT|GST|paid|ledger|credit)\b|\d\s?%", t): return None
+    xs = [(c, dec(x)) for c, x in re.findall(rf"({CUR})\s?({NUM})", iv.group(1))]
+    if len(xs) < 2 or {c for c, _ in xs} != {po.group(1)} or len(re.findall(rf"(?:{CUR})\s?{NUM}", t)) != len(xs) + 1: return None
+    c = po.group(1); M = lambda x: f"{c}{x:,.2f}" if len(c) == 1 else f"{c} {x:,.2f}"; a, b = sum(x for _, x in xs), dec(po.group(2)); gap = a - b
+    return gap, f"The {len(xs)} invoices add up to {M(a)} against an order of {M(b)}, " + (f"so they are {M(gap)} over." if gap > 0 else f"so {M(-gap)} is left on the order." if gap else "so the order is fully used.")
+
+def before_and_after_tax(text):
+    """One total that includes tax against one that does not, with the rate given."""
+    inc = re.search(rf"(?i)({CUR})\s?({NUM})[^.;]{{0,20}}?\b(?:includ\w*|incl\.?|with)\s+(\d+(?:\.\d+)?)\s?%\s+(?:VAT|GST|tax)", text); net = re.search(rf"(?i)({CUR})\s?({NUM})[^.;]{{0,12}}?\b(?:before|excluding|excl\.?|ex|net of|without|plus)\s+(?:VAT|GST|tax)\b", text)
+    if not inc or not net or inc.group(1) != net.group(1) or len(re.findall(rf"(?:{CUR})\s?{NUM}", text)) != 2: return None
+    c = inc.group(1); M = lambda x: f"{c}{x:,.2f}" if len(c) == 1 else f"{c} {x:,.2f}"; a, b, p = dec(inc.group(2)), dec(net.group(2)), D(inc.group(3)); want = r2(b * (1 + p / 100)); gap = a - want
+    s = f"{M(b)} before tax plus {p:g}% is {M(want)}"
+    return gap, (f"They match: {s}, the same as the total with tax." if abs(gap) <= D("0.01") else f"They do not match: {s}, and the total with tax is {M(a)}, a difference of {M(abs(gap))}.")
+
 def reconcile(text):
     """Texts of a known form first (invoice_forms), then the general reader."""
     import invoice_forms
-    return invoice_forms.forms(text or "") or _reconcile(text)
+    if re.search(r"(?i)\bledger\b", text or ""): text = re.sub(r"(?i)\binvoices received\b", "Invoices", text)  # a list of invoices, not of goods received
+    r = invoice_forms.forms(text or "") or _reconcile(text)
+    if r.get("reconciled") is None and "{" not in (text or "") and (y := settle(text or "")):
+        s, gap, left = y; r = {**r, "reconciled": gap == 0, "verdict": "Reconciled" if gap == 0 else "Not reconciled", "discrepancy": "None found" if gap == 0 else s.rstrip("."), "explanation": s, "missing": [], "mismatches": [] if gap == 0 else [{"type": "unpaid" if gap > 0 else "overpaid", "detail": s, "amount": float(abs(gap))}], "confidence": 0.85}
+    w = None if re.search(r"(?i)purchase order|\bP\.?O\b", text or "") else re.search(r"(?i)\b(quote|quotation|estimate)\b", text or "")
+    if r.get("reconciled") is None and (y := before_and_after_tax(text or "")):
+        gap, s = y; ok = abs(gap) <= D("0.01"); r = {**r, "reconciled": ok, "verdict": "Reconciled" if ok else "Not reconciled", "discrepancy": "None found" if ok else s.rstrip("."), "explanation": s, "missing": [], "mismatches": [] if ok else [{"type": "tax_total", "detail": s, "amount": float(abs(gap))}], "confidence": 0.88}
+    if r.get("reconciled") is None and (y := over_order(text or "")):
+        gap, s = y; r = {**r, "reconciled": gap <= 0, "verdict": "Not reconciled" if gap > 0 else "Reconciled", "discrepancy": s.rstrip(".") if gap > 0 else "None found", "explanation": s, "missing": [], "mismatches": [{"type": "over_order", "detail": s, "amount": float(gap)}] if gap > 0 else [], "confidence": 0.87}
+    net = re.search(r"(?i)\b(?:excluding|excl\.?|before|plus|ex|without) (?:(\d+(?:\.\d+)?)\s?% )?(VAT|GST|tax)\b", text or "")
+    if net and r.get("reconciled") and re.search(r"(?i)\btotal", text) and not re.search(r"(?i)\b(?:including|incl\.?|inclusive|with) (?:\d+(?:\.\d+)?\s?% )?(?:VAT|GST|tax)\b", text) and len(re.findall(r"(?i)\b(?:VAT|GST|tax)\b", text)) == 1:  # one side is before tax and the other does not say
+        need = f"whether the other total includes {net.group(2)}"; same = f"The figures are equal, but one of them is before {net.group(2)}. If the other one includes {net.group(2)}, they do not match" + (f", because {net.group(1)}% has to be added first." if net.group(1) else ".")
+        r = {**r, "reconciled": None, "verdict": "Unclear", "explanation": f"{same} Still needed: {need}.", "missing": [need], "confidence": 0.75}
+    if not w: return r
+    name = lambda x: x.replace("purchase order", w.group(1).lower()) if isinstance(x, str) else [name(y) for y in x] if isinstance(x, list) else {k: name(y) for k, y in x.items()} if isinstance(x, dict) else x
+    return name(r)
 
 def _reconcile(text):
     """reconciled is True, False, or None when a figure or a document is missing."""
@@ -295,6 +361,10 @@ def _reconcile(text):
     inv, po, rec = ([d for d in docs if d.kind == k and (d.items or d.v)] for k in ("invoice", "po", "receipt"))
     for i, d in enumerate(inv):
         if d.num and any(x.num == d.num for x in inv[:i]): flag(f"Invoice {d.num} appears twice.", d.v.get("total"), "duplicate_invoice")
+    twice = re.search(rf"(?i)\binvoices? (?:no\.? |number |#)?({ID})(?: and|,| &) (?:invoice (?:no\.? |number |#)?)?({ID})\b[^.;]*\b(?:both|same)\b[^.;]*\bsame (?:order|goods|delivery|items?|job|work|purchase|po|service)", raw)
+    if twice and twice.group(1) != twice.group(2):
+        sums = [x for x in ((d.v.get("total") or (d.items[0]["qty"] * d.items[0]["price"] if len(d.items) == 1 and d.items[0]["qty"] and d.items[0]["price"] else None)) for d in inv + po) if x]
+        flag(f"Invoices {twice.group(1)} and {twice.group(2)} are both for the same order, so one of them is a duplicate" + (f" and {M(sums[0])} should not be paid twice." if sums else "."), sums[0] if sums else None, "duplicate_invoice")
     everything, inv = inv, [d for i, d in enumerate(inv) if not (d.num and any(x.num == d.num for x in inv[:i]))]
     # each document's own arithmetic
     for d in everything + po:
