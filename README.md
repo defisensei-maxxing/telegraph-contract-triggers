@@ -53,12 +53,16 @@ Python 3 standard library only. `deploy/setup.sh <commit>` serves it over HTTPS 
 | `test_impact.py` | 81 | Cost by length of outage, several contracts at once |
 | `test_checks.py` | 178 | The six everyday checks; live ones use stand-ins for the network |
 | `test_forms.py` | 126 | Common invoice and statement layouts |
-| `test_questions.py` | 195 | Everyday questions in people's own words, for six Miners |
+| `test_questions.py` | 310 | Everyday questions in people's own words, for six Miners |
 | `test_reporting.py`, `test_page.py` | | Regulator deadlines, and the Knock-on page |
 
-The rules are pattern-based, so new wording can still miss. The questions in `test_questions.py` were written in seven
-rounds before their answers were seen. In the last round 16 of 26 were right first time; of the 10 misses, 6 came back as
-`Unclear` and 4 were wrong. Every miss was then fixed, which is why the file passes now.
+The rules are pattern-based, so new wording can still miss. The questions in `test_questions.py` were written before
+their answers were seen, then every miss was fixed, which is why the file passes now. First-try results are lower: on the
+last unseen set, 28 December 2026, 19 of 52 casual questions to six Miners were right first time, 26 came back as `Unclear` or
+incomplete and 7 were wrong. Clear wording with the clause, the figures and the dates does better.
+
+`miner/frames.py` is a second reader. It answers only when every figure in the question has a part to play, and it takes over
+when the main engine has no answer or the two disagree. `miner/plain.py` tidies typos and short forms first.
 
 Business-day counts leave out weekends, not public holidays.
 

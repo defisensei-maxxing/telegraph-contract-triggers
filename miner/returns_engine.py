@@ -4,7 +4,7 @@ Uses the policy given in the text. If none is given and the shop is one of those
 shop's published policy and says when that page was read. Dates and fees are computed in code.
 """
 import datetime as dt, re
-from dates import spoken_dates, add, count, day_count, fmt_money, found_dates, lengths, money, plural, say, sentences
+from dates import spoken_dates, add, business_days, count, day_count, fmt_money, found_dates, lengths, money, plural, say, sentences
 from engine import currencies
 from returns_data import SHOPS
 
@@ -263,6 +263,22 @@ def _out(shop, days, conditions, verified, sources, verdict, answer, conf, missi
 
 SENDBACK = r"(?i)\breturn\w*|\brefund\w*|\b(?:send|sent|sending|take|bring|post\w*|give|giv\w+)\b[^.?]{0,20}\bback\b|\bmoney back\b|\bexchange\b|\bstore credit\b"  # the text is about taking goods back
 OTHER = r"(?i)\b(?:flights?|airline|fares?|contracts?|suppliers?|invoices?|outages?|downtime|uptime|SLA|terminat\w+|courier|carrier|interest|damages|liabilit\w+|service credits?|breach|licen[cs]\w+|ledger|tenan\w+|landlord|deposit|warrant\w+)\b"
+def send_by(t, today):
+    """'It must reach the warehouse by 5 January and post takes 4 days': the last day to send it."""
+    a = re.search(r"(?i)\b(?:reach|arrive|be (?:back|received|there)|get (?:there|back)|received)\b[^.?;]{0,30}\b(?:by|before|on)\b", t); b = [x for x in lengths(t) if re.search(r"(?i)\b(?:post\w*|shipping|delivery|mail|courier|transit|takes?)\b[^.?;]{0,24}$", t[max(0, x[0] - 45):x[0]])]; ds = found_dates(t, today)
+    if not a or len(b) != 1 or len(lengths(t)) != 1 or len(ds) != 1 or not re.search(r"(?i)\b(?:latest|last|when|deadline)\b[^.]*\?", t) or b[0][3] not in ("day", "week"): return None
+    _, _, n, u, biz = b[0]; end = ds[0][2]; d = end - dt.timedelta(n * (7 if u == "week" else 1))
+    if biz:
+        d = end
+        while business_days(d, end) < n: d -= dt.timedelta(1)
+    return _out(None, None, [], True, ["the policy in the request"], "Policy found", f"Send it by {say(d)}: it has to arrive by {say(end)} and the post takes {plural(n, ('business ' if biz else '') + u)}. Allow a day or two more, because post can run late.", 0.86, deadline=d)
+
+def personal(t):
+    """'No refunds on personalised items', and the item was engraved."""
+    P = r"(?i)\b(?:personali[sz]ed|custom(?:i[sz]ed|[- ]made)?|made[- ]to[- ]order|bespoke|engraved|monogrammed)\b"; r = next((s for s in sentences(t) if re.search(P, s) and re.search(r"(?i)\bno (?:returns?|refunds?)|\b(?:not|cannot|can't|non-?)\W?(?:be )?(?:return|refund)", s) and "?" not in s), None)
+    fact = next((k for s in sentences(t) if s != r and (k := re.search(P[:-2] + r"|\b(?:printed|embroidered) with\b", s))), None) if r else None
+    return _out(None, None, [r.strip()], True, ["the policy in the request"], "Not returnable", f"No, not for a change of mind. The rule is \"{r.strip().rstrip('.')}\", and this one is {fact.group(0).lower()}. A faulty item is different.", 0.85) if fact else None
+
 def check_return(text, today=None):
     """The policy reader, with other ways of naming the window, the credit period and the condition tried when it finds no rule."""
     from frames import limit, refund_or_credit, unopened, window_text
@@ -279,6 +295,18 @@ def check_return(text, today=None):
         (c, x), (_, y) = got[0], money(less.group(1))[0]
         return {**r, "answer": r["answer"] + f" You would get back {fmt_money(c, round(x - y, 2))}: {fmt_money(c, x)} less the {fmt_money(c, y)} {less.group(2).lower()}."}
     r = net(r)
+    if x := send_by(flat, today): return x
+    each = re.search(rf"(?i)({CASH}) (?:\w+ ){{0,3}}(?:fee|charge)s? (?:per|for each|for every|on each) (?:item|product|garment|piece)", flat); many = re.search(r"(?i)\b(\d+|two|three|four|five|six) (?:items|products|garments|pieces|things)\b", flat); inside = re.search(r"(?i)\b(?:inside|within|still in|in) (?:the|its|their) (?:\S+ (?:day|week|month)s?|return (?:window|period)|time limit)", flat)
+    if each and many and inside and len(money(flat.replace(each.group(0), " "))) == 1:
+        (c, f), (d, v), k = money(each.group(1))[0], money(flat.replace(each.group(0), " "))[0], count(many.group(1))
+        if c == d and v >= f * k: return _out(None, None, [each.group(0).strip()], True, ["the policy in the request"], "Returnable", f"You would get back {fmt_money(c, round(v - f * k, 2))}: {fmt_money(c, v)} less {k} fees of {fmt_money(c, f)}, which is {fmt_money(c, f * k)}.", 0.85, cost=(c, f * k))
+    if r["verdict"] in ("Unclear", "Policy found") and (x := personal(flat)): return x
+    if r["verdict"] == "Policy found" and not r["retailer"] and re.search(SENDBACK, flat) and not re.search(OTHER, flat):  # one window, and how long ago it happened in other words
+        w = window_text(re.sub(r"(?i)\b(\S+ (?:day|week|month)s?) in\b(?=[ .,?!]*(?:$|[.?!,]))", r"\1 ago", flat)); w = w and re.sub(r"(?i)\b(?:had (?:it|them|this)(?: for)?|owned (?:it|them) for) (\S+ (?:day|week|month)s?)(?! ago)", r"bought it \1 ago", w); y = _check_return(w, today) if w else None
+        if y and y["verdict"] in ("Returnable", "Not returnable"): return net(y)
+    if r["verdict"] == "Returnable" and r["engine"] == "returns" and not r["retailer"] and re.search(r"(?i)\b(?:unopened|sealed)\b(?: \w+)? only|\bonly (?:if |when )?(?:it is |it's )?(?:unopened|sealed)", flat) and re.search(r"(?i)\b(?:I|we)(?:'ve| have)? opened\b", flat):
+        if re.search(r"(?i)\b(?:faulty|broken|defective|does(?:n't| not) work|damaged)\b", flat): return {**r, "answer": r["answer"] + " The unopened rule is for a change of mind. A fault is different: you had to open it to find it, and in the UK, EU and Australia the law covers faulty goods whatever the policy says."}
+        return {**r, "verdict": "Not returnable", "returnable": False, "answer": r["answer"] + " But the policy takes back unopened items only, and it was opened."}
     if r["verdict"] != "Unclear" or not re.search(r"^No return window", r["answer"]) or not re.search(SENDBACK, flat) or re.search(OTHER, flat): return r
     t = flat; src = ["the policy in the request"]; x = refund_or_credit(t, today)
     if x: return _out(None, None, [], True, src, x[0], x[1], 0.85)

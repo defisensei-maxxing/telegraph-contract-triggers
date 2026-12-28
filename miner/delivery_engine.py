@@ -174,9 +174,41 @@ def _out(r, verdict, answer, lo, hi, src, est, conf, missing=(), ok=None, unit="
 WAITING = r"(?i)\b(?:still|yet|overdue|not (?:arrived|here|come)|hasn't|haven't|has not|never (?:came|arrived)|waiting|nothing|no sign|complain\w*|chase)\b"
 PARCEL = r"(?i)\b(?:deliver\w*|parcels?|packages?|courier|carrier|shipping|shipped|dispatch\w*|post(?:ed|age)?|orders?|ordered|arriv\w+|tracking|shipment)\b"  # the text is about goods on their way
 OTHER = r"(?i)\b(?:flights?|fares?|damages|invoices?|refund\w*|returns?|returned|outages?|uptime|downtime|SLA|terminat\w+|interest|penalt\w+|notice|licen[cs]\w+|per (?:day|week)|credits?|warrant\w+|payment|pays?|paid|breach|send it back|sent? back|every day|each day|\d+[- ]day delay|disruption|force majeure|business days from delivery|days from delivery|orders entitled)\b"
+def same_month(t, today):
+    """'between 14 and 18 December 2026, came on the 16th': the 16th is in that month."""
+    ds = found_dates(t, today); m = re.search(rf"(?i)\b(?:{GOT})(?: on)? the (\d{{1,2}})(?:st|nd|rd|th)\b(?! (?:of )?[A-Z][a-z]{{2}})", t)
+    if not m or not ds or len({(d[2].year, d[2].month) for d in ds}) != 1: return t
+    d = ds[-1][2]
+    try: return t[:m.start(1)].rstrip().removesuffix("the").rstrip() + f" {d.replace(day=int(m.group(1))).day} {d:%B %Y}" + t[m.end():].lstrip("stndrh")
+    except ValueError: return t
+
+def clocked(t, today, hours=True):
+    """A limit in hours with both clock times, or a promised time and an arrival time on one day."""
+    from frames import CLOCK, limit, plural as many, span
+    blank = {"route": route_of(t), "signature_required": None, "carrier": None}
+    if hours and re.search(r"(?i)\b\d+[- ]hours?\b", t):
+        try: x = limit(t, today)
+        except (ValueError, IndexError, AttributeError): x = None
+        if x and "hour" in x["summary"]: ok = x["verdict"] == "Compliant"; return _out(blank, "On time" if ok else "Late", x["summary"].split(". ", 1)[1], None, None, ["the promise in the request"], False, 0.87, [], ok)
+    if hours: return None
+    c = list(re.finditer(rf"(?i)(?:{CLOCK})", t))
+    if len(c) != 2 or found_dates(t, today) or lengths(t) or re.search(r"(?i)\b(?:next day|tomorrow|yesterday)\b", t): return None
+    if not re.search(r"(?i)\b(?:eta|due|promised|expected|slot|by|before|booked|supposed|meant|scheduled)\b", t[:c[0].start()]) or not re.search(rf"(?i)\b(?:{GOT}|showed|came|here|got)\b", t[c[0].end():c[1].start()]): return None
+    def at(m): h, mi, p, h2, m2, w = m.groups(); return {"midnight": 0, "noon": 720, "midday": 720}[w.lower()] if w else (int(h) % 12 + (12 if p.lower() == "p" else 0)) * 60 + int(mi or 0) if h else int(h2) * 60 + int(m2)
+    a, b = at(c[0]), at(c[1]); late = b - a
+    if late < -720: return None
+    return _out(blank, "Late" if late > 0 else "On time", f"It was {span(late / 60) if late % 60 == 0 or late > 60 else many(late, 'minute')} late: due at {c[0].group(0).strip().rstrip('.')} and here at {c[1].group(0).replace('at ', '').strip().rstrip('.')}." if late > 0 else f"It was on time: due at {c[0].group(0).strip().rstrip('.')} and here at {c[1].group(0).replace('at ', '').strip().rstrip('.')}.", None, None, ["the times in the request"], False, 0.85, [], late <= 0)
+
+def tracked(t):
+    """'48 hours tracked' and '24 hour delivery' are named services: a promise in days."""
+    return re.sub(r"(?i)\b(24|48|72)[ -]hours? (tracked|delivery|service|shipping|courier|post)\b", lambda m: f"{m.group(2)} within {int(m.group(1)) // 24} days", t)
+
 def check_delivery(text, today=None):
     """The delivery reader, then the promise or the due date in other words, and lateness as of today for a parcel still awaited."""
-    today = today or dt.datetime.now(dt.timezone.utc).date(); r = _check_delivery(text, today); t = re.sub(r"\s+", " ", text)
+    today = today or dt.datetime.now(dt.timezone.utc).date(); t = re.sub(r"\s+", " ", text); x = clocked(t, today)
+    if x: return x
+    t = tracked(same_month(t, today)); r = _check_delivery(t, today)
+    if r["verdict"] == "Unclear" and (x := clocked(t, today, False)): return x
     if r["verdict"] in ("Unclear", "Window found") and re.search(r"^No delivery window|^$|^Delivery is due", r["answer"]):
         m = re.search(rf"(?i)\b(?:(?:it|they|parcel|package|order)(?: would|'d|'ll| will| was to| should)? (?:be here|come|arrive|get here|be delivered|be with (?:me|us)|turn up)|arrival|delivery) (?:by|on|before) (?:the )?(\d{{1,2}}(?:st|nd|rd|th)? (?:of )?[A-Za-z]+(?: 20\d\d)?|[A-Za-z]+ \d{{1,2}}(?:st|nd|rd|th)?(?:,? 20\d\d)?)", t); d = found_dates(m.group(1), today) if m else None
         if d and len(found_dates(t, today)) == 1:

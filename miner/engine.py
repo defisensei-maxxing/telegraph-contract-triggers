@@ -264,6 +264,9 @@ def calc_interest(text):
         if days <= 0: return dict(verdict="Compliant", obligations=[f"Due {dd.isoformat()}, paid {act[0].isoformat()}."], summary="It was paid on time, so no late interest is owed.", confidence=0.9)
     rate = float(m.group(1)); c, amt = mon[0]; monthly = m.group(2).lower() == "month"; base, per = (30, "month") if monthly else (365, "year")
     payer = re.search(r"(?i)from\s+(\w+)\s+to\s+(\w+)", text) if o else None; who = payer.group(2) if payer else "The payer"
+    if monthly and note and dd.day == act[0].day:  # whole calendar months at a monthly rate
+        k = (act[0].year - dd.year) * 12 + act[0].month - dd.month; it = round(amt * rate / 100 * k, 2); line = f"{rate:g}% x {k} month{'' if k == 1 else 's'} x {fmt_money(c, amt)} = {fmt_money(c, it)}"
+        return dict(verdict="Non-compliant", obligations=[f"{line}{note}, not compounded."], summary=f"It is {k} month{'' if k == 1 else 's'} late, so the interest owed is {fmt_money(c, it)}: {line}, as simple interest.", confidence=0.87)
     it = round(amt * rate / 100 * days / base, 2)
     return dict(verdict="Non-compliant", obligations=[f"{who}: pay {fmt_money(c, amt)}; {days} days overdue{note}.",
                 f"Late interest owed by {who}: {rate:g}%/{per} x {days}/{base} = {fmt_money(c, it)}, as simple interest."],

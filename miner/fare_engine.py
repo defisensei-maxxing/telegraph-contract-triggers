@@ -317,15 +317,54 @@ def keeps(t):
     """'the airline keeps EUR 90' from a ticket at one price."""
     k = re.search(rf"(?i)\b(?:keeps?|retains?|holds? back|withholds?|deducts?|takes? off)\b (?:back )?({CASH})", t)
     if not k or not re.search(r"(?i)\bcancel", t) or re.search(r"\d\s?%|(?i:\bno-?show|\bhours?\b|\bdays?\b)", t): return None
-    rest = t.replace(k.group(0), " "); tax = re.search(rf"(?i)\btax\w*(?: and fees)?[^.;\d]{{0,12}}({CASH})[^.;?]{{0,30}}\b(?:back|refund\w*|returned)\b", rest); rest = rest.replace(tax.group(0), " ") if tax else rest; fare = set(money(rest)); c, x = money(k.group(1))[0]
+    rest = t.replace(k.group(0), " "); tax = re.search(rf"(?i)\btax\w*(?: and fees)?[^.;\d]{{0,12}}({CASH})[^.;?]{{0,30}}\b(?:back|refund\w*|returned)\b", rest); rest = rest.replace(tax.group(0), " ") if tax else rest; fare = set(money(rest)); c, x = money(k.group(1))[0]; per = re.match(r"(?i) (?:per|a|each|for each)\b ?(?:ticket|passenger|person|seat)?", t[k.end():]); many = re.search(rf"(?i)\b{NUM} (?:tickets?|passengers?|people|seats?)\b", t)
+    if bool(many) != bool(per) or many and re.search(r"(?i)\beach\b", rest) or re.search(NOREF, t): return None
+    x *= _n(many.group(1)) if per else 1
     if len(fare) != 1 or next(iter(fare))[0] != c or next(iter(fare))[1] < x: return None
     f = next(iter(fare))[1]; back = round(f - x, 2); T = money(tax.group(1))[0][1] if tax else 0; back = max(back, T)
     return _out(None, True, None, (c, x), [k.group(0).strip()], ["the fare rules in the request"], "Refundable", f"You get {fmt_money(c, back)} back: {fmt_money(c, f)} less the {fmt_money(c, x)} kept." + (f" That includes the {fmt_money(c, T)} of taxes, if they are part of the {fmt_money(c, f)}." if tax else ""), 0.86, [], (c, back))
 
+def _hours(t, rx):
+    m = re.search(rf"(?i){rx}", t); return m and (float(m.group("n")) if m.group("n")[0].isdigit() else 1 if m.group("n").lower() in ("a", "an") else _n(m.group("n"))) * {"hour": 1, "day": 24, "week": 168, "month": 720}[m.group("u").lower()]
+SPAN = r"(?P<n>\d+|an?|one|two|three|four|five|six|seven|ten) (?P<u>hour|day|week|month)s?"
+
+def tiers(t):
+    """'70% back if cancelled a week or more ahead and 30% otherwise', cancelled 4 days ahead."""
+    m = re.search(rf"(?i)\b(refund\w*|charge\w*|fee|penalty)\b[^.;\d]{{0,20}}(\d+(?:\.\d+)?)\s?%[^.;%]{{0,40}}?\b(?:at least |more than |over )?{SPAN}(?: or more| or longer)? (?:ahead|before|out|in advance|prior|notice)[^.;%]{{0,30}}?(\d+(?:\.\d+)?)\s?% (?:otherwise|after(?: that)?|later|if later|within|less|closer)", t); fare = set(money(t))
+    if not m or len(fare) != 1 or len(re.findall(r"\d\s?%", t)) != 2: return None
+    rest = t.replace(m.group(0), " "); lim = _hours(m.group(0), SPAN + r"(?: or more| or longer)? (?:ahead|before|out|in advance|prior|notice)"); h = _hours(rest, SPAN + r" (?:ahead|before|out|in advance|prior|to go|away|notice)")
+    if lim is None or h is None or re.search(r"(?i)\b(?:more than|over)\b", m.group(0)) and h == lim: return None
+    p = float(m.group(2) if h >= lim else m.group(5)); kept = not m.group(1).lower().startswith("refund"); c, v = next(iter(fare)); back = round(v * ((100 - p) if kept else p) / 100, 2)
+    return _out(None, back > 0, None, (c, round(v - back, 2)), [m.group(0).strip()], ["the fare rules in the request"], "Refundable" if back else "Not refundable", f"You get {fmt_money(c, back)} back. {'That is at least' if h >= lim else 'That is less than'} {'one' if m.group('n').lower() in ('a', 'an') else m.group('n')} {m.group('u')}{'' if m.group('n').lower() in ('a', 'an', 'one', '1') else 's'} ahead, so the {p:g}% {'charge' if kept else 'refund'} applies to {fmt_money(c, v)}.", 0.86, [], (c, back))
+
+def change_by(t, today):
+    """'changes allowed up to 3 days before departure', with the date of the flight."""
+    m = re.search(rf"(?i)\b(chang\w*|cancel\w*|refund\w*)\b[^.;]{{0,30}}\b(?:up to|until|till|at least|no later than|not less than)\b[^.;\d]{{0,12}}{SPAN} (?:before|prior|ahead)", t); ds = found_dates(t, today)
+    if not m or not ds or len(ds) > 2 or m.group("u").lower() == "month" or money(t) or "%" in t or not re.search(r"(?i)\b(?:can|still|too late|allowed|able|may)\b[^.]*\?", t): return None
+    fly = next((d for a, b, d, _ in ds if re.search(r"(?i)\b(?:flight|fl(?:y|ies|ying)|depart\w*|leav\w+|travel\w*)\b[^.;?]{0,20}$", t[max(0, a - 45):a])), None); now = next((d for *_, d, _ in ds if d != fly), today)
+    if not fly or now > fly: return None
+    last = fly - dt.timedelta(hours=_hours(m.group(0), SPAN)); ok = now <= last; w = "change" if m.group(1).lower().startswith("chang") else "cancel"
+    if m.group("u").lower() == "hour" and (fly - now).days * 24 - _hours(m.group(0), SPAN) in range(-24, 25): return None  # the hour of departure decides
+    return _out(None, None, None, None, [m.group(0).strip()], ["the fare rules in the request"], "Allowed" if ok else "Not allowed", f"{'Yes' if ok else 'No, it is too late'}. The last day to {w} was {say(last)}".replace("was", "is" if ok else "was") + f", and it is {say(now)}. The flight is on {say(fly)}.", 0.87, [], None)
+
+def several(t):
+    """'4 tickets at $150 each, $35 cancellation fee per ticket'."""
+    k = re.search(rf"(?i)\b{NUM} (?:tickets?|passengers?|people|seats?)\b[^.;?€£$\d]{{0,20}}({CASH}) (?:each|per \w+|a \w+|apiece)", t); f = re.search(rf"(?i)({CASH}) (?:\w+ )?(?:cancel\w*|refund|admin\w*) (?:fee|charge|penalty)?[^.;?]{{0,12}}(?:per|a|each|for each) ?(?:ticket|passenger|person|seat)?|\bcancel\w*[^.;?€£$\d]{{0,20}}({CASH}) (?:per|a|each) ?(?:ticket|passenger|person|seat)?", t)
+    if re.search(NOREF, t) or not k or not f or len(money(t)) != 2 or "%" in t or not re.search(r"(?i)refund|back|cancel", t): return None
+    n = _n(k.group(1)); (c, p), (d, x) = money(k.group(2))[0], money(f.group(1) or f.group(2))[0]
+    if c != d or x > p: return None
+    back = round(n * (p - x), 2); return _out(None, back > 0, None, (c, x * n), [f.group(0).strip()], ["the fare rules in the request"], "Refundable", f"You get {fmt_money(c, back)} back in total: {n} tickets at {fmt_money(c, p)} is {fmt_money(c, n * p)}, less {n} fees of {fmt_money(c, x)}, {fmt_money(c, n * x)}.", 0.87, [], (c, back))
+
+def own_choice(t):
+    """A passenger who cancelled is not owed the fixed sum for a cancelled flight."""
+    if not re.search(r"(?i)\b(?:I|we)(?: have|'ve)? cancel\w+\b[^.?]*\b(?:myself|ourselves|my (?:own )?(?:trip|booking|ticket|flight))|\bcancel\w* (?:it |the \w+ )?(?:myself|ourselves)\b", t) or not re.search(r"(?i)compensat|e[cu] ?261|uk ?261", t) or re.search(r"(?i)\bif I\b|\b(?:airline|they|carrier|ryanair|easyjet|klm|lufthansa|british airways|air france|iberia|wizz air|vueling)\b[^.?]{0,20}\b(?:cancel|delay|late)", t): return None
+    return _out(None, None, None, None, ["Fixed compensation is for flights the airline cancels or runs late"], [EU261], "No compensation due", "No. Fixed compensation under UK and EU rules is owed when the airline cancels or delays the flight, not when the passenger cancels. Your fare's own rules decide any refund, and unused taxes can often be claimed back.", 0.88, [], None)
+
 def check_fare(text, today=None):
     """The rules reader, with a few whole questions worked out first and a travel month read as a date."""
     today = today or dt.datetime.now(dt.timezone.utc).date(); t = re.sub(r"\s+", " ", currencies(text.replace("’", "'"))).strip()
-    x = swap_cost(t) or free_until(t) or keeps(t)
+    text = re.sub(r"(?i)\b((?:mov|chang|reschedul|shift|push|brought|retim)\w*\b[^.;?]{0,30}?)\b(an?|one|two|three|\d) days? (earlier|later|forward|back)\b", lambda k: f"{k.group(1)}{24 * (1 if k.group(2).lower() in ('a', 'an') else _n(k.group(2)))} hours {k.group(3)}", text)
+    x = own_choice(t) or swap_cost(t) or tiers(t) or free_until(t) or keeps(t) or change_by(t, today) or several(t)
     if x: return x
     m = re.search(r"(?i)\b(?:flight|flights|fly|flying|travel\w*|trip|leaving|departing|departs|leaves)\b(?: \w+){0,4}? in (January|February|March|April|May|June|July|August|September|October|November|December)\b(?! \d)", t)
     if m:  # 'a flight in March': counted from the first of that month

@@ -26,6 +26,8 @@ def tidy(t):
         w = m.group(0); k = w.lower(); x = SHORT.get(k) or NEAR.get(k)
         return w if not x or w.isupper() and len(w) < 5 else x[0].upper() + x[1:] if w[0].isupper() else x
     t = re.sub(r"(?<![\w@/.:'-])[A-Za-z][a-z']*[a-z](?![\w@/]|[.-]\w|')", word, t)
+    t = re.sub(r"\b(\d{1,3}) ?h ?(\d{1,2}) ?m(?:in)?\b", r"\1 hours \2 minutes", t); t = re.sub(r"(?<![\d.,:$€£])\b(\d{1,3})h\b", r"\1 hours", t)
+    t = re.sub(r"(?i)\b(\d{1,3})((?:, ?\d{1,3})*),? (or|and) (\d{1,3}) (day|week|hour|month)s\b(?! of\b)", lambda m: ", ".join(f"{x} {m.group(5)}s" for x in [m.group(1), *re.findall(r"\d+", m.group(2))]) + f" {m.group(3)} {m.group(4)} {m.group(5)}s", t)  # 5, 15 or 45 days
     t = re.sub(r"(\d)\s?hrs?\b", r"\1 hours", t); t = re.sub(r"(\d)\s?mins?\b", r"\1 minutes", t); t = re.sub(r"\bper ?cent\b", "%", t)
     t = re.sub(r"(?i)\b(one|two|three|four|five|six|a)? ?fortnights?\b", lambda m: f"{'' if not m.group(0).startswith(' ') else ' '}{14 * NUM.get((m.group(1) or 'a').lower(), 1)} days", t)
     t = re.sub(r"(?i)\b(?:an? )?half[- ](?:a )?day(?! off)(?='s|\b)", "12 hour" , t); t = re.sub(r"(?i)\b(?:a|one) week and a half\b", "11 days", t)
