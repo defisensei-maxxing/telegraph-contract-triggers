@@ -33,6 +33,9 @@ from recon_engine import reconcile
 from returns_engine import check_return
 from delivery_engine import check_delivery
 from fare_engine import check_fare
+from engine import currencies
+from frames import CONTRACT, COST, INVOICE, first
+from plain import tidy
 from live_engine import check_uptime, check_email, check_cve, keep_kev
 
 def cost(text, contracts=None, lasts=None):
@@ -50,6 +53,23 @@ def cost(text, contracts=None, lasts=None):
         return {**x, "summary": say, "reason": say, "answer": f"Unclear: {say}", "missing": [need], "obligations": [], "confidence": 0.8, "engine": "needs_terms"}
     if str(x.get("summary", "")).startswith(f"{x['verdict']}: "): x = {**x, "summary": x["summary"].split(": ", 1)[1]}
     return x if not r or x.get("engine", "").startswith("clause_") and x["verdict"] != "Unclear" else r
+
+def same(r, f):
+    """Do the engine and the second reader agree on the verdict and on every sum of money?"""
+    owed = [o["amount"] for t in f.get("totals", []) for o in t["owed"]] + [b["amount"] for b in f.get("mismatches", []) if b.get("amount")]
+    if len(f.get("totals", [])) > max(1, len(r.get("totals", []))): return False  # one length of several was answered
+    text = json.dumps(r, default=str).replace(",", ""); seen = {round(float(x), 2) for x in re.findall(r"\d+(?:\.\d+)?", text)}
+    return r.get("verdict") == f["verdict"] and all(round(float(x), 2) in seen for x in owed if x)
+
+def spoken(run, readers=None):
+    """The same engine, reading casual writing. A second reader, which must use every figure in the text, takes over when the engine has no answer or the two disagree."""
+    def go(text, *a, **k):
+        text = tidy(text); r = run(text, *a, **k)
+        if not readers or a or any(k.values()) or not isinstance(text, str) or "{" in text or len(text) > 1200: return r
+        f = first(readers, currencies(text))
+        if not f or same(r, f): return r
+        return {**r, **f, "reason": f["summary"], "answer": f"{f['verdict']}: {f['summary']}"} if readers is CONTRACT else f
+    return go
 
 def unpack(body, keys=("contracts", "lasts_hours")):
     """The request when it arrives as JSON inside one text field, as some callers send it through Telegraph. `keys` name the fields that mark it."""
@@ -78,9 +98,9 @@ def documents(body, c):
 LOG_DIR = os.environ.get("MINER_LOG", "/var/log/contract-triggers")
 VERSION = "contract-triggers/1.0"
 MAX_CHARS = 20000
-ROUTES = {"/contract-triggers": ("contract", audit), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", cost), "/invoice-match": ("ledger", reconcile),
-          "/return-policy": ("question", check_return), "/delivery-window": ("question", check_delivery), "/fare-rules": ("question", check_fare),
-          "/server-uptime": ("question", check_uptime), "/email-security": ("question", check_email), "/cve-lookup": ("question", check_cve)}
+ROUTES = {"/contract-triggers": ("contract", spoken(audit, CONTRACT)), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", spoken(cost, COST)), "/invoice-match": ("ledger", spoken(reconcile, INVOICE)),
+          "/return-policy": ("question", spoken(check_return)), "/delivery-window": ("question", spoken(check_delivery)), "/fare-rules": ("question", spoken(check_fare)),
+          "/server-uptime": ("question", spoken(check_uptime)), "/email-security": ("question", spoken(check_email)), "/cve-lookup": ("question", spoken(check_cve))}
 if not os.environ.get("MORE_MINERS"):  # deploy/setup.sh sets it
     for r in ("/return-policy", "/delivery-window", "/fare-rules", "/server-uptime", "/email-security", "/cve-lookup"): del ROUTES[r]
 # Other fields Telegraph may fill for these Intents. They are added to the question when it does not already contain them.

@@ -11,7 +11,7 @@ from returns_data import SHOPS
 BACK = r"return(?:s|ed|ing|able)?|refund(?:s|ed|able)?|exchang\w+|send (?:it |them )?back|sent back|bring (?:it |them )?back|money back"
 NOT_WINDOW = re.compile(r"(?i)refunds? (?:\w+ ){0,3}(?:processed|issued|paid|made|take|takes|arrive)|process\w*|(?:refund|credit) (?:is|are|will be)|credited|warranty|faulty|defect")
 START = [("delivery", r"deliver\w*|receipt\b|receiv\w+|arriv\w+|collect\w+"), ("shipping", r"ship\w*|dispatch\w*|sent out|posted"), ("purchase", r"purchas\w*|bought|buy|order(?:ed)?|sale date|invoice")]
-BOUGHT = [("delivery", r"deliver(?:ed|y)|receiv\w+|arriv\w+|got it|collected"), ("shipping", r"shipped|dispatched"), ("purchase", r"bought|purchased|ordered|order (?:was )?placed|picked (?:it )?up|paid")]
+BOUGHT = [("delivery", r"deliver(?:ed|y)|receiv\w+|arriv\w+|came\b|turned up|got it|collected"), ("shipping", r"shipped|dispatched"), ("purchase", r"bought|purchased|ordered|order (?:was )?placed|picked (?:it )?up|paid")]
 NOW = r"today|now|currently|want(?:s|ed)? to return|return(?:s|ed|ing)?|brought (?:it |them )?back|sent (?:it |them )?back|take(?:n)? (?:it |them )?back"
 OPENED = r"(?i)(?<!un)(?<!not )(?<!never )(?<!not been )(?<!if )(?<!unless )\bopened\b|seal (?:was |is |has been )?broken|out of (?:the|its) box|unboxed"
 SEALED = r"(?i)\bunopened\b|never (?:been )?opened|not (?:been )?opened|still sealed|factory[- ]sealed|\bsealed\b"
@@ -111,7 +111,9 @@ def until_date(t, today):
     when = next((d for a, _, d, _ in full if a != m.end() and re.search(rf"(?i)\b(?:{NOW}|return(?: it| them)?(?: on)?|on)\s*$", t[max(0, a - 25):a]) and not re.search(r"(?i)(?:arrived|delivered|bought|purchased|received|ordered) (?:\w+ )?on\s*$", t[max(0, a - 30):a])), today); ok = when <= end
     return _out(None, None, [next(s for s in sentences(t) if m.group(0).strip() in s)], True, ["the policy in the request"], "Returnable" if ok else "Not returnable", f"{'Yes' if ok else 'No'}. Returns are taken until {say(end)}, and {say(when)} is " + ("in time." if ok else f"{plural((when - end).days, 'day')} too late."), 0.87, [], end)
 
-def check_return(text, today=None):
+CASH = r"(?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|[$€£₹])\s?\d[\d,]*(?:\.\d+)?"
+GOT = r"(?i)\b(?:got|picked (?:it |them )?up|collected|came|turned up|landed)\b(?! (?:back|rid))"  # everyday words for buying or receiving
+def _check_return(text, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     t = re.sub(r"[ \t]+", " ", spoken_dates(currencies(text.replace("’", "'")), today)).strip(); shop = _shop(t); x = damage_claim(t, today) or credit_after(t, today) or (None if shop else until_date(t, today))
     if x: return x
@@ -167,7 +169,7 @@ def check_return(text, today=None):
         ev = next((k for k, r in sorted(BOUGHT, key=lambda x: -max([m.start() for m in re.finditer(rf"(?i)\b(?:{x[1]})", near)] or [-1])) if re.search(rf"(?i)\b(?:{r})", near)), None)
         r = re.search(rf"(?i)\b(?:{NOW})\b[^.;]*$", near)
         if r and (not ev or r.start() > max(m.start() for k, x in BOUGHT if k == ev for m in re.finditer(rf"(?i)\b(?:{x})", near))): back = d
-        elif re.search(r"(?i)\b(?:today is|it is(?: now)?|as of|on)\s*$", near) and not ev: back = d
+        elif re.search(r"(?i)\b(?:today is|it is(?: now)?|as of|on)\s*$", near) and not ev and not re.search(GOT, near): back = d
         elif ev: bought.setdefault(ev, d)
         else: bought.setdefault("purchase", d) if not bought else None
     for a, b, k, u, bz in lengths(t):
@@ -258,3 +260,30 @@ def _out(shop, days, conditions, verified, sources, verdict, answer, conf, missi
     return {"retailer": shop["name"] if shop else None, "region": shop["region"] if shop else None, "return_window_days": days, "conditions": conditions, "verified": verified, "sources": sources,
             "verdict": verdict, "returnable": {"Returnable": True, "Not returnable": False}.get(verdict), "return_by": deadline.isoformat() if deadline else None,
             "restocking_fee": {"currency": cost[0], "amount": cost[1]} if cost else None, "answer": answer, "confidence": conf, "missing": list(missing), "engine": "returns"}
+
+SENDBACK = r"(?i)\breturn\w*|\brefund\w*|\b(?:send|sent|sending|take|bring|post\w*|give|giv\w+)\b[^.?]{0,20}\bback\b|\bmoney back\b|\bexchange\b|\bstore credit\b"  # the text is about taking goods back
+OTHER = r"(?i)\b(?:flights?|airline|fares?|contracts?|suppliers?|invoices?|outages?|downtime|uptime|SLA|terminat\w+|courier|carrier|interest|damages|liabilit\w+|service credits?|breach|licen[cs]\w+|ledger|tenan\w+|landlord|deposit|warrant\w+)\b"
+def check_return(text, today=None):
+    """The policy reader, with other ways of naming the window, the credit period and the condition tried when it finds no rule."""
+    from frames import limit, refund_or_credit, unopened, window_text
+    from engine import currencies
+    today = today or dt.datetime.now(dt.timezone.utc).date(); r = _check_return(text, today); flat = re.sub(r"\s+", " ", currencies(text))
+    if re.search(r"(?i)\brent\w*|\bhir(?:e|ed|ing)\b", flat):  # a hired item, due back by a date
+        try: x = limit(flat, today)
+        except (ValueError, IndexError, AttributeError): x = None
+        if x: return _out(None, None, [], True, ["the hire terms in the request"], "Returned in time" if x["verdict"] == "Compliant" else "Returned late", x["summary"].split(". ", 1)[1], 0.86)
+    less = re.search(rf"(?i)\b(?:minus|less|deduct\w*|after|subtract\w*)(?: of)? (?:an? |the )?({CASH}) (?:for (?:a |the )?)?((?:return |prepaid |shipping |restocking |handling |admin )*(?:label|postage|shipping|fee|charge))\b", flat)
+    def net(r):
+        got = [m for m in money(flat.replace(less.group(0), " "))] if less and r["verdict"] == "Returnable" and not r["restocking_fee"] else []
+        if len(got) != 1 or got[0][0] != money(less.group(1))[0][0]: return r
+        (c, x), (_, y) = got[0], money(less.group(1))[0]
+        return {**r, "answer": r["answer"] + f" You would get back {fmt_money(c, round(x - y, 2))}: {fmt_money(c, x)} less the {fmt_money(c, y)} {less.group(2).lower()}."}
+    r = net(r)
+    if r["verdict"] != "Unclear" or not re.search(r"^No return window", r["answer"]) or not re.search(SENDBACK, flat) or re.search(OTHER, flat): return r
+    t = flat; src = ["the policy in the request"]; x = refund_or_credit(t, today)
+    if x: return _out(None, None, [], True, src, x[0], x[1], 0.85)
+    w = window_text(t); y = _check_return(w, today) if w else None
+    if y and y["verdict"] not in ("Unclear", "Policy found") or y and y["verdict"] == "Policy found" and not unopened(t): return net(y)
+    x = unopened(t)
+    if x: return _out(None, None, [x[0]], True, src, "Not returnable", f"No, not for a change of mind. The rule is \"{x[0]}\", and it has been {x[1]}. A faulty or misdescribed item is different.", 0.84)
+    return r

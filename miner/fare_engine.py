@@ -145,14 +145,14 @@ def moved(t):
         if u == "hour" and re.search(r"(?i)\b(?:airline|carrier|they|delta|united|american|southwest|jetblue|schedule change)\b[^.;]{0,30}\b(?:mov\w+|chang\w+|reschedul\w+|push\w+|shift\w+|brought|retim\w+|delay\w+|now (?:leaves|departs|arrives))\b|\bschedule change\b|\b(?:flight|departure|arrival) (?:was|has been|got) (?:moved|rescheduled|changed|brought forward|pushed back|retimed)\b", near): return k
     return None
 
-def check_fare(text, today=None):
+def _check_fare(text, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     t = re.sub(r"[ \t]+", " ", currencies(text.replace("’", "'"))).strip(); t = re.sub(r"(?i)\b(\d+) and a half (hours?)\b", r"\g<1>.5 \2", t); lines, missing, rules, src = [], [], [], []
     late = delayed(t)
     if late is not None and re.search(r"(?i)compensat|\bowed?\b|entitle|claim|uk ?261|e[cu] ?261", t) and (y := late_flight(t, late)):
         cash = (y[3][:3], float(y[3][4:])) if y[3] else None
         return {**_out(None, None, None, None, ["Fixed compensation for a flight that arrives at least 3 hours late"], y[1], "Compensation due" if cash else "No compensation due", y[0], 0.85, y[2], None), "compensation": {"currency": cash[0], "amount": cash[1]} if cash else None}
-    off = re.search(r"(?i)\bflight\b[^.;?]{0,60}\b(?:was|is|got|been) cancel\w+|\b(?:airline|carrier|they|ryanair|easyjet|british airways|lufthansa|air france|klm|iberia|wizz air|vueling|jet2|tui)\b[^.;]{0,12} cancel\w+", t)
+    off = re.search(r"(?i)\bflight\b[^.;?]{0,60}\b(?:(?:was|is|got|been) cancel\w+|cancell?ed\b)|\b(?:airline|carrier|they|ryanair|easyjet|british airways|lufthansa|air france|klm|iberia|wizz air|vueling|jet2|tui)\b[^.;]{0,12} cancel\w+", t)
     if off and re.search(r"(?i)compensat|\bowed?\b|entitle|my rights|what can i|uk ?261|e[cu] ?261", t) and not re.search(r"(?i)cancel\w* by (?:me|the passenger)", t) and not next((1 for a, b, k, u, _ in lengths(t) if (u == "week" and k >= 2 or u == "month" or u == "day" and k >= 14) and re.search(r"(?i)notice|before|ahead|in advance", t[a:b + 25])), 0) and (y := late_flight(t, 9, True)):
         return {**_out(None, True, None, None, ["A cancelled flight: refund or another flight, and fixed compensation at under 14 days' notice"], y[1], "Refund or rerouting due", y[0], 0.85, y[2], None), "compensation": {"currency": y[3][:3], "amount": float(y[3][4:])}}
     if off and re.search(r"(?i)compensat|\bowed?\b|entitle|uk ?261|e[cu] ?261", t) and (y := late_flight(t, 9, True)):  # at least 14 days' notice
@@ -282,3 +282,53 @@ def _out(fare, refundable, change, cancel, rules, src, verdict, answer, conf, mi
     amt = lambda x: {"currency": x[0], "amount": x[1]} if isinstance(x, tuple) else None
     return {"fare": fare, "refundable": refundable, "change_fee": change[1] if isinstance(change, tuple) else None, "change_fee_currency": change[0] if isinstance(change, tuple) and change[1] else None, "changes_allowed": False if change == "no" else True if isinstance(change, tuple) else None,
             "cancellation_charge": amt(cancel), "refund": amt(back), "rules": rules, "sources": src, "verdict": verdict, "answer": answer, "confidence": conf, "missing": missing, "engine": "fare"}
+
+CASH = r"(?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|[$€£₹])\s?\d[\d,]*(?:\.\d+)?"
+PRICE = r"(?:(?:USD|EUR|GBP|INR|AUD|NZD|SGD|CAD|JPY|CHF|[$€£₹])\s?)?\d[\d,]*(?:\.\d+)?(?!\s?%| ?(?:days?|hours?|hrs?|months?|weeks?|minutes?)\b)"
+def _cash(w):
+    m = money(w); return m[0] if m else ("", float(w.replace(",", "")))
+def _money(c, x): return fmt_money(c, x).strip()
+
+def swap_cost(t):
+    """'moving it costs 40 plus the difference, old fare 210, new fare 265'."""
+    fee = re.search(rf"(?i)\b(?:chang\w*|mov\w*|switch\w*|rebook\w*|swap\w*|amend\w*)\b[^.;?]{{0,30}}?({PRICE})(?: dollars| pounds| euros)?[^.;?]{{0,20}}\b(?:difference|diff)\b", t); old = re.search(rf"(?i)\b(?:old|original|current|existing|first|paid)(?: (?:fare|price|ticket|flight))?(?: (?:was|is|of|cost))? ({PRICE})", t); new = re.search(rf"(?i)\bnew(?: (?:fare|price|ticket|flight|one))?(?: (?:was|is|of|costs?))? ({PRICE})", t)
+    if not fee or not old or not new or re.search(r"\d\s?%", t): return None
+    (c, f), (d, a), (e, b) = _cash(fee.group(1)), _cash(old.group(1)), _cash(new.group(1)); cur = c or d or e
+    if len({x for x in (c, d, e) if x}) > 1 or len(re.findall(r"\d[\d,]*(?:\.\d+)?", t)) != 3: return None
+    gap = max(0, b - a); return _out(None, None, (cur, f), None, [fee.group(0).strip()], ["the fare rules in the request"], "Rules found", f"{_money(cur, f + gap)} in all: the {_money(cur, f)} charge plus the {_money(cur, gap)} difference between {_money(cur, a)} and {_money(cur, b)}." if b >= a else f"{_money(cur, f)}: the charge only. The new fare is {_money(cur, a - b)} lower; whether that comes back depends on the rules.", 0.88, [], None)
+
+def free_until(t):
+    """'free cancellation until 24 hours before departure, after that 100%', and how long is left."""
+    U = {"hour": 1, "day": 24, "week": 168}; L = r"(\d+(?:\.\d+)?|a|an|one|two|three|four|five|six|seven|ten)[ -](hour|day|week)s?"; n = lambda w: float(w) if w[0].isdigit() else _n(w) if w.lower() not in ("a", "an") else 1
+    a = re.search(rf"(?i)\b(?:free (?:to )?cancel\w*|cancel\w* (?:is |are )?(?:for )?free|full refund|fully refundable|no (?:charge|fee))\b[^.;]{{0,30}}?\b(?:until|till|up to|if|at least|more than|by|over)\b[^.;\d]{{0,20}}{L} (?:before|ahead|prior)", t); b = re.search(rf"(?i)\b(?:after that|afterwards|after|later|then|within|less than|inside|otherwise)\b[^.;]{{0,30}}?(?:(\d+(?:\.\d+)?)\s?%|({PRICE}))", t[a.end():]) if a else None
+    left = re.search(rf"(?i)\b(?:leaves?|leaving|departs?|departure is|flies|flight is|takes? off|fly|flying|travel\w*|goes)\b[^.;?]{{0,15}}?\b(?:in|is)? ?{L}(?! before)", t[a.end():]) if a and b else None
+    if not left: return None
+    rest = t[a.end():]; rest = rest.replace(b.group(0), " ").replace(left.group(0), " "); paid = [m for m in money(rest)]; lim, h = n(a.group(1)) * U[a.group(2).lower()], n(left.group(1)) * U[left.group(2).lower()]
+    if len(set(paid)) > 1: return None
+    ok = h >= lim; ask = f"Free cancellation ends {a.group(1)} {a.group(2)}{'' if a.group(1) in ('1', 'a', 'an') else 's'} before departure, and the flight leaves in {left.group(1)} {left.group(2)}{'' if left.group(1) in ('1', 'a', 'an') else 's'}"
+    charge = None if ok else (paid[0][0], paid[0][1] * float(b.group(1)) / 100) if b.group(1) and paid else _cash(b.group(2)) if b.group(2) else None
+    if ok: tail = "You can still cancel free of charge" + (f" and get {fmt_money(*paid[0])} back." if paid else ".")
+    elif charge and paid and charge[0] in ("", paid[0][0]): back = max(0, round(paid[0][1] - charge[1], 2)); tail = f"The charge is now {b.group(1) + '%' if b.group(1) else _money(*charge)}, so on {fmt_money(*paid[0])} you would get {'nothing' if not back else fmt_money(paid[0][0], back)} back."
+    else: tail = f"The charge is now {b.group(1) + '% of the fare' if b.group(1) else b.group(2)}."
+    back = (paid[0][0], paid[0][1] if ok else max(0, round(paid[0][1] - charge[1], 2))) if paid and (ok or charge) else None
+    return _out(None, ok or bool(back and back[1]), None, charge, [a.group(0).strip(), b.group(0).strip()], ["the fare rules in the request"], "Refundable" if ok or back and back[1] else "Not refundable" if back or b.group(1) == "100" else "Rules found", f"{ask}, so {'it is still in time' if ok else 'that has passed'}. {tail}", 0.87, [], back)
+
+def keeps(t):
+    """'the airline keeps EUR 90' from a ticket at one price."""
+    k = re.search(rf"(?i)\b(?:keeps?|retains?|holds? back|withholds?|deducts?|takes? off)\b (?:back )?({CASH})", t)
+    if not k or not re.search(r"(?i)\bcancel", t) or re.search(r"\d\s?%|(?i:\bno-?show|\bhours?\b|\bdays?\b)", t): return None
+    rest = t.replace(k.group(0), " "); tax = re.search(rf"(?i)\btax\w*(?: and fees)?[^.;\d]{{0,12}}({CASH})[^.;?]{{0,30}}\b(?:back|refund\w*|returned)\b", rest); rest = rest.replace(tax.group(0), " ") if tax else rest; fare = set(money(rest)); c, x = money(k.group(1))[0]
+    if len(fare) != 1 or next(iter(fare))[0] != c or next(iter(fare))[1] < x: return None
+    f = next(iter(fare))[1]; back = round(f - x, 2); T = money(tax.group(1))[0][1] if tax else 0; back = max(back, T)
+    return _out(None, True, None, (c, x), [k.group(0).strip()], ["the fare rules in the request"], "Refundable", f"You get {fmt_money(c, back)} back: {fmt_money(c, f)} less the {fmt_money(c, x)} kept." + (f" That includes the {fmt_money(c, T)} of taxes, if they are part of the {fmt_money(c, f)}." if tax else ""), 0.86, [], (c, back))
+
+def check_fare(text, today=None):
+    """The rules reader, with a few whole questions worked out first and a travel month read as a date."""
+    today = today or dt.datetime.now(dt.timezone.utc).date(); t = re.sub(r"\s+", " ", currencies(text.replace("’", "'"))).strip()
+    x = swap_cost(t) or free_until(t) or keeps(t)
+    if x: return x
+    m = re.search(r"(?i)\b(?:flight|flights|fly|flying|travel\w*|trip|leaving|departing|departs|leaves)\b(?: \w+){0,4}? in (January|February|March|April|May|June|July|August|September|October|November|December)\b(?! \d)", t)
+    if m:  # 'a flight in March': counted from the first of that month
+        k = dt.datetime.strptime(m.group(1).title(), "%B").month; d = dt.date(today.year + (k < today.month), k, 1)
+        if (d - today).days >= 7: text = t[:m.end()] + f" (at least {(d - today).days} days away)" + t[m.end():]
+    return _check_fare(text, today)

@@ -87,7 +87,18 @@ def past_date(text):
     d = next((d for *_, d, given in found_dates(t, today) if given and d < today), None)
     return say(d) if d else None
 
+NAMES = {"github": "github.com", "gitlab": "gitlab.com", "google": "google.com", "gmail": "mail.google.com", "youtube": "youtube.com", "netflix": "netflix.com", "facebook": "facebook.com", "instagram": "instagram.com", "whatsapp": "web.whatsapp.com", "twitter": "x.com", "reddit": "reddit.com",
+         "wikipedia": "wikipedia.org", "discord": "discord.com", "slack": "slack.com", "spotify": "spotify.com", "paypal": "paypal.com", "amazon": "amazon.com", "linkedin": "linkedin.com", "tiktok": "tiktok.com", "twitch": "twitch.tv", "chatgpt": "chatgpt.com", "openai": "openai.com",
+         "cloudflare": "cloudflare.com", "stripe": "stripe.com", "shopify": "shopify.com", "dropbox": "dropbox.com", "ebay": "ebay.com", "etsy": "etsy.com", "netlify": "netlify.com", "vercel": "vercel.com", "microsoft": "microsoft.com", "figma": "figma.com", "bbc": "bbc.co.uk", "npm": "npmjs.com"}
+def named(text):
+    """A well-known site called by its name alone gets its address: 'is github working?'."""
+    if hosts(text) or re.search(r"://|localhost|(?:\d{1,3}\.){3}\d", text): return text
+    got = {w.lower() for w in re.findall(r"[A-Za-z]+", text)} & set(NAMES)
+    if len(got) != 1: return text
+    k = got.pop(); return re.sub(rf"(?i)\b{k}\b", NAMES[k], text, count=1)
+
 def check_uptime(text, probes=3):
+    text = named(text)
     s = sample_stat(text)
     if s: return s
     r = _check_uptime(text, probes); d = past_date(text) if r["checked_at"] else None
@@ -251,7 +262,9 @@ def dmarc_line(r):
 def check_email(text):
     x = supplied_dns(text) or triage(text)
     if x: return x
-    r = _check_email(text); p = r.get("dmarc_policy")
+    r = _check_email(named(text)); ask = re.search(r"(?i)\b(?:what|show|give|see|find|get|look up|which|full|exact)\b[^.?]*\b(spf|dmarc)\b(?! policy)|\b(spf|dmarc) (?:record|entry|txt)\b", text)
+    if ask and r["lookup_ok"] and r.get((ask.group(1) or ask.group(2)).lower()): k = (ask.group(1) or ask.group(2)).lower(); r["answer"] = f"The {k.upper()} record of {r['domain']} is \"{r[k][:400]}\". " + r["answer"]
+    p = r.get("dmarc_policy")
     if r["lookup_ok"] and re.search(r"(?i)\bdmarc\b", text) and re.search(r"(?i)enforc\w*|monitor\w*|ask\w* (?:of )?receivers|tell\w* receivers|do with (?:mail|messages|e-?mail)|mechanism|\btag\b", text): r["answer"] = dmarc_line(r) + r["answer"]; return r
     if r["lookup_ok"] and re.search(r"(?i)dmarc policy", text): r["answer"] = (f"The DMARC policy of {r['domain']} is {p}. " if p else f"{r['domain']} has no working DMARC policy. ") + r["answer"]
     return r

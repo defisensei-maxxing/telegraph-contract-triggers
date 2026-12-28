@@ -4,13 +4,13 @@ Reads the promise in the text (days in transit, an appointment slot, a fixed dat
 named without one, the time its carrier publishes. Business days leave out weekends but not public holidays.
 """
 import datetime as dt, re
-from dates import spoken_dates, add, business_days, found_dates, lengths, plural, say, sentences
+from dates import LENGTH, spoken_dates, add, business_days, found_dates, lengths, plural, say, sentences
 from delivery_data import SERVICES, STATE
 
 T12 = r"(?:(?:1[0-2]|0?[1-9])(?:[:.][0-5]\d)?\s?(?:am|pm)|(?:[01]?\d|2[0-3]):[0-5]\d|noon|midday|midnight)"
 SLOT = re.compile(rf"(?i)\b(?:between\s+|from\s+)?({T12}|\d{{1,2}})\s?(?:-|–|to|and|until|till)\s?({T12})\b")
 ONE = re.compile(rf"(?i)\b{T12}(?!\w)")
-SENT = r"ship\w*|sent|dispatch\w*|post(?:ed|ing)|order(?:ed)?|collected by|picked up|handed|left (?:the )?(?:warehouse|depot)|mailed|placed"
+SENT = r"ship\w*|sent|dispatch\w*|post(?:ed|ing)|order(?:ed)?|collected(?! (?:it|them)\b)|picked up|handed|left (?:the )?(?:warehouse|depot)|mailed|placed"
 GOT = r"deliver(?:ed|y (?:was|took place|happened|occurred|came))|arriv\w+|received|reached|turned up|came|showed up|proof of delivery|pod\b"
 DUE = r"\bby\b|before|no later than|promised (?:for|on|by|delivery date)?|due|guaranteed (?:for|by|on)?|scheduled (?:for|on)|committed|expected|delivery date"
 
@@ -65,7 +65,7 @@ def _near(t, a, words):
     p = [m.start() for m in re.finditer(rf"(?i)\b(?:{words})", seg)]
     return max(p) if p else -1
 
-def check_delivery(text, today=None):
+def _check_delivery(text, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     t = re.sub(r"[ \t]+", " ", spoken_dates(text.replace("’", "'").replace("–", "-"), today)).strip(); lines, missing = [], []
     ds = found_dates(t, today); sent = got = due = None; spare = []; start = None
@@ -170,3 +170,32 @@ def _out(r, verdict, answer, lo, hi, src, est, conf, missing=(), ok=None, unit="
     f = 7 if unit == "week" else 1
     return {"carrier": r.get("carrier"), "route": r["route"], "transit_days_min": lo * f if lo else None, "transit_days_max": hi * f if hi else None, "day_type": word, "is_estimate": est, "deliver_by": r.get("deliver_by"),
             "signature_required": r["signature_required"], "on_time": ok, "verdict": verdict, "answer": answer, "sources": src or ["the promise in the request"] if verdict != "Unclear" else [], "confidence": conf, "missing": list(missing), "engine": "delivery"}
+
+WAITING = r"(?i)\b(?:still|yet|overdue|not (?:arrived|here|come)|hasn't|haven't|has not|never (?:came|arrived)|waiting|nothing|no sign|complain\w*|chase)\b"
+PARCEL = r"(?i)\b(?:deliver\w*|parcels?|packages?|courier|carrier|shipping|shipped|dispatch\w*|post(?:ed|age)?|orders?|ordered|arriv\w+|tracking|shipment)\b"  # the text is about goods on their way
+OTHER = r"(?i)\b(?:flights?|fares?|damages|invoices?|refund\w*|returns?|returned|outages?|uptime|downtime|SLA|terminat\w+|interest|penalt\w+|notice|licen[cs]\w+|per (?:day|week)|credits?|warrant\w+|payment|pays?|paid|breach|send it back|sent? back|every day|each day|\d+[- ]day delay|disruption|force majeure|business days from delivery|days from delivery|orders entitled)\b"
+def check_delivery(text, today=None):
+    """The delivery reader, then the promise or the due date in other words, and lateness as of today for a parcel still awaited."""
+    today = today or dt.datetime.now(dt.timezone.utc).date(); r = _check_delivery(text, today); t = re.sub(r"\s+", " ", text)
+    if r["verdict"] in ("Unclear", "Window found") and re.search(r"^No delivery window|^$|^Delivery is due", r["answer"]):
+        m = re.search(rf"(?i)\b(?:(?:it|they|parcel|package|order)(?: would|'d|'ll| will| was to| should)? (?:be here|come|arrive|get here|be delivered|be with (?:me|us)|turn up)|arrival|delivery) (?:by|on|before) (?:the )?(\d{{1,2}}(?:st|nd|rd|th)? (?:of )?[A-Za-z]+(?: 20\d\d)?|[A-Za-z]+ \d{{1,2}}(?:st|nd|rd|th)?(?:,? 20\d\d)?)", t); d = found_dates(m.group(1), today) if m else None
+        if d and len(found_dates(t, today)) == 1:
+            d = d[0][2]
+            if re.search(WAITING, t): late = (today - d).days; return _out({"route": route_of(t), "signature_required": None, "carrier": None, "deliver_by": d.isoformat()}, "Late" if late > 0 else "On time", f"It was due by {say(d)} and has not arrived, so it is {plural(late, 'day')} late as of {say(today)}." if late > 0 else f"It is due by {say(d)}, so it is not late yet on {say(today)}.", None, None, ["the promise in the request"], False, 0.86, [], late <= 0)
+        if not re.search(PARCEL, t) or re.search(OTHER, t): return r if not re.search(PARCEL, t) else _share(t) or r
+        ls = [x for x in LENGTH.finditer(t) if x.group(3).lower() in ("day", "week") and not re.match(r"(?i)\s*(?:ago|late|later|early|old)", t[x.end():])]
+        if len(ls) == 1:
+            k = ls[0]; y = _check_delivery(f"The promise is delivery within {k.group(0)}. " + t[:k.start()] + "that long" + t[k.end():], today)
+            if y["verdict"] != "Unclear": r = y
+        if r["verdict"] == "Unclear" and (y := _share(t)): return y
+    if r["verdict"] == "Window found" and r.get("deliver_by") and len(found_dates(t, today)) == 1 and re.search(r"(?i)\boverdue|\blate (?:yet|now|already)|\bis it late|\bstill\b[^.?]*\bwait|\bcomplain|\bshould it (?:be here|have)", t) and not re.search(rf"(?i)\b(?:{GOT})\b(?! (?:by|within|yet))", re.sub(r"(?i)\bdelivered? (?:in|within|by)\b", "", t)):
+        last = dt.date.fromisoformat(r["deliver_by"]); late = (today - last).days
+        if late > 0: return {**r, "verdict": "Late", "answer": r["answer"].rstrip() + f" If it has not arrived, it is {plural(late, 'day')} late as of {say(today)}."}
+    return r
+
+def _share(t):
+    """'95% of parcels on time; 1,140 of 1,220 were'."""
+    from clause_engine import clauses
+    if not re.search(r"\d\s?%", t) or not re.search(r"\d[\d,]* (?:of|out of) (?:the )?\d", t): return None
+    x = clauses(t)
+    return _out({"route": route_of(t), "signature_required": None, "carrier": None}, "On time" if x["verdict"] == "Compliant" else "Late", x["summary"], None, None, ["the target in the request"], False, 0.86, [], x["verdict"] == "Compliant") if x and x["verdict"] in ("Compliant", "Non-compliant") else None
