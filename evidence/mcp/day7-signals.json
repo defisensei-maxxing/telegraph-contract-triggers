@@ -1,0 +1,112 @@
+{
+ "source": "https://devnode.telegraphprotocol.com/engine/v1/signal/<signal_hash>",
+ "run": "2026-12-28T14:40 UTC; node run.mjs with day7-calls.json",
+ "records": [
+  {
+   "signal_hash": "0x00dfb0962f207b31b997fe7b10da4c86a5e12d5ece9fc86aa375cb536eb714eb",
+   "kind": "direct_result",
+   "signal": {
+    "id": "199382d9-5eb4-4583-a4ea-c4b91023e376",
+    "signal_hash": "0x00dfb0962f207b31b997fe7b10da4c86a5e12d5ece9fc86aa375cb536eb714eb",
+    "kind": "direct_result",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "miner_slug": "sensei-fare-rules",
+    "subnet_id": "7071",
+    "intent_id": "FARE_RULE_VERIFY_GENERAL",
+    "result_id": "256b04e1-7e89-4ebd-805c-0d7eee4c8547",
+    "created_at": "2026-12-28T14:40:48.638231Z"
+   },
+   "payload": {
+    "intent_id": "FARE_RULE_VERIFY_GENERAL",
+    "miner_slug": "sensei-fare-rules",
+    "subnet_id": "7071",
+    "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+    "request": "[direct] 7071 → {\"method\":\"POST\",\"endpoint\":\"/fare-rules\",\"payload\":{\"fare\":\"Change fee EUR 50 plus fare difference. My ticket cost EUR 180. The new flight costs EUR 210.\",\"question\":\"What do I pay in total to change it?\"}}",
+    "response": {
+     "answer": "Changing it costs EUR 50 plus any fare difference. Moving to the EUR 210 fare costs EUR 80 in all: EUR 50 fee and EUR 30 fare difference.",
+     "as_of": "2026-12-28T14:40:48Z",
+     "cancellation_charge": null,
+     "change_fee": 50,
+     "change_fee_currency": "EUR",
+     "changes_allowed": true,
+     "confidence": 0.7,
+     "engine": "fare",
+     "fare": null,
+     "miner": "fare-rules/1.0",
+     "missing": [
+      "whether the fare is refundable"
+     ],
+     "refund": null,
+     "refundable": null,
+     "rules": [
+      "fare: Change fee EUR 50 plus fare difference."
+     ],
+     "sources": [
+      "the fare rules in the request"
+     ],
+     "verdict": "Rules found"
+    },
+    "timestamp": "2026-12-28T14:40:48.633789942Z"
+   },
+   "result": {
+    "id": "256b04e1-7e89-4ebd-805c-0d7eee4c8547",
+    "type": "direct",
+    "source": "user",
+    "status": "success",
+    "created_at": "2026-12-28T14:40:48.634118Z",
+    "signal_hash": "0x00dfb0962f207b31b997fe7b10da4c86a5e12d5ece9fc86aa375cb536eb714eb",
+    "routing_mode": "direct",
+    "question": {
+     "hash": "606c0942064c4c469270a66e9ad1b141611244e1f827c6388e7107ca81f5fbdc",
+     "text": "[direct] 7071 → {\"method\":\"POST\",\"endpoint\":\"/fare-rules\",\"payload\":{\"fare\":\"Change fee EUR 50 plus fare difference. My ticket cost EUR 180. The new flight costs EUR 210.\",\"question\":\"What do I pay in total to change it?\"}}",
+     "category": "",
+     "interest_score": 0,
+     "affected_pct": 0,
+     "audience_pct": 0,
+     "source_url": ""
+    },
+    "routing": {
+     "subnet_id": "7071",
+     "subnet_name": "Sensei Airline Fare Rules",
+     "miner_slug": "sensei-fare-rules",
+     "reasoning": "user-directed",
+     "intent": "FARE_RULE_VERIFY_GENERAL"
+    },
+    "execution": {
+     "result": {
+      "answer": "Changing it costs EUR 50 plus any fare difference. Moving to the EUR 210 fare costs EUR 80 in all: EUR 50 fee and EUR 30 fare difference.",
+      "as_of": "2026-12-28T14:40:48Z",
+      "cancellation_charge": null,
+      "change_fee": 50,
+      "change_fee_currency": "EUR",
+      "changes_allowed": true,
+      "confidence": 0.7,
+      "engine": "fare",
+      "fare": null,
+      "miner": "fare-rules/1.0",
+      "missing": [
+       "whether the fare is refundable"
+      ],
+      "refund": null,
+      "refundable": null,
+      "rules": [
+       "fare: Change fee EUR 50 plus fare difference."
+      ],
+      "sources": [
+       "the fare rules in the request"
+      ],
+      "verdict": "Rules found"
+     },
+     "cost_usd": 0.01,
+     "duration_ms": 995,
+     "timestamp": "2026-12-28T14:40:48.633789942Z"
+    }
+   },
+   "verification": {
+    "algorithm": "keccak256",
+    "commitment": "payload",
+    "verified": true
+   }
+  }
+ ]
+}

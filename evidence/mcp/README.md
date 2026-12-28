@@ -132,3 +132,12 @@ We asked three Miners we did not build about the Woolworths case. 3 answers, 0.0
 |---|---|---|---|
 | Is google.com protected against email spoofing? | Yes, its DMARC policy is reject | #7072 | Yes, DMARC tells receivers to reject mail that fails [0xdf21758a](https://devnode.telegraphprotocol.com/engine/v1/signal/0xdf21758a5f1e1dc8cb9aec038aebe5d54efa96d0585e818273ac49a4735cd154) |
 | CVSS v3 base score of CVE-2021-44228 | 10.0 | #6227 nightshift-cve | 10 [0xc07539a6](https://devnode.telegraphprotocol.com/engine/v1/signal/0xc07539a6b382d9bec1c00fc037ac9980198b1d853a47b1848d42f78932c82c2d) |
+
+## Day 7: 28 December 2026, 14:40 UTC
+
+`sensei-fare-rules` (#7071) became active on 26 December, so we asked it through Telegraph for the first time. 1 answer,
+0.01 test USDC. The receipt is in `day7-signals.json`.
+
+| Question | Correct answer | Miner | Its answer |
+|---|---|---|---|
+| Change fee EUR 50 plus the fare difference, from a EUR 180 ticket to a EUR 210 one | EUR 80 | #7071 | EUR 80 [0x00dfb096](https://devnode.telegraphprotocol.com/engine/v1/signal/0x00dfb0962f207b31b997fe7b10da4c86a5e12d5ece9fc86aa375cb536eb714eb) |
