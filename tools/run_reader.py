@@ -5,8 +5,8 @@ Prints each answer and its time, and stops if the calls get dearer than the limi
 import json, os, statistics, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "miner")); import reader
 
-IN, OUT, LIMIT = 0.30, 2.50, 1.0  # USD per million tokens for gemini-3.5-flash-lite, and the most to spend
-def spent(): return sum(u.get("promptTokenCount", 0) * IN + (u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)) * OUT for u in reader.USED) / 1e6
+LIMIT = 1.0  # USD, the most to spend in one run
+def spent(): return sum(map(reader.price, reader.USED))
 rows = []
 for i, q in enumerate(filter(None, map(str.strip, open(sys.argv[1], encoding="utf-8"))), 1):
     if spent() > LIMIT: print("stopped at the spending limit"); break

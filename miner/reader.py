@@ -6,7 +6,7 @@ and dates out of those words, and works out the answer. The model never supplies
 No key, a slow or broken reply, a piece that is not in the question, or a role that cannot be read gives
 None, and the caller keeps the answer from the rules. Standard library only.
 """
-import calendar, datetime as dt, json, os, re, threading, urllib.request
+import calendar, datetime as dt, json, os, re, threading, time, urllib.request
 
 from clause_engine import AMT, cash, fmt, out
 from dates import MONTHS_SHORT, add, business_days, count, found_dates, plural, say
@@ -54,7 +54,7 @@ class Unread(Exception):
 
 
 # ---- the model call ----
-def ask(text, timeout=None):
+def ask(text, timeout=None, seen=USED):
     """The model's labels for the question, or None. The key and model come from the environment."""
     key, token = os.environ.get("READER_KEY"), os.environ.get("READER_TOKEN")  # an API key, or a Google Cloud access token
     if not (key or token): return None
@@ -64,8 +64,42 @@ def ask(text, timeout=None):
             "generationConfig": {"temperature": 0, "maxOutputTokens": 800, "responseMimeType": "application/json", "responseJsonSchema": SCHEMA}}
     req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", **({"Authorization": "Bearer " + token} if token else {"x-goog-api-key": key})})
     with urllib.request.urlopen(req, timeout=timeout or float(os.environ.get("READER_TIMEOUT", "4"))) as r: got = json.loads(r.read(200000))
-    USED.append(got.get("usageMetadata", {}))
+    seen.append(got.get("usageMetadata", {}))
     return json.loads("".join(p.get("text", "") for p in got["candidates"][0]["content"]["parts"] if not p.get("thought")))
+
+
+PRICE = (0.30, 2.50)  # USD per million tokens in and out for gemini-3.5-flash-lite, listed December 2026
+def price(u): return (u.get("promptTokenCount", 0) * PRICE[0] + (u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)) * PRICE[1]) / 1e6
+
+class Guard:
+    """Calls the model within a daily spending limit (UTC), a few at a time, and rests after repeated faults."""
+    def __init__(self, path, limit=1.0, at_once=8, faults=3, rest=60):
+        self.path, self.limit, self.faults, self.rest = path, limit, faults, rest
+        self.lock, self.seats, self.bad, self.until = threading.Lock(), threading.Semaphore(at_once), 0, 0
+        try:
+            with open(path) as f: self.day, self.spent = json.load(f)
+        except (OSError, ValueError, TypeError): self.day, self.spent = "", 0.0
+    def add(self, usd):
+        with self.lock:
+            self.spent += usd
+            try:
+                with open(self.path, "w") as f: json.dump([self.day, self.spent], f)
+            except OSError: pass
+    def __call__(self, text):
+        day = time.strftime("%Y-%m-%d", time.gmtime())
+        with self.lock:
+            if day != self.day: self.day, self.spent = day, 0.0
+            if self.spent >= self.limit or time.time() < self.until: return None
+        if not self.seats.acquire(blocking=False): return None
+        seen = []; t = time.time()
+        try: got = ask(text, seen=seen); ok = time.time() - t < float(os.environ.get("READER_TIMEOUT", "4"))
+        except Exception: got, ok = None, False
+        finally: self.seats.release()
+        self.add(sum(map(price, seen)) or 0.001)  # a call with no reported cost is counted at more than a usual one
+        with self.lock:
+            self.bad = 0 if ok else self.bad + 1
+            if self.bad >= self.faults: self.until, self.bad = time.time() + self.rest, 0
+        return got
 
 
 # ---- reading the copied words ----

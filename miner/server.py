@@ -26,6 +26,7 @@ is logged without its text.
 import hashlib, json, os, re, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reader
 from engine import audit
 from impact_engine import impact
 from reporting_engine import check
@@ -71,6 +72,20 @@ def spoken(run, readers=None):
         return {**r, **f, "reason": f["summary"], "answer": f"{f['verdict']}: {f['summary']}"} if readers is CONTRACT else f
     return go
 
+GUARD = None
+def labelled(run):
+    """The contract rules with the AI reader in front. It is on only when a key is set. The model labels words in the question, and reader.py checks them and works out the answer."""
+    def go(text, *a, **k):
+        global GUARD
+        r = run(text, *a, **k)
+        if not os.environ.get("READER_KEY") or not isinstance(text, str) or "{" in text or len(text) > 1200 or not re.search(r"\d", text): return r
+        if len(text) > 400 and r["verdict"] != "Unclear": return r  # long clauses are what the rules were written for
+        GUARD = GUARD or reader.Guard(os.path.join(LOG_DIR, "reader-spend.json"), float(os.environ.get("READER_DAILY_USD", "1")))
+        f = reader.read(tidy(text), model=GUARD)
+        if not f: return r
+        return {**r, **f, "reason": f["summary"], "answer": f"{f['verdict']}: {f['summary']}", "read_by": "language model, checked and worked out in code"}
+    return go
+
 def unpack(body, keys=("contracts", "lasts_hours")):
     """The request when it arrives as JSON inside one text field, as some callers send it through Telegraph. `keys` name the fields that mark it."""
     if body.get(keys[0]) and not (isinstance(body[keys[0]], str) and body[keys[0]].lstrip().startswith("{")): return body
@@ -98,7 +113,7 @@ def documents(body, c):
 LOG_DIR = os.environ.get("MINER_LOG", "/var/log/contract-triggers")
 VERSION = "contract-triggers/1.0"
 MAX_CHARS = 20000
-ROUTES = {"/contract-triggers": ("contract", spoken(audit, CONTRACT)), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", spoken(cost, COST)), "/invoice-match": ("ledger", spoken(reconcile, INVOICE)),
+ROUTES = {"/contract-triggers": ("contract", labelled(spoken(audit, CONTRACT))), "/cyber-reporting": ("question", check), "/disruption-cost": ("question", spoken(cost, COST)), "/invoice-match": ("ledger", spoken(reconcile, INVOICE)),
           "/return-policy": ("question", spoken(check_return)), "/delivery-window": ("question", spoken(check_delivery)), "/fare-rules": ("question", spoken(check_fare)),
           "/server-uptime": ("question", spoken(check_uptime)), "/email-security": ("question", spoken(check_email)), "/cve-lookup": ("question", spoken(check_cve))}
 if not os.environ.get("MORE_MINERS"):  # deploy/setup.sh sets it
@@ -171,7 +186,7 @@ class H(BaseHTTPRequestHandler):
             log({**base, "error": repr(e)[:200]})
             return self._send(500, {"error": "the text could not be read; send what happened and when in short sentences"})
         r["as_of"] = base["t"]; r["miner"] = VERSIONS.get(route, VERSION)
-        log({**base, "verdict": r["verdict"], "engine": r.get("engine"), "ms": int(1000 * (time.time() - t0))})
+        log({**base, "verdict": r["verdict"], "engine": r.get("engine"), **({"read_by": "model"} if r.get("read_by") else {}), "ms": int(1000 * (time.time() - t0))})
         self._send(200, r)
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query); p = u.path.rstrip("/")

@@ -71,4 +71,21 @@ os.environ.update(READER_KEY="stand-in", READER_URL=f"http://127.0.0.1:{s.server
 for mode in ("ok", "slow", "error", "text", "empty"):
     H.mode = mode; n += 1; a = time.time(); got = reader.read(LD, DAY); took = time.time() - a
     if bool(got) != (mode == "ok") or took > 1.2: bad += 1; print("FAIL service", mode, got, round(took, 2))
+
+# the daily limit, the rest after faults, and the server route with the service up, down and switched off
+import tempfile
+d = tempfile.mkdtemp(); os.environ["MINER_LOG"] = d
+def ok(name, x):
+    global bad, n; n += 1
+    if not x: bad += 1; print("FAIL", name)
+H.mode = "ok"; g = reader.Guard(d + "/a.json", limit=0.0025); ok("spending stops at the limit", [bool(g(LD)) for _ in range(5)] == [True] * 3 + [False] * 2)
+ok("the limit outlives a restart", reader.Guard(d + "/a.json", limit=0.0025)(LD) is None)
+g.day = "2020-01-01"; ok("a new day starts again", g(LD))
+H.mode = "error"; g = reader.Guard(d + "/b.json"); [g(LD) for _ in range(3)]; H.mode = "ok"; H.seen = {}; ok("rests after three faults", g(LD) is None and not H.seen)
+g.until = 0; ok("comes back after the rest", g(LD))
+import server
+run = server.ROUTES["/contract-triggers"][1]
+H.mode = "ok"; r = run(LD); ok("the route answers", r["verdict"] == "Non-compliant" and "15,300" in r["answer"])
+for name, change in (("down", lambda: setattr(H, "mode", "error")), ("off", lambda: os.environ.pop("READER_KEY"))):
+    change(); ok("the rules answer when the service is " + name, "read_by" not in run(LD) and run(LD)["verdict"] == "Non-compliant")
 print(f"reader: {n - bad} of {n} right"); raise SystemExit(bool(bad))
