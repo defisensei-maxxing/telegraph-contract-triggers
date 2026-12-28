@@ -1,0 +1,18 @@
+{
+  "projectName": "Sensei Invoice Match (Miner #7044)",
+  "githubUrl": "https://github.com/defisensei-maxxing/telegraph-contract-triggers",
+  "accessUrl": "https://34-153-169-35.sslip.io/invoice-match",
+  "howToRun": "Through Telegraph: telegraph_ask_miner with slug sensei-invoice-match. Direct: POST the access URL with {\"ledger\":\"PO: 30 drums of solvent at AUD 145. Goods receipt: 28 drums of solvent. Invoice: 30 drums of solvent at AUD 145, total AUD 4,350.\"}. Tests: python3 miner/test_recon.py.",
+  "evidence": "Approved by Telegraph on 23 Dec 2026, 4 of 4 graded questions passed: https://devnode.telegraphprotocol.com/api/miners/7044/validation . 107 of 107 written cases pass, plus 10 more in test_clauses.py for pack sizes, credit notes and wide tables. Limits: text and JSON only, no scanned invoices; unusual layouts can come back undecided. Code licence: MIT. Testnet only (Sepolia). Python standard library, no language model and no paid data source, so the serving cost is one small Google Cloud VM. In 25 calls in a row to each service on 23 Dec 2026, all 100 returned HTTP 200, with a median of about 20 ms and a slowest of 208 ms, measured from one browser. This is not a load test. Request counts, failures and response times since launch: https://34-153-169-35.sslip.io/status (Part 2 server).",
+  "publicSummary": "Checks an invoice against the purchase order and goods receipt. It compares quantities, prices, line totals and tax, lists every mismatch and gives the amount overbilled.",
+  "missions": [
+    "business-commerce"
+  ],
+  "details": {
+    "pairs": "Miner 7044 (sensei-invoice-match) with INVOICE_LEDGER_RECONCILE_GENERAL. Active, approved and routable since 23 Dec 2026.",
+    "mcp": "Client: @telegraphprotocol/telegraph-protocol-mcp 2.4.4 over stdio, testnet escrow, capped at 2 test USDC. Day 1, 22 Dec 2026: 16 calls, 12 answered, 0.10 test USDC. Day 2, 23 Dec: 4 answers, 0.04 test USDC. Day 3, 24 Dec: 10 answers, 0.10 test USDC. Day 4, 25 Dec: 11 answers, 0.11 test USDC, 4 of them from other builders' Miners. Day 7, 28 Dec: 1 answer, 0.01 test USDC. Every answered call has a public receipt: https://github.com/defisensei-maxxing/telegraph-contract-triggers/blob/main/evidence/mcp/README.md . We asked these questions ourselves to test our work; this is not outside demand. On 24 Dec we asked it through the official Telegraph MCP server about 40 desks invoiced, 38 received, at the wrong price. It found both faults and the USD 440 overbilled: https://devnode.telegraphprotocol.com/engine/v1/signal/0xefccc01125416167caa8efda7d657d44b52d8efdd06b86381cd0194c50740534 . All receipts: https://github.com/defisensei-maxxing/telegraph-contract-triggers/blob/main/evidence/mcp/README.md",
+    "consumption": "On 25 Dec onchaindc, another builder in this hackathon, called it through Telegraph at our request with an example USD 495 invoice. It answered Reconciled, which is right: https://devnode.telegraphprotocol.com/engine/v1/signal/0x07d734e82f8f2f891329aa4afce1ae0a04b448e3dd0385ad4296f12b9b1b6d4c . We called one of theirs in return."
+  },
+  "demoUrl": "https://x.com/defisensei7/status/2137581452967481363",
+  "liveUrl": "https://34-153-169-35.sslip.io/health"
+}

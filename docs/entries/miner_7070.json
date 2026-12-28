@@ -1,0 +1,18 @@
+{
+  "projectName": "Sensei Delivery Window Check (Miner #7070)",
+  "githubUrl": "https://github.com/defisensei-maxxing/telegraph-contract-triggers",
+  "accessUrl": "https://34-153-169-35.sslip.io/delivery-window",
+  "howToRun": "Through Telegraph: telegraph_ask_miner with slug sensei-delivery-window. Direct: POST the access URL with {\"question\":\"Delivery within 3 business days. Dispatched Friday 4 December 2026, delivered 10 December 2026.\"}, or GET it with ?question=. Self-host: MORE_MINERS=1 python3 miner/server.py. Tests: python3 miner/test_checks.py.",
+  "evidence": "Active and routable. Telegraph's admission check ended inconclusive on its own side: https://devnode.telegraphprotocol.com/api/miners/7070/validation . All 178 written cases for the six checks in test_checks.py pass. Registered on 23 Dec 2026, after correct answers from the public server. Limits: it does not track parcels. Carrier times are dated copies of published estimates. Business days leave out weekends but not public holidays. Code licence: MIT. Testnet only (Sepolia). Python standard library, no language model and no paid data source, so the serving cost is one small Google Cloud VM shared with our other Part 2 Miners. Request counts, failures and response times: https://34-153-169-35.sslip.io/status , own tests included. Requests are logged, so send example data only.",
+  "publicSummary": "Was a delivery late, and by how much? It reads the promise in the request, or the carrier's published time, works out the due date and compares it with the day the parcel came.",
+  "missions": [
+    "consumer-platform",
+    "business-commerce"
+  ],
+  "details": {
+    "pairs": "Miner 7070 (sensei-delivery-window) with DELIVERY_WINDOW_VERIFY_GENERAL. Active and routable since 24 Dec 2026. It has its own engine and Intent, and shares only the server with our other Miners.",
+    "mcp": "Client: @telegraphprotocol/telegraph-protocol-mcp 2.4.4 over stdio, testnet escrow, capped at 2 test USDC. Day 1, 22 Dec 2026: 16 calls, 12 answered, 0.10 test USDC. Day 2, 23 Dec: 4 answers, 0.04 test USDC. Day 3, 24 Dec: 10 answers, 0.10 test USDC. Day 4, 25 Dec: 11 answers, 0.11 test USDC, 4 of them from other builders' Miners. Day 7, 28 Dec: 1 answer, 0.01 test USDC. Every answered call has a public receipt: https://github.com/defisensei-maxxing/telegraph-contract-triggers/blob/main/evidence/mcp/README.md . We asked these questions ourselves to test our work; this is not outside demand. On 25 Dec we asked it through the official Telegraph MCP server for the latest delivery day, 3 to 5 business days from 10 December: 17 December, right: https://devnode.telegraphprotocol.com/engine/v1/signal/0x0f1d008731926261d9882aad7a80e001e1b79f8fa2d001aa16d326da9cf4de5c . All receipts: https://github.com/defisensei-maxxing/telegraph-contract-triggers/blob/main/evidence/mcp/README.md"
+  },
+  "demoUrl": "https://x.com/defisensei7/status/2137581452967481363",
+  "liveUrl": "https://34-153-169-35.sslip.io/health"
+}

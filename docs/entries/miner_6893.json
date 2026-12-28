@@ -1,0 +1,19 @@
+{
+  "projectName": "Sensei Contract Trigger Calculator (Miner #6893)",
+  "githubUrl": "https://github.com/defisensei-maxxing/telegraph-contract-triggers",
+  "accessUrl": "https://34-153-169-35.sslip.io/contract-triggers",
+  "howToRun": "Through Telegraph: telegraph_ask_miner with slug sensei-contract-triggers. Direct: POST the access URL with {\"contract\":\"<terms and what happened>\"}. Self-host: python3 miner/server.py. Tests: python3 miner/test_triggers.py and python3 miner/test_clauses.py.",
+  "evidence": "Active and routable since 23 Dec 2026. Telegraph's admission check ended inconclusive on its own side, with no questions asked: https://devnode.telegraphprotocol.com/api/miners/6893/validation . 232 of 232 outage and notice cases and 82 of 82 everyday-clause cases pass. Another builder reported that hours in a termination clause were added to the downtime; fixed and live the same day in commit 4071ccb. Limits: Rules are matched by pattern, so unusual wording can come back Unclear. Business days leave out weekends but not public holidays. Code licence: MIT. Testnet only (Sepolia). Python standard library, no language model and no paid data source, so the serving cost is one small Google Cloud VM. In 25 calls in a row to each service on 23 Dec 2026, all 100 returned HTTP 200, with a median of about 20 ms and a slowest of 208 ms, measured from one browser. This is not a load test. Request counts, failures and response times since launch: https://34-153-169-35.sslip.io/status (Part 2 server).",
+  "publicSummary": "Something went wrong, so what does the contract now give each side? It works out service credits, claim and notice deadlines across time zones, termination rights, liability caps, late payment, renewals and delay damages. If a deciding fact is missing it says Unclear and names the fact.",
+  "missions": [
+    "legal",
+    "business-commerce"
+  ],
+  "details": {
+    "pairs": "Miner 6893 (sensei-contract-triggers) with CONTRACT_OBLIGATION_AUDIT_GENERAL. Active and routable since 23 Dec 2026.",
+    "mcp": "Client: @telegraphprotocol/telegraph-protocol-mcp 2.4.4 over stdio, testnet escrow, capped at 2 test USDC. Day 1, 22 Dec 2026: 16 calls, 12 answered, 0.10 test USDC. Day 2, 23 Dec: 4 answers, 0.04 test USDC. Day 3, 24 Dec: 10 answers, 0.10 test USDC. Day 4, 25 Dec: 11 answers, 0.11 test USDC, 4 of them from other builders' Miners. Day 7, 28 Dec: 1 answer, 0.01 test USDC. Every answered call has a public receipt: https://github.com/defisensei-maxxing/telegraph-contract-triggers/blob/main/evidence/mcp/README.md . We asked these questions ourselves to test our work; this is not outside demand. On day 1 our earlier Miner answered none of five questions on credits, deadlines, termination and caps; this Miner was built to fill that gap. On 24 Dec we sent it the same five questions through the official Telegraph MCP server and it got all five right, for example the USD 1,800 credit: https://devnode.telegraphprotocol.com/engine/v1/signal/0x4201b0dbf7bd01ad9c917944805d88ef1513a093e8cb1e5cd9f389f444f8b164 . We wrote the questions. All receipts: https://github.com/defisensei-maxxing/telegraph-contract-triggers/blob/main/evidence/mcp/README.md",
+    "consumption": "The SLA drawer of https://countersign.ink/cascade.html, by another builder, calls this service directly over HTTPS. Its builder (Anthony, Countersign, named with consent) also paid for a call through Telegraph on 24 Dec: https://devnode.telegraphprotocol.com/engine/v1/signal/0x4da2017777052ad18bbddb3382ff4fe3cc09068ca55d3a7a0f8e0bd31ef9ecac ."
+  },
+  "demoUrl": "https://x.com/defisensei7/status/2137581452967481363",
+  "liveUrl": "https://34-153-169-35.sslip.io/health"
+}

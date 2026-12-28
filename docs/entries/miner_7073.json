@@ -1,0 +1,17 @@
+{
+  "projectName": "Sensei CVE Lookup (Miner #7073)",
+  "githubUrl": "https://github.com/defisensei-maxxing/telegraph-contract-triggers",
+  "accessUrl": "https://34-153-169-35.sslip.io/cve-lookup",
+  "howToRun": "Through Telegraph: telegraph_ask_miner with slug sensei-cve-lookup. Direct: POST the access URL with {\"question\":\"How serious is CVE-2021-44228?\"}, or GET it with ?question=. Self-host: MORE_MINERS=1 python3 miner/server.py. Tests: python3 miner/test_checks.py.",
+  "evidence": "Approved by Telegraph on 24 Dec 2026, 3 of 3 graded questions passed: https://devnode.telegraphprotocol.com/api/miners/7073/validation . All 178 written cases for the six checks in test_checks.py pass. Registered on 23 Dec 2026, after correct answers from the public server. Limits: only a CVSS v3 score is given as the score; if a flaw has only v2 or v4, the field is empty and the text says so. The cases use stand-ins for the sources. Code licence: MIT. Testnet only (Sepolia). Python standard library, no language model and no paid data source, so the serving cost is one small Google Cloud VM shared with our other Part 2 Miners. Request counts, failures and response times: https://34-153-169-35.sslip.io/status , own tests included. Requests are logged, so send example data only.",
+  "publicSummary": "How serious is a published software flaw, and is it being exploited? It reads NVD, the CVE Program, CISA's exploited list and EPSS live, and gives the score, severity and exploitation status.",
+  "missions": [
+    "business-commerce"
+  ],
+  "details": {
+    "pairs": "Miner 7073 (sensei-cve-lookup) with CVE_LOOKUP_CVSS. Active, approved and routable since 24 Dec 2026. It has its own engine and Intent, and shares only the server with our other Miners.",
+    "mcp": "Client: @telegraphprotocol/telegraph-protocol-mcp 2.4.4 over stdio, testnet escrow, capped at 2 test USDC. Day 1, 22 Dec 2026: 16 calls, 12 answered, 0.10 test USDC. Day 2, 23 Dec: 4 answers, 0.04 test USDC. Day 3, 24 Dec: 10 answers, 0.10 test USDC. Day 4, 25 Dec: 11 answers, 0.11 test USDC, 4 of them from other builders' Miners. Day 7, 28 Dec: 1 answer, 0.01 test USDC. Every answered call has a public receipt: https://github.com/defisensei-maxxing/telegraph-contract-triggers/blob/main/evidence/mcp/README.md . We asked these questions ourselves to test our work; this is not outside demand. On 24 Dec we asked it for CVE-2023-4863 through the official Telegraph MCP server: 8.8, right, and it added that CISA lists it as exploited: https://devnode.telegraphprotocol.com/engine/v1/signal/0xb69b200b263ba2a7b0cd59daba75fde6aa12b25abe82b83626d1c4e7ca478ec5 . All receipts: https://github.com/defisensei-maxxing/telegraph-contract-triggers/blob/main/evidence/mcp/README.md"
+  },
+  "demoUrl": "https://x.com/defisensei7/status/2137581452967481363",
+  "liveUrl": "https://34-153-169-35.sslip.io/health"
+}
