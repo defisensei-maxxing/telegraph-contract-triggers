@@ -1,0 +1,15 @@
+[
+ {
+  "why": "Change fee plus fare difference, the first question to #7071 through Telegraph",
+  "tool": "telegraph_ask_miner",
+  "args": {
+   "miner": "sensei-fare-rules",
+   "endpoint": "/fare-rules",
+   "method": "POST",
+   "payload": {
+    "fare": "Change fee EUR 50 plus fare difference. My ticket cost EUR 180. The new flight costs EUR 210.",
+    "question": "What do I pay in total to change it?"
+   }
+  }
+ }
+]
