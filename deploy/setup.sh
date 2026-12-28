@@ -16,6 +16,7 @@ python3 "$TMP/miner/test_clauses.py"
 python3 "$TMP/miner/test_checks.py"
 python3 "$TMP/miner/test_forms.py"
 python3 "$TMP/miner/test_page.py"
+python3 "$TMP/miner/test_reader.py"
 mkdir -p $D; cp "$TMP"/miner/*.py "$TMP"/miner/page.html "$TMP"/miner/incident.json $D/
 id miner >/dev/null 2>&1 || useradd --system --no-create-home miner
 install -d -o miner /var/log/contract-triggers
@@ -27,6 +28,8 @@ After=network.target
 User=miner
 Environment=PORT=8090
 Environment=MORE_MINERS=${MORE_MINERS-1}
+# Optional: READER_KEY and READER_URL switch on the AI reader (docs/ai-reader.md). Root only, never in the repo.
+EnvironmentFile=-/etc/contract-triggers.env
 ExecStart=/usr/bin/python3 $D/server.py
 Restart=always
 RestartSec=3

@@ -74,12 +74,23 @@ def spoken(run, readers=None):
 
 GUARD = None
 UNREAD = re.compile(r"could not be matched to a clause|and none was given|No specific contract text|^\d+ obligation\(s\) and")
+# A plain "days late times the rate" or "part of the whole" answer is held back when the text has a condition that the simple reading passes over.
+SIMPLE = re.compile(r"the delay damages are|^If the disruption lasts [^;]*owed|^(?:Pass: t|T)he target was (?:met|missed)[.:] ?[\d,]+ of ")
+DOUBT = re.compile(r"(?i)\bunless\b|\b(?:is|are|was|were) excused\b|\bextension\b|\bextra (?:hours?|days?|weeks?|time)\b|\bmore time\b|\bstop(?:s|ping)? at\b|\b(?:once|when|if) \w+(?:'s| is| are| has)? (?:gone )?(?:more than|over) \d+ (?:hours?|days?|weeks?) (?:over|late)\b")
+BELOW = re.compile(r"(?i)\b(?:must ?n[o']t|must not|can ?not|can't|may not|should ?n[o']t|should not) (?:\w+ ){0,2}(?:pass|top|exceed|go over|go above|be over|be above|beat)\b")
+def careful(text, r):
+    s = r.get("summary", "")
+    if r["verdict"] == "Unclear" or not SIMPLE.search(s) or not (BELOW if "target was" in s else DOUBT).search(text): return r
+    say = "The figures could not be matched to a clause safely, because the terms carry a condition, a cap or extra time that changes the sum. Still needed: the clause and what happened, in separate sentences."
+    return {**r, "verdict": "Unclear", "summary": say, "reason": say, "answer": "Unclear: " + say, "obligations": [], "missing": ["the clause and what happened, in separate sentences"], "confidence": 0.8}
+
 def labelled(run):
     """The contract rules with the AI reader behind them. It is on only when a key is set, and is asked only when the rules say they could not
     read the question, never when they answered or named the missing fact. The model labels words; reader.py checks them and works out the answer."""
     def go(text, *a, **k):
         global GUARD
         r = run(text, *a, **k)
+        if isinstance(text, str) and len(text) <= 1200: r = careful(text, r)
         if not os.environ.get("READER_KEY") or not isinstance(text, str) or "{" in text or len(text) > 1200 or not re.search(r"\d", text): return r
         if r["verdict"] != "Unclear" or not UNREAD.search(r["summary"]): return r
         GUARD = GUARD or reader.Guard(os.path.join(LOG_DIR, "reader-spend.json"), float(os.environ.get("READER_DAILY_USD", "1")))

@@ -133,7 +133,7 @@ dl{margin:0}dt{font-weight:700}dd{margin:0 0 14px}.dark dd{color:#d6d6d6}
 
 <section class="dark band"><div class="in"><h2>Use it in your own product</h2>
 <div class="tool"><dl>
-<dt>Which service answers</dt><dd>Telegraph Miner #7040, for the contract and report tools. The question box names the Miner it asks. The rules and dates are worked out in code. No language model writes the answers.</dd>
+<dt>Which service answers</dt><dd>Telegraph Miner #7040, for the contract and report tools. The question box names the Miner it asks. The rules and dates are worked out in code. When the contract Miner (#6893) can't read a question, an AI model marks the words that matter, then code checks them and does the sums. No AI model writes the answers.</dd>
 <dt>Through Telegraph</dt><dd>Send the same request to Miner #7040 and the answer gets a public receipt. This one shows the same example and the same figures. <a href="https://devnode.telegraphprotocol.com/engine/v1/signal/0x0514a4724be613528c581358240509dceeb736526a3ef3cb12405842aaf68ffa">See the receipt</a></dd>
 <dt>The map</dt><dd><a href="/incident.json">Every dated fact, source and model figure as JSON</a></dd>
 <dt>On this page</dt><dd>The page calls the same service directly, so trying it costs nothing. These answers carry no Telegraph receipt.</dd>
@@ -193,7 +193,7 @@ const MINERS=[
  ['7072','Can this email domain be faked?','/email-security','question','Is google.com protected against email spoofing?'],
  ['7073','How serious is this security flaw?','/cve-lookup','question','How serious is CVE-2021-44228?']];
 $('which').innerHTML=MINERS.map(([n,t],i)=>`<option value="${i}">${t} (#${n})</option>`).join('');
-const pickMiner=()=>{const m=MINERS[$('which').value];$('q').value=m[4];$('anynote').textContent=m[2][0]=='/'?'We keep the time, the length and a fingerprint, not the words.':'This Miner runs on another of our servers, which keeps the words. Send example data only.';$('anyout').innerHTML='<p class="note mute">The answer appears here.</p>'};
+const pickMiner=()=>{const m=MINERS[$('which').value];$('q').value=m[4];$('anynote').textContent=m[2][0]=='/'?'We keep the time, the length and a fingerprint, not the words.'+(m[0]=='6893'?' If our rules can\'t read your question, its words go to Google\'s AI model.':''):'This Miner runs on another of our servers, which keeps the words. Send example data only.';$('anyout').innerHTML='<p class="note mute">The answer appears here.</p>'};
 const any=()=>run('any',async()=>{const m=MINERS[$('which').value],r=await ask(m[2],{[m[3]]:$('q').value}),v=String(r.verdict||''),a=String(r.answer||r.explanation||r.summary||r.reason||'');
  return `<div style="padding:16px 0"><p style="font-size:22px;line-height:1.35;font-weight:600">${E(a.startsWith(v+': ')?a.slice(v.length+2):a)}</p></div>`+list('Still needed',r.missing)+`<p class="note mute">Verdict sent to apps: ${E(v)}. Answered by Miner #${m[0]}${m[2][0]=='/'?`, ${m[2]}`:''}. Asked here it carries no Telegraph receipt.</p>`});
 $('which').onchange=pickMiner;$('anyf').onsubmit=e=>{e.preventDefault();any()};pickMiner();

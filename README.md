@@ -10,7 +10,9 @@ what you must do and by when. They were built for Telegraph Hackathon Season II 
 - **Watch the demo (2:15):** https://x.com/defisensei7/status/2137581452967481363
 - **Check the paid Telegraph calls:** [receipts and results](evidence/mcp/README.md)
 
-Dates and amounts are computed in code, with no language model. If a deciding fact is missing, the answer is
+Dates and amounts are computed in code. For the contract Miner (#6893) only, a question its rules cannot read goes to a
+language model, which marks the words that matter. Code checks those words against the question and works out the answer
+([how it works](docs/ai-reader.md)). The other Miners use no language model. If a deciding fact is missing, the answer is
 `Unclear` and names that fact.
 
 ## The Miners
@@ -84,6 +86,7 @@ other builders' Miners, with their agreement.
 
 The server logs each request's time, hash, verdict and first 4,000 characters. A request sent with the header
 `X-Keep-Text: no`, as the page does, is logged without its words. Do not send confidential contracts.
+A contract question the rules cannot read is also sent to Google's Gemini model, through a paid Google Cloud account.
 
 ## Licence
 
