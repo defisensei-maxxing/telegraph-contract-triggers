@@ -61,7 +61,7 @@ def ask(text, timeout=None):
     model = os.environ.get("READER_MODEL", "gemini-3.5-flash-lite")
     url = os.environ.get("READER_URL", "https://generativelanguage.googleapis.com/v1beta/models") + f"/{model}:generateContent"
     body = {"systemInstruction": {"parts": [{"text": PROMPT}]}, "contents": [{"role": "user", "parts": [{"text": "Question:\n" + text}]}],
-            "generationConfig": {"temperature": 0, "maxOutputTokens": 800, "responseFormat": {"text": {"mimeType": "application/json", "schema": SCHEMA}}}}
+            "generationConfig": {"temperature": 0, "maxOutputTokens": 800, "responseMimeType": "application/json", "responseJsonSchema": SCHEMA}}
     req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": key})
     with urllib.request.urlopen(req, timeout=timeout or float(os.environ.get("READER_TIMEOUT", "4"))) as r: got = json.loads(r.read(200000))
     USED.append(got.get("usageMetadata", {}))
