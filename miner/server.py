@@ -73,13 +73,15 @@ def spoken(run, readers=None):
     return go
 
 GUARD = None
+UNREAD = re.compile(r"could not be matched to a clause|and none was given|No specific contract text|^\d+ obligation\(s\) and")
 def labelled(run):
-    """The contract rules with the AI reader in front. It is on only when a key is set. The model labels words in the question, and reader.py checks them and works out the answer."""
+    """The contract rules with the AI reader behind them. It is on only when a key is set, and is asked only when the rules say they could not
+    read the question, never when they answered or named the missing fact. The model labels words; reader.py checks them and works out the answer."""
     def go(text, *a, **k):
         global GUARD
         r = run(text, *a, **k)
         if not os.environ.get("READER_KEY") or not isinstance(text, str) or "{" in text or len(text) > 1200 or not re.search(r"\d", text): return r
-        if len(text) > 400 and r["verdict"] != "Unclear": return r  # long clauses are what the rules were written for
+        if r["verdict"] != "Unclear" or not UNREAD.search(r["summary"]): return r
         GUARD = GUARD or reader.Guard(os.path.join(LOG_DIR, "reader-spend.json"), float(os.environ.get("READER_DAILY_USD", "1")))
         f = reader.read(tidy(text), model=GUARD)
         if not f: return r

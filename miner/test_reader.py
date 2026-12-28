@@ -46,6 +46,10 @@ t("two rates", LD, P("late_payment", **{**ld, "rate": ["0.1%", "£850,000"]}))
 t("fourth day", FREE.replace("after the first 3 days", "from the fourth day"), P("late_payment", rate="$750", per="a day", free="from the fourth day", cap="$6,000", delay="9 days"))
 t("part day", FREE.replace("9 days", "100 hours"), P("late_payment", rate="$750", per="a day", free="after the first 3 days", cap="$6,000", delay="100 hours"))
 t("two figures in one phrase", "The higher of £250,000 or 6 times the £30,000 fee.", P("cap", "greater", amounts=["£250,000", "6 times the £30,000 fee"]))
+CAP = "The liability cap is USD 1 million but does not apply to breach of confidentiality. The loss is USD 2.5 million."
+t("exception to a cap", CAP, P("cap", amounts="USD 1 million", claim="USD 2.5 million"))
+t("credit for each hour", "99.9% uptime. Credits are 5% of the AUD 10,000 fee per hour of downtime. Downtime in October 2026 was 3 hours.", P("uptime", target="99.9%", credit="5%", fee="AUD 10,000", down="3 hours", period="October 2026"))
+t("clock times as a length", "Tell us within 1 hour. It began at 9:10 am on 8 December 2026 and we heard at 11:25 am on 8 December 2026.", P("duration_limit", limit="1 hour", took=["9:10 am on 8 December 2026", "11:25 am on 8 December 2026"]))
 t("no year", "Notice of 30 days before 15 February. We gave it 20 January.", P("deadline", length="30 days", before="15 February", done="20 January"))
 t("planned work", "99.9% uptime. In June 2026: 3 hours of planned maintenance, 20 minutes of outage.", P("uptime", target="99.9%", down="20 minutes", planned="3 hours", period="June 2026"))
 t("role of another kind", LD, P("uptime", **ld))
@@ -54,14 +58,14 @@ for i, r in enumerate((None, {}, [], "yes", {"kind": "cap"}, {"kind": "deadline"
 
 # the call itself, against a stand-in service on this machine
 class H(http.server.BaseHTTPRequestHandler):
-    mode = "ok"; seen = {}
+    mode = "ok"; seen = {}; reply = P("late_payment", **ld)
     def log_message(self, *a): pass
     def do_POST(self):
         H.seen = {"path": self.path, "key": self.headers.get("x-goog-api-key"), "body": json.loads(self.rfile.read(int(self.headers["Content-Length"])))}
         if H.mode == "slow": time.sleep(1.5)
         try:
             self.send_response(500 if H.mode == "error" else 200); self.end_headers()
-            reply = "not json" if H.mode == "text" else json.dumps(P("late_payment", **ld))
+            reply = "not json" if H.mode == "text" else json.dumps(H.reply)
             self.wfile.write(json.dumps({} if H.mode == "empty" else {"candidates": [{"content": {"parts": [{"text": reply}]}}]}).encode())
         except OSError: pass
 s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=s.serve_forever, daemon=True).start()
@@ -85,7 +89,12 @@ H.mode = "error"; g = reader.Guard(d + "/b.json"); [g(LD) for _ in range(3)]; H.
 g.until = 0; ok("comes back after the rest", g(LD))
 import server
 run = server.ROUTES["/contract-triggers"][1]
-H.mode = "ok"; r = run(LD); ok("the route answers", r["verdict"] == "Non-compliant" and "15,300" in r["answer"])
+H.mode = "ok"; H.seen = {}; ok("not asked when the rules have an answer", "read_by" not in run(LD) and not H.seen)
+named = "If uptime falls below 99.9% the customer gets a 10% credit. The fee is USD 5,000 per month. There was an outage in October 2026. Is a credit due?"
+ok("not asked when the rules name the missing fact", run(named)["verdict"] == "Unclear" and not H.seen)
+ok("the rules cannot read this one", server.UNREAD.search(run(NOTE)["summary"]))
+H.reply = P("deadline", length="30 days", before="15 February 2027", done="20 January 2027"); server.GUARD = None
+r = run(NOTE); ok("asked when the rules cannot read it", r["verdict"] == "Non-compliant" and "16 January 2027" in r["answer"] and r["read_by"])
 for name, change in (("down", lambda: setattr(H, "mode", "error")), ("off", lambda: os.environ.pop("READER_KEY"))):
-    change(); ok("the rules answer when the service is " + name, "read_by" not in run(LD) and run(LD)["verdict"] == "Non-compliant")
+    change(); ok("the rules answer when the service is " + name, "read_by" not in run(NOTE) and run(NOTE)["verdict"] == "Unclear")
 print(f"reader: {n - bad} of {n} right"); raise SystemExit(bool(bad))

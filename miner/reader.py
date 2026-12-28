@@ -128,7 +128,7 @@ MIN = {"minute": 1, "min": 1, "m": 1, "hour": 60, "hr": 60, "h": 60, "day": 1440
 def pieces(w):
     """[(number, unit, working days)] for "2h 10m", "a month", "10 working days"."""
     res = [(float(a) if a[0].isdigit() else count(a), u, bool(b)) for a, b, u in re.findall(rf"(\d+(?:\.\d+)?|\b[a-z]+)[ -]?{UNIT}", w)]
-    if not res or any(n is None for n, *_ in res): raise Unread("length")
+    if not res or any(n is None for n, *_ in res) or len(re.findall(r"\d+(?:\.\d+)?", w)) > len(res) or re.search(r"\d:\d|\b[ap]\.?m\b", w): raise Unread("length")
     return res
 def minutes(w):
     p = pieces(w)
@@ -272,11 +272,16 @@ def in_time(model, text):
     w = threading.Thread(target=run, daemon=True); w.start(); w.join(float(os.environ.get("READER_TIMEOUT", "4")))
     return box[0] if box else None
 
+# Terms that change the answer in ways the roles cannot carry: exceptions, excuses, and credits that grow with the outage.
+TRAPS = re.compile(r"(?i)\b(?:except|unless|exclud\w+|excus\w+|uncapped|unlimited|(?:does|do|did|will|shall)(?: not|n't) (?:apply|cover|count|include)|force majeure|act of god|strikes?|waive[ds]?|disputed? that|negligen\w+)\b")
+STEPS = re.compile(r"(?i)\b(?:per|for each|for every|each|every) (?:full |started )?(?:hour|minute|day)\b|\b(?:annual|yearly|a year)\b")
+
 def read(text, today=None, model=ask):
     """The answer for a question the model could label safely, else None. It never raises."""
     try:
         got = in_time(model, text)
         if not got or got.get("kind") not in RULES: return None
+        if TRAPS.search(text) or got["kind"] == "uptime" and STEPS.search(text): return None
         kind, r = checked(text, got)
         # Every date and sum in the question must have been labelled, or a fact was passed over.
         used = " ".join(w for v in r.values() for w in v); t = flat(text)
