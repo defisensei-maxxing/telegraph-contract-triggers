@@ -46,6 +46,9 @@ PROMPT = ("You label parts of a question about a contract. Do not answer it, cal
           + "\n".join(f"- {k}: {d}." + "".join(f"\n    {r}: {x}" for r, x in rs.items()) for k, (d, rs) in ROLES.items()))
 
 
+USED = []  # tokens reported by the service for each call, so a test can state its cost
+
+
 class Unread(Exception):
     """The labelled words cannot be used."""
 
@@ -61,6 +64,7 @@ def ask(text, timeout=None):
             "generationConfig": {"temperature": 0, "maxOutputTokens": 800, "responseFormat": {"text": {"mimeType": "application/json", "schema": SCHEMA}}}}
     req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": key})
     with urllib.request.urlopen(req, timeout=timeout or float(os.environ.get("READER_TIMEOUT", "4"))) as r: got = json.loads(r.read(200000))
+    USED.append(got.get("usageMetadata", {}))
     return json.loads("".join(p.get("text", "") for p in got["candidates"][0]["content"]["parts"] if not p.get("thought")))
 
 
