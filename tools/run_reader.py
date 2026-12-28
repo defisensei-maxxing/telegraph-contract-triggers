@@ -1,6 +1,6 @@
 """Run the AI reader alone on a file of questions, one a line: python3 tools/run_reader.py questions.txt out.json
 
-Prints each answer and its time, and stops if the calls get dearer than the limit. Needs READER_KEY.
+Prints each answer and its time, and stops if the calls get dearer than the limit. Needs READER_KEY or READER_TOKEN.
 """
 import json, os, statistics, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "miner")); import reader
