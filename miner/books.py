@@ -267,6 +267,7 @@ def transit(r, choice, today):
         if len(p) != 1 or p[0][1] not in ("day", "week") or p[0][0] != int(p[0][0]): raise Unread("length")
         n, u, biz = p[0]; d = add(d, int(n), u, biz); said.append(plural(int(n), ("working " if biz else "") + u))
     why = f"The last day is {say(d)}: {' then '.join(said)} from {say(a)}."
+    if one(r, "arrived") and not re.search(r"\b(?:arrived|came|delivered|landed|received|got|turned up|showed up|reached)\b", r["_text"]): raise Unread("arrival")
     if one(r, "arrived"): x = date(one(r, "arrived"), today); ok = x <= d; return came(ok, why + f" It came on {say(x)}, " + ("in time." if ok else f"{plural((x - d).days, 'day')} late."), d)
     if one(r, "now"): x = date(one(r, "now"), today); ok = x <= d; return came(None if ok else False, why + (f" On {say(x)} it is not late yet." if ok else f" On {say(x)} it is {plural((x - d).days, 'day')} late."), d)
     return came(None, why, d)
@@ -298,6 +299,7 @@ def ticket(r, choice, today):
     need(r, "paid"); c, p = money(one(r, "paid")); n = qty(one(r, "people")) if one(r, "people") else 1
     if n != 1 and re.search(re.escape(one(r, "paid")) + r" (?:in total|in all|altogether|for (?:both|all|the|us)\b)", r["_text"]): raise Unread("price of all")
     if n != 1 and choice != "each": raise Unread("people")
+    if not one(r, "tax") and re.search(r"\bnon[- ]?refundable\b|\b(?:not|isn't|aren't|never) refundable\b|\bno refunds?\b|\bcan(?:'t|not| not) be refunded\b", r["_text"]): raise Unread("not refundable")
     if one(r, "tax"):
         if r.get("returned"): raise Unread("tax")
         c2, y = money(one(r, "tax")); same(c, c2); how = fmt(c, y)

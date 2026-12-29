@@ -72,6 +72,8 @@ b("money back", B.DELIVERY, "Over 1 day late pays £6. Due 3 December 2026, came
 b("group change", B.FARES, "Four of us, $20 each and $5 each in fare.", P("change", "each", fee="$20", difference="$5", people="Four"), "Rules found", "USD 100")
 b("group, not said to be each", B.FARES, "Four of us, $20 to change.", P("change", fee="$20", people="Four"))
 b("before departure", B.FARES, "Cancel 24 hours ahead. It leaves Sunday 5pm, it is Saturday 6pm.", P("cutoff", limit="24 hours", departs="Sunday 5pm", done="Saturday 6pm"), "Rules found", "too late")
+b("non-refundable", B.FARES, "3 tickets at $60 each, nonrefundable. Cancel fee is $25 each.", P("ticket", "each", paid="$60", charge="$25", people="3"))
+b("a date asked about is not an arrival", B.DELIVERY, "Shipped 7 December 2026 with 5 day shipping. Should it be here by 11 December 2026?", P("transit", stage="5 day", sent="7 December 2026", arrived="11 December 2026"))
 b("price of all", B.FARES, "They keep $30 per ticket. I cancelled 2 tickets costing $150 in total.", P("ticket", "each", paid="$150", charge="$30", people="2"))
 b("bad items are not the right count", B.INVOICE, "Note shows 38 lamps, 3 broken. Billed for 41 lamps at £5.", P("goods", price="£5", billed_count="41", right_count=["38", "3"]))
 b("part of a longer number", B.INVOICE, "Agreed $5,200, billed $5,304. We allow 2%.", P("agreed", agreed="$5,200", billed="$5,304"))
