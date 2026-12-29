@@ -85,7 +85,13 @@ def kilos(w):
     if not m: raise Unread("weight")
     return float(m.group(1))
 
+def each_one(r, w):
+    """Is this sum written as the price of one ("at $68", "$95 an hour", "£30 each"), and not as a total?"""
+    t = r["_text"]; w = re.escape(w)
+    return bool(re.search(rf"(?:\bat|@) {w}(?! (?:in total|altogether|in all))|{w} ?(?:each|apiece|a piece|per\b|/|an? \w)", t))
+
 # ---- disruption cost ----
+OWN = re.compile(r"\b(?:sell|sells|sold|sales|revenue|turnover|takings|earn|earns|profits?|margin|(?:do|would|will|could) (?:we|i) lose|(?:we|i|us|it) (?:lose|loses|make|makes)|costs? us)\b")
 def spans(r, today):
     if r.get("lasts"):  # in "4, 10 and 26 hours" the unit is written once
         u = {m.group(1) for w in r["lasts"] for m in [re.search(r"\b(minutes?|hours?|days?|weeks?)\b", w)] if m}
@@ -98,6 +104,7 @@ def priced(rows, c):
     return tell("Non-compliant" if owed else "Compliant", "If the disruption lasts " + "; ".join(f"{span(m)}: {fmt(c, x)} owed ({how})" for m, x, how in rows) + ".",
                 obligations=[f"{span(m)}: {fmt(c, x)}" for m, x, _ in rows], totals=[{"length": span(m), "hours": m / 60, "owed": [{"currency": c, "amount": round(x, 2)}], "can_terminate": []} for m, x, _ in rows])
 def time_charge(r, choice, today):
+    if OWN.search(r["_text"]): raise Unread("own loss")  # what the customer loses is not what the supplier owes
     need(r, "rate", "per"); unit = every(one(r, "per")); w = one(r, "rate"); base = money(one(r, "base")) if one(r, "base") else None
     if re.search(r"%|per ?cent|double|twice|half", w) and not re.search(r"[$£€]", w):
         if not base: raise Unread("base")
@@ -157,11 +164,13 @@ def versus(c, billed, right, why):
     return bill(False, f"{why}, but {fmt(c, billed)} was billed: {fmt(c, abs(billed - right))} too {'much' if billed > right else 'little'}. Pay {fmt(c, right)}.", c, billed - right)
 def goods(r, choice, today):
     need(r, "price", "billed_count"); c, p = money(one(r, "price")); n = qty(one(r, "billed_count"))
-    if not r.get("right_count"): raise Unread("missing right_count")
+    if not r.get("right_count") or not each_one(r, one(r, "price")): raise Unread("price or count")
     right = min(map(qty, r["right_count"]))
     return versus(c, n * p, right * p, f"{right:g} at {fmt(c, p)} is {fmt(c, right * p)}")
 def rate_check(r, choice, today):
-    need(r, "billed", "count", "price"); c, b = money(one(r, "billed")); c2, p = money(one(r, "price")); n = qty(one(r, "count")); more = [money(w) for w in r.get("extra", [])]; same(c, c2, *[x for x, _ in more])
+    need(r, "billed", "count", "price")
+    if not each_one(r, one(r, "price")): raise Unread("price")
+    c, b = money(one(r, "billed")); c2, p = money(one(r, "price")); n = qty(one(r, "count")); more = [money(w) for w in r.get("extra", [])]; same(c, c2, *[x for x, _ in more])
     tot = n * p + sum(x for _, x in more); return versus(c, b, tot, f"{n:g} at {fmt(c, p)}" + "".join(f" plus {fmt(c, x)}" for _, x in more) + f" is {fmt(c, tot)}")
 def bare(w, c):
     """A sum that may be written with no currency when the other figures have none either."""
@@ -231,7 +240,7 @@ def until(r, choice, today):
 def refund(r, choice, today):
     need(r, "price"); c, p = money(one(r, "price")); n = qty(one(r, "count")) if one(r, "count") else 1; x = n * p; how = f"{n:g} at {fmt(c, p)}" if n != 1 else fmt(c, p); fee = 0
     if one(r, "bought_count") and qty(one(r, "bought_count")) < n or one(r, "bought_count") and not one(r, "count"): raise Unread("count")
-    if choice == "whole_order" and one(r, "bought_count"): raise Unread("price")
+    if one(r, "bought_count") and (choice == "whole_order" or not each_one(r, one(r, "price"))): raise Unread("price")
     if one(r, "kept"): k = percent(one(r, "kept")); fee = x * k / 100; how += f" less {k:g}% ({fmt(c, fee)})"
     for w in r.get("off", []): c2, y = money(w); same(c, c2); fee += y; how += f" less {fmt(c, y)}"
     if not fee or fee > x: raise Unread("fee")

@@ -35,6 +35,44 @@ t("bare unit", "We get $90 an hour, nothing for the first two hours, never more 
 t("months in one phrase", "The higher of £250,000 or 12 months of fees at £30,000 a month.", P("cap", "greater", amounts=["£250,000", "12 months of fees at £30,000 a month"]), "Obligation found", "GBP 360,000")
 t("share of a sum", "Liability stops at 200% of the yearly charge, which is $45,000. We lost $130,000.", P("cap", amounts=["200%", "$45,000"], claim="$130,000"), "Obligation found", "USD 90,000 is covered")
 
+# the other five Miners (books.py)
+import books as B
+def b(name, book, text, reply, *want):
+    global bad, n; n += 1
+    got = reader.read(text, DAY, lambda _, book: reply, book)
+    ok = got is None if not want else bool(got) and got["verdict"] == want[0] and all(w in got["summary"] for w in want[1:])
+    if not ok: bad += 1; print("FAIL", name, "->", got and (got["verdict"], got["summary"]))
+S1 = "The host takes 4% off our $5,000 monthly bill for each day down, up to a fifth-day limit of $900. Down 3 and 6 days?"
+b("two lengths", B.COST, S1, P("time_charge", rate="4%", base="$5,000", per="each day", cap="$900", lasts=["3", "6 days"]), "Non-compliant", "3 days: USD 600", "6 days: USD 900")
+b("a length passed over", B.COST, S1, P("time_charge", rate="4%", base="$5,000", per="each day", cap="$900", lasts="6 days"))
+b("blocks", B.COST, "They pay £20 for every 4 hours dark. It was dark 20 hours.", P("time_charge", rate="£20", per="every 4 hours", lasts="20 hours"), "Non-compliant", "GBP 100")
+b("part unit", B.COST, "They pay £20 a day. It was dark 30 hours.", P("time_charge", rate="£20", per="a day", lasts="30 hours"))
+b("started unit", B.COST, "They pay £20 per started day. It was dark 30 hours.", P("time_charge", "started", rate="£20", per="per started day", lasts="30 hours"), "Non-compliant", "GBP 40")
+b("free days", B.COST, "€90 a day, nothing for the first four days. Late by 10 days.", P("time_charge", rate="€90", per="a day", free="nothing for the first four days", lasts="10 days"), "Non-compliant", "EUR 540")
+b("one month free", B.COST, "Out over 5 days and we get a month free. We pay $70. It was out 6 days.", P("one_off", credit="a month free", fee="$70", over="5 days", lasts="6 days"), "Non-compliant", "USD 70")
+b("on the limit", B.COST, "Out over 5 days and we can leave. It was out 5 days.", P("leave", limit="5 days", lasts="5 days"))
+b("own sales are not owed", B.COST, "The dairy stops for 4 days. We sell £300 a day.", P("time_charge", rate="£300", per="a day", lasts="4 days"))
+b("excused", B.COST, "Damages are $70 a day unless there is a storm. Late 4 days.", P("time_charge", rate="$70", per="a day", lasts="4 days"))
+b("short delivery", B.INVOICE, "Billed for 30 trays at $4, only 25 came.", P("goods", price="$4", billed_count="30", right_count="25"), "Not reconciled", "Pay USD 100")
+b("a total is not a price", B.INVOICE, "4 stools came to $200 but one went back.", P("goods", price="$200", billed_count="4", right_count="one"))
+b("hours", B.INVOICE, "He billed £400 for 7 hours, agreed at £50 an hour.", P("rate_check", billed="£400", count="7 hours", price="£50"), "Not reconciled", "GBP 350", "GBP 50 too much")
+b("adds up", B.INVOICE, "Lines of 20, 30 and 45.50, total 95.50.", P("adds_up", billed="95.50", part=["20", "30", "45.50"]), "Reconciled", "95.50")
+b("left to pay", B.INVOICE, "The job was $900 and we paid $300.", P("paid", billed="$900", paid="$300"), "Not reconciled", "USD 600 is left")
+b("discount", B.INVOICE, "20% off over £100. We bought £150 and they billed £150.", P("discount", price="£150", percent="20%", threshold="£100", billed="£150"), "Not reconciled", "Pay GBP 120")
+b("two currencies", B.INVOICE, "We agreed €90, they billed £90.", P("agreed", agreed="€90", billed="£90"))
+b("last day", B.RETURNS, "A fortnight to return. Bought 5 December 2026, going back 21 December 2026.", P("window", length="A fortnight", from_="5 December 2026", done="21 December 2026"), "Not returnable", "19 December 2026", "2 days too late")
+b("gone", B.RETURNS, "28 days allowed, I had it 20 days.", P("used", limit="28 days", gone="20 days"), "Returnable", "8 days left")
+b("refund", B.RETURNS, "Bought 4 cups at $9, sending 3 back, less $5.", P("refund", price="$9", bought_count="4", count="3", off="$5"), "Policy found", "USD 22 back")
+b("price of the lot", B.RETURNS, "4 cups for $36, sending 1 back, less $5.", P("refund", price="$36", bought_count="4", count="1", off="$5"))
+b("two stages", B.DELIVERY, "Packed in 2 days, then 4 to 6 working days. Ordered 1 December 2026.", P("transit", stage=["2 days", "4 to 6 working days"], sent="1 December 2026"), "Window found", "11 December 2026")
+b("over midnight", B.DELIVERY, "3 hours promised. Left 23:00, came 01:30.", P("timed", limit="3 hours", start="23:00", end="01:30"), "On time", "2 hours 30 minutes")
+b("morning or evening", B.DELIVERY, "3 hours promised. Left 7:30, came 11pm.", P("timed", limit="3 hours", start="7:30", end="11pm"))
+b("money back", B.DELIVERY, "Over 1 day late pays £6. Due 3 December 2026, came 7 December 2026.", P("due", due="3 December 2026", arrived="7 December 2026", back="£6", grace="1 day"), "Late", "4 days late", "GBP 6 comes back")
+b("group change", B.FARES, "Four of us, $20 each and $5 each in fare.", P("change", "each", fee="$20", difference="$5", people="Four"), "Rules found", "USD 100")
+b("group, not said to be each", B.FARES, "Four of us, $20 to change.", P("change", fee="$20", people="Four"))
+b("before departure", B.FARES, "Cancel 24 hours ahead. It leaves Sunday 5pm, it is Saturday 6pm.", P("cutoff", limit="24 hours", departs="Sunday 5pm", done="Saturday 6pm"), "Rules found", "too late")
+b("bag", B.FARES, "20kg allowed, mine is 24kg, £9 a kilo.", P("excess", allowed="20kg", actual="24kg", rate="£9"), "Rules found", "GBP 36")
+
 # labels that must not be used
 t("made-up rate", LD, P("late_payment", **{**ld, "rate": "0.2%"}))
 t("made-up date", LD, P("late_payment", **{**ld, "done": "21 November 2026"}))
@@ -95,6 +133,9 @@ ok("not asked when the rules name the missing fact", run(named)["verdict"] == "U
 ok("the rules cannot read this one", server.UNREAD.search(run(NOTE)["summary"]))
 H.reply = P("deadline", length="30 days", before="15 February 2027", done="20 January 2027"); server.GUARD = None
 r = run(NOTE); ok("asked when the rules cannot read it", r["verdict"] == "Non-compliant" and "16 January 2027" in r["answer"] and r["read_by"])
+LEFT = "The job was $900 and we have already paid $300. What is left?"; ask = server.ROUTES["/invoice-match"][1]
+H.reply = P("paid", billed="$900", paid="$300"); r = ask(LEFT); ok("another Miner asks it too", r["verdict"] == "Not reconciled" and "USD 600" in r["explanation"] and r["read_by"])
+H.reply = P("deadline", length="30 days", before="15 February 2027", done="20 January 2027")
 for name, change in (("down", lambda: setattr(H, "mode", "error")), ("off", lambda: os.environ.pop("READER_KEY"))):
     change(); ok("the rules answer when the service is " + name, "read_by" not in run(NOTE) and run(NOTE)["verdict"] == "Unclear")
 print(f"reader: {n - bad} of {n} right"); raise SystemExit(bool(bad))

@@ -159,7 +159,7 @@ EXTRA = {r: f for r, f in EXTRA.items() if r in ROUTES}
 VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0", "/invoice-match": "invoice-match/1.0", **{r: r[1:] + "/1.0" for r in EXTRA}}
 
 # Each Miner gets the reader only after it did better with it than without it on questions neither had seen.
-READS = set(filter(None, os.environ.get("READER_ROUTES", "").split(",")))
+READS = set(filter(None, os.environ.get("READER_ROUTES", ",".join(OPEN)).split(",")))
 for _r in READS & set(ROUTES) & set(OPEN): ROUTES[_r] = (ROUTES[_r][0], helped(_r, ROUTES[_r][1]))
 
 def _file(name):
