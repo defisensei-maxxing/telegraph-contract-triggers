@@ -51,6 +51,8 @@ The model does not label every question the same way each time. Repeat runs gave
 An earlier copy of this page said 21 and 52 right for the first test. The marking had counted a few "Unclear" answers as right
 because they held the word "no", and that is corrected here.
 
+After the second test the rules also learned "I'm on day 52" and "once a week has gone by". That change is not in the scores above.
+
 The reader does not overrule a rules answer that decides the case with figures when the two disagree or when the reader's answer is vaguer.
 
 ## Running it

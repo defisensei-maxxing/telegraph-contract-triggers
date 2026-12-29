@@ -100,7 +100,7 @@ def labelled(run):
 def ask_reader(text, book=None):
     global GUARD
     GUARD = GUARD or reader.Guard(os.path.join(LOG_DIR, "reader-spend.json"), float(os.environ.get("READER_DAILY_USD", "1")))
-    return reader.read(tidy(text), model=GUARD, book=book)
+    return reader.read(currencies(tidy(text)), model=GUARD, book=book)
 
 # For the other Miners: the answers that show the rules did not read the question, or read only a part of it.
 OPEN = {"/disruption-cost": (books.COST, UNREAD.pattern + r"|no agreement was given|^The cost under the contract cannot be worked out"), "/invoice-match": (books.INVOICE, r"^This cannot be reconciled yet"),

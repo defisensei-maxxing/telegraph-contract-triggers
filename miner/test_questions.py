@@ -23,6 +23,8 @@ CASES = [  # route, question, verdict, what the answer must contain
     ('invoice-match', 'Purchase order: 12 laptops at £800. Received: 12 laptops. Invoice: 12 laptops at £850, total £10,200.', 'Not reconciled', ['GBP 850.00', 'GBP 800.00', 'GBP 600.00']),
     ('invoice-match', 'PO 20 boxes at EUR 10. Receipt 20 boxes. Invoice 20 boxes at EUR 10, VAT 20%, total EUR 240.', 'Reconciled', ['EUR 240.00', 'EUR 10.00', 'EUR 200.00']),
     ('return-policy', 'I bought headphones from Best Buy on 1 December 2026. When is the last day I can return them?', 'Returnable', ['1 December 2026', '15 January 2027', '28 December 2026', '18 days to spare']),
+    ('disruption-cost', 'The penalty is 80 dollars a day once a week has gone by. The roofers were 10 days late.', 'Non-compliant', ['USD 240']),
+    ('disruption-cost', 'The penalty is $80 a day once three days have passed. The roofers were 10 days late.', 'Non-compliant', ['USD 560']),
     ('return-policy', 'Our shop allows 40 days to return a rug and I am on day 34. How long is left?', 'Returnable', ['6 days']),
     ('return-policy', "We're 12 days into a 10 day window. Can the bag still go back?", 'Not returnable', ['2 days too late']),
     ('return-policy', 'Bought shoes at Zara on 20 November 2026, can I return them on 28 December 2026?', 'Not returnable', ['20 November 2026', '20 December 2026', '28 December 2026', '8 days late']),
