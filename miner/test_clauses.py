@@ -29,6 +29,8 @@ CASES = [  # question, verdict, words the answer must contain
  ("The builder pays USD 2,500 for each day of delay, to a maximum of USD 40,000. Handover was due by 3 August 2026 and happened on 28 August 2026.", N, "USD 40,000"),
  ("Liquidated damages: GBP 750 per working day. Delivery due on Friday 4 December 2026, delivered on Thursday 10 December 2026.", N, "GBP 3,000"),
  ("Late delivery costs the supplier EUR 400 per day after a grace period of 5 days. The goods came 12 days late.", N, "EUR 2,800"),
+ ("Late delivery costs the supplier EUR 400 a day, nothing for the first five days. The goods came 12 days late.", N, "EUR 2,800"),
+ ("Late delivery costs the supplier EUR 400 a day, no charge for the first 5 days. The goods came 12 days late.", N, "EUR 2,800"),
  ("Late delivery costs the supplier EUR 400 per day after a grace period of 5 days. The goods came 4 days late.", C, "no delay damages"),
  ("LDs are 0.2% of the order value per day of delay. The order value is USD 85,000. The shipment is 11 days late.", N, "USD 1,870"),
  ("LDs are 0.2% of the order value per day of delay. The shipment is 11 days late.", U, "contract price"),

@@ -106,7 +106,7 @@ def delay(t, ds):
             if days % 7: return unclear("the start and end dates of the delay, to count its working days", f"The delay is {plural(v, u)} and damages run per working day.")
             k = days / 7 * 5
         lines.append(f"Delay: {plural(v, u)}" + (f", which is {k:g} working days" if biz and not said else "") + ".")
-    g = re.search(rf"(?i)\b(?:after|excluding|except for|beyond|from) (?:the |an? )?(?:first |initial |grace period of )?{COUNT}(?:st|nd|rd|th)?[ -](hour|day|week)s?\b|\bafter the (first|second|third|fourth|fifth|sixth|seventh|tenth) (day|week|hour)\b|\bgrace (?:period )?(?:of )?{COUNT}[ -](hour|day|week)s?|\b{COUNT}[ -](day|week|hour)s?'? grace", t); free = 0
+    g = re.search(rf"(?i)\b(?:after|excluding|except for|beyond|from|(?:nothing(?: is)?(?: due| owed)?|no charge|free|not|except) (?:for|in|on|during) (?=(?:the )?first )) ?(?:the |an? )?(?:first |initial |grace period of )?{COUNT}(?:st|nd|rd|th)?[ -](hour|day|week)s?\b|\bafter the (first|second|third|fourth|fifth|sixth|seventh|tenth) (day|week|hour)\b|\bgrace (?:period )?(?:of )?{COUNT}[ -](hour|day|week)s?|\b{COUNT}[ -](day|week|hour)s?'? grace", t); free = 0
     if g:
         w = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "tenth": 10}; g = [y for y in g.groups() if y]; free = (w.get(g[0].lower()) or count(g[0])) * UNITS[g[1].lower()]; k = max(0, k - free); lines.append(f"The first {plural(count(g[0]) if g[0].lower() not in w else w[g[0].lower()], g[1].lower())} are free, leaving {k:g} days.")
     qty = round(k / (UNITS[unit] if not (biz and unit == "week") else 5), 6); whole = int(qty); used = float(whole if how in ("full", "complete") else -int(-qty // 1)) if how else qty; split = not how and qty != whole
