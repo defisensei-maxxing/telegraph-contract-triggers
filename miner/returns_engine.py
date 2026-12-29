@@ -283,6 +283,10 @@ def check_return(text, today=None):
     """The policy reader, with other ways of naming the window, the credit period and the condition tried when it finds no rule."""
     from frames import limit, refund_or_credit, unopened, window_text
     from engine import currencies
+    # "I'm on day 75" and "9 days into a 14 day window" say how long ago it was bought
+    if not re.search(r"(?i)\bcredit\b|\bexchange|\bvoucher", text):  # a second window needs the policy read in full
+        text = re.sub(r"(?i)\b(?:I am|I'm|I’m|we are|we're|this is|it is|it's|today is|now) (?:now )?(?:on |at )?day (\d{1,3})\b", r"I bought it \1 days ago", text)
+        text = re.sub(r"(?i)\b(?:I am|I'm|I’m|we are|we're) (?:now )?(\d{1,3}) days into (?:a|the|my|our) (\d{1,3})[- ]day (?:return )?(?:window|period|policy|limit)\b", r"I bought it \1 days ago. Returns are allowed within \2 days", text)
     today = today or dt.datetime.now(dt.timezone.utc).date(); r = _check_return(text, today); flat = re.sub(r"\s+", " ", currencies(text))
     if re.search(r"(?i)\brent\w*|\bhir(?:e|ed|ing)\b", flat):  # a hired item, due back by a date
         try: x = limit(flat, today)

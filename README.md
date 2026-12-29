@@ -55,7 +55,7 @@ Python 3 standard library only. `deploy/setup.sh <commit>` serves it over HTTPS 
 | `test_impact.py` | 81 | Cost by length of outage, several contracts at once |
 | `test_checks.py` | 178 | The six everyday checks; live ones use stand-ins for the network |
 | `test_forms.py` | 126 | Common invoice and statement layouts |
-| `test_questions.py` | 310 | Everyday questions in people's own words, for six Miners |
+| `test_questions.py` | 312 | Everyday questions in people's own words, for six Miners |
 | `test_reporting.py`, `test_page.py` | | Regulator deadlines, and the Knock-on page |
 
 The rules are pattern-based, so new wording can still miss. The questions in `test_questions.py` were written before
