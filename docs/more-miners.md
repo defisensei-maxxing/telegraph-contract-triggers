@@ -4,7 +4,7 @@ The server serves these routes when it is started with `MORE_MINERS=1`, which `d
 
 Each is its own Miner with its own engine and Intent, on the same server. All take `POST` with `{"question": "..."}`
 or `GET ?question=...`, need no key, and return `verdict`, `answer`, `confidence` and `missing`. The first three ask a
-language model to mark the words that matter when their rules cannot read a question ([how](ai-reader.md)); the other three use none.
+language model to mark the words that matter when their rules cannot read a question or skip a figure in it ([how](ai-reader.md)); the other three use none.
 Requests are logged, so send example data only.
 
 | Route | Intent | It answers | What it relies on |

@@ -10,7 +10,7 @@ what you must do and by when. They were built for Telegraph Hackathon Season II 
 - **Watch the demo (2:15):** https://x.com/defisensei7/status/2137581452967481363
 - **Check the paid Telegraph calls:** [receipts and results](evidence/mcp/README.md)
 
-Dates and amounts are computed in code. For six Miners (#6893, #7040, #7044, #7069, #7070, #7071), a question the rules cannot read goes to a
+Dates and amounts are computed in code. For six Miners (#6893, #7040, #7044, #7069, #7070, #7071), a question the rules cannot read, or answer without using every figure, goes to a
 language model, which marks the words that matter. Code checks those words against the question and works out the answer
 ([how it works](docs/ai-reader.md)). The other four use no language model. If a deciding fact is missing, the answer is
 `Unclear` and names that fact.
