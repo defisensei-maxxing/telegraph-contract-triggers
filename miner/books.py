@@ -163,9 +163,12 @@ def versus(c, billed, right, why):
     if abs(billed - right) < 0.005: return bill(True, f"{why}, and {fmt(c, billed)} was billed.")
     return bill(False, f"{why}, but {fmt(c, billed)} was billed: {fmt(c, abs(billed - right))} too {'much' if billed > right else 'little'}. Pay {fmt(c, right)}.", c, billed - right)
 def goods(r, choice, today):
-    need(r, "price", "billed_count"); c, p = money(one(r, "price")); n = qty(one(r, "billed_count"))
+    need(r, "price", "billed_count")
+    if any(re.search(rf"\b{re.escape(w)} (?:\w+ )?(?:\w+ )?(?:damaged|broken|smashed|faulty|rejected|missing|short|returned|refused)\b", r["_text"]) for w in r.get("right_count", [])): raise Unread("count of bad items")
+    c, p = money(one(r, "price")); n = qty(one(r, "billed_count"))
     if not r.get("right_count") or not each_one(r, one(r, "price")): raise Unread("price or count")
     right = min(map(qty, r["right_count"]))
+    if right > n: raise Unread("billed for fewer")
     return versus(c, n * p, right * p, f"{right:g} at {fmt(c, p)} is {fmt(c, right * p)}")
 def rate_check(r, choice, today):
     need(r, "billed", "count", "price")
@@ -228,7 +231,7 @@ def window(r, choice, today):
     if d < a: raise Unread("order")
     return back(d <= end, f"The last day is {say(end)} ({size_}). {say(d)} is " + ("in time." if d <= end else f"{plural((d - end).days, 'day')} too late."), end)
 def used(r, choice, today):
-    need(r, "limit", "gone"); a, b = size(one(r, "limit")), size(one(r, "gone"))
+    need(r, "limit", "gone"); a, b = size(one(r, "limit")), size(re.sub(r"^(?:on |at |in )?(day|week) (\w+)$", r"\2 \1", one(r, "gone")))
     return back(b <= a, f"{span(b)} have passed and the limit is {span(a)}, so it is " + (f"in time, with {span(a - b)} left." if b < a else "in time, on the last day." if a == b else f"{span(b - a)} too late."))
 def until(r, choice, today):
     need(r, "last", "done"); e, d = date(one(r, "last"), today), date(one(r, "done"), today); ok = d <= e; why = ""
@@ -286,13 +289,14 @@ def due(r, choice, today):
 DELIVERY = Book("a parcel, order or delivery and when it should have come", {
     "transit": ("a number of days counted from the date of sending or ordering", {"stage": "each length of time allowed, in order, e.g. '3 to 5 working days'", "sent": "the date the time runs from", "arrived": "the date it came", "now": "today's date, if it has not come"}, transit),
     "timed": ("a number of hours or minutes counted between two times of day", {"limit": "the time allowed", "start": "when the time began, with its day or date", "end": "when it came, with its day or date"}, timed),
-    "due": ("a fixed date or time it was due", {"due": "the date or time it was due; for a slot, the end of it", "opens": "for a slot, the start of it", "arrived": "the date or time it came", "back": "a sum paid back if late", "grace": "how late it must be before money comes back"}, due)}, {},
+    "due": ("a fixed date or time it was due", {"due": "the date or time it was due; for a slot, the end of it", "opens": "for a slot, the start of it", "arrived": "the date or time it came", "back": "the figure for what is paid back if late, e.g. '£6'", "grace": "how late it must be before money comes back"}, due)}, {},
     "If the time runs only on some days, or an order cut-off time matters, choose kind other.")
 
 # ---- fares ----
 def fares(verdict, text, **more): return tell(verdict, text, sources=["the fare rules in the request"], rules=[], **more)
 def ticket(r, choice, today):
     need(r, "paid"); c, p = money(one(r, "paid")); n = qty(one(r, "people")) if one(r, "people") else 1
+    if n != 1 and re.search(re.escape(one(r, "paid")) + r" (?:in total|in all|altogether|for (?:both|all|the|us)\b)", r["_text"]): raise Unread("price of all")
     if n != 1 and choice != "each": raise Unread("people")
     if one(r, "tax"):
         if r.get("returned"): raise Unread("tax")

@@ -72,6 +72,10 @@ b("money back", B.DELIVERY, "Over 1 day late pays £6. Due 3 December 2026, came
 b("group change", B.FARES, "Four of us, $20 each and $5 each in fare.", P("change", "each", fee="$20", difference="$5", people="Four"), "Rules found", "USD 100")
 b("group, not said to be each", B.FARES, "Four of us, $20 to change.", P("change", fee="$20", people="Four"))
 b("before departure", B.FARES, "Cancel 24 hours ahead. It leaves Sunday 5pm, it is Saturday 6pm.", P("cutoff", limit="24 hours", departs="Sunday 5pm", done="Saturday 6pm"), "Rules found", "too late")
+b("price of all", B.FARES, "They keep $30 per ticket. I cancelled 2 tickets costing $150 in total.", P("ticket", "each", paid="$150", charge="$30", people="2"))
+b("bad items are not the right count", B.INVOICE, "Note shows 38 lamps, 3 broken. Billed for 41 lamps at £5.", P("goods", price="£5", billed_count="41", right_count=["38", "3"]))
+b("part of a longer number", B.INVOICE, "Agreed $5,200, billed $5,304. We allow 2%.", P("agreed", agreed="$5,200", billed="$5,304"))
+b("day count", B.RETURNS, "40 days to return and this is day 31.", P("used", limit="40 days", gone="day 31"), "Returnable", "9 days left")
 b("tax only", B.FARES, "The $240 fare is lost but $18 of tax comes back.", P("ticket", paid="$240", tax="$18"), "Not refundable", "USD 18 does")
 b("tax less a fee", B.FARES, "The £90 fare is lost, the £40 tax comes back less £15.", P("ticket", paid="£90", tax="£40", charge="£15"), "Not refundable", "GBP 25 does")
 b("asked too much", B.INVOICE, "We paid $200 of $900 and they ask for $800.", P("paid", billed="$900", paid="$200", asked="$800"), "Not reconciled", "Pay USD 700", "USD 100 too much")
@@ -149,6 +153,9 @@ ok("minutes are not passed as the hour", po("came at 3:25pm", {"summary": "13:00
 SKIP = "Delivery was due 3 December 2026 and it came on 7 December 2026. They give £6 back if it is late."; ask = server.ROUTES["/delivery-window"][1]
 H.reply = P("due", due="3 December 2026", arrived="7 December 2026", back="£6"); r = ask(SKIP); ok("asked when the rules skip a figure", "GBP 6" in r["answer"] and r["read_by"])
 H.reply = P("other"); r = ask(SKIP); ok("the rules stand when the reader has no answer", "read_by" not in r and r["verdict"] == "Late")
+ok("a vaguer answer does not replace a decision", not server.outranks({"verdict": "Returnable", "summary": "In time, with 5 days left."}, {"verdict": "Policy found"}))
+ok("nor does an opposite one", not server.outranks({"verdict": "Not reconciled", "summary": "Freight of $30 was added."}, {"verdict": "Reconciled"}))
+ok("a rule with no figure gives way", server.outranks({"verdict": "Refundable", "summary": "The ticket is refundable."}, {"verdict": "Rules found"}))
 ok("an excuse in the contract holds back the sum", server.ROUTES["/disruption-cost"][1]("The haulier was 5 days late because of a flood, which the contract excuses. Damages are $300 a day.")["verdict"] == "Unclear")
 H.reply = P("deadline", length="30 days", before="15 February 2027", done="20 January 2027")
 for name, change in (("down", lambda: setattr(H, "mode", "error")), ("off", lambda: os.environ.pop("READER_KEY"))):

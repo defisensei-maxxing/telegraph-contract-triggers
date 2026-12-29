@@ -231,6 +231,7 @@ def _check_fare(text, today=None):
     by_airline = cancelled and not re.search(r"(?i)cancel\w* by (?:the |a )?(?:passenger|customer|travell?er|me\b|us\b)", t) and (re.search(r"(?i)by the (?:airline|carrier)|(?:airline|carrier) (?:has |have )?cancel", cancelled.group(0)) or re.search(r"(?i)\bflight\b", cancelled.group(0)))
     if by_airline and not law and not us:
         law = "The airline cancelled the flight. Under US, EU and UK rules a passenger who turns down rebooking is owed the money back, even on a non-refundable ticket, and need not accept a voucher. Other countries can differ."; missing.append("the countries flown from and to, which decide whose rules apply"); src = src + [EU261]
+    if by_airline and law and len(set(money(t))) == 1: law += f" That is the {fmt_money(*money(t)[0])} you paid."
     if law: src = src + [DOT]; lines.insert(0, "Yes, a full refund is due. " + law)
     elif not own and not row:
         if soft: return _out(None, None, None, None, ["US 24-hour rule"], src, "Rules found", " ".join(lines), 0.8, missing + ["the fare name, for the rules after 24 hours"], None)

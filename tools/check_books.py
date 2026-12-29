@@ -34,5 +34,5 @@ if os.environ.get("READER_KEY") or os.environ.get("READER_TOKEN"):
     with cf.ThreadPoolExecutor(6) as pool: got = list(pool.map(lambda j: reader.read(tidy(j[1]), book=server.OPEN[j[0]][0]), jobs))
     k = 0
     for (route, q, a), f in zip(jobs, got):
-        if f: k += 1; print(f"{k}. {route} {q}\n   RULES {say(a)[:150]}\n   AI    {say(f)[:200]}")
+        if f and server.outranks(a, f): k += 1; print(f"{k}. {route} {q}\n   RULES {say(a)[:150]}\n   AI    {say(f)[:200]}")
     print(f"answered {k} of {len(jobs)}, USD {sum(map(reader.price, reader.USED)):.3f}")

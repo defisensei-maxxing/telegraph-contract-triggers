@@ -308,7 +308,7 @@ def read(text, today=None, model=ask, book=None):
         if any(m.group(0).strip(" ,") not in used for m in re.finditer(AMT, t, re.I)): return None
         for a, b, *_ in found_dates(t, today or dt.date.today()):
             if t[a:b] not in used: return None
-        if book and any(m.group(0).rstrip(",") not in used for m in FIGURE.finditer(t)): return None
+        if book and any(not re.search(rf"(?<![\w.,]){re.escape(m.group(0).rstrip(','))}(?![\w]*\d|[.,]\d)", re.sub(r"[$£€-]", " ", used)) for m in FIGURE.finditer(t)): return None
         r["_text"] = t
         return rules[kind](r, got.get("choice"), today or dt.date.today())
     except Exception: return None  # any fault in the model's reply keeps the rules' answer

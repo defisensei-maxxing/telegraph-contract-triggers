@@ -120,6 +120,12 @@ def passed_over(text, r):
         else: miss = not same_ & have
         if miss: left.append(m.group(0))
     return left
+OPENERS = ("Window found", "Policy found", "Rules found", "Obligation found")  # verdicts that state a rule without deciding the case
+def outranks(r, f):
+    """May the reader's answer replace a confident one from the rules? Not when both decide the case differently, or when only the rules decide it.
+    An answer from the rules with no figure in it has not weighed the figures, so it always gives way."""
+    said = str(r.get("summary") or r.get("explanation") or r.get("answer") or "")
+    return r["verdict"] in ("Unclear", *OPENERS) or not re.search(r"\d", said) or r["verdict"] == f["verdict"]
 def helped(route, run):
     """The rules of one of the other Miners with the AI reader behind them, used as in labelled(). The reader is also asked when the rules' answer skips a figure."""
     book, unread = OPEN[route]; unread = re.compile(unread)
@@ -129,7 +135,7 @@ def helped(route, run):
         if not os.environ.get("READER_KEY") or a or any(k.values()) or not isinstance(text, str) or "{" in text or len(text) > 1200 or not re.search(r"\d", text): return r
         if not unread.search(str(r.get("summary") or r.get("explanation") or r.get("answer") or "")) and (r["verdict"] == "Unclear" or not passed_over(text, r)): return r
         f = ask_reader(text, book)
-        if not f: return r
+        if not f or not outranks(r, f): return r
         mark = {"read_by": "language model, checked and worked out in code"}
         if route == "/invoice-match": return {**r, **{x: v for x, v in f.items() if x != "summary"}, **mark}
         if route == "/disruption-cost": return {**r, "providers": [], "suppliers": [], "clauses": [], **f, "reason": f["summary"], "answer": f"{f['verdict']}: {f['summary']}", "engine": "reader", **mark}
