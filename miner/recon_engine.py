@@ -69,7 +69,7 @@ def clean(t):
         k = (m.group(1).upper(), dec(m.group(2))); again = k in seen; seen.add(k); return m.group(0) + (" (listed twice)" if again else "")
     t = re.sub(rf"(?i)\binvoice\s+(?:no\.? |number |#)?({ID})\s+(?:for|of)\s+({MUST})", twice, t)
     t = t.replace("\u2013", "-").replace("\u2014", " - ").replace("\u2019", "'").replace("\u00d7", "x").replace("\u00a0", " ").replace("**", "")
-    t = re.sub(r"(?i)\b(" + "|".join(WORDN) + r")\b(?= (?!way|invoices?|deliver\w+|documents?|purchase|orders?|POs?\b|receipts?|lines?|days?|weeks?|months?|of\b|is\b|in\b)[a-z])", lambda m: str(WORDN[m.group(1).lower()]), t)
+    t = re.sub(r"(?i)\b(" + "|".join(WORDN) + r")\b(?= (?!way|invoices?|deliver\w+|documents?|purchase|orders?|POs?\b|receipts?|lines?|days?|weeks?|months?|of\b|is\b|in\b)[a-z])", lambda m: str(WORDN.get(m.group(1).lower(), m.group(1))), t)
     t = re.sub(rf"(?i)\b({NUM}) (?:out )?of (?:the |our )?({NUM}) ((?:[\w-]+ ){{1,4}})(?=(?:that were |we )?ordered\b)", r"\1 \3; \2 \3", t)
     t = re.sub(r"(?i)(?<=[a-z] )(\d+(?:\.\d+)?(?:kg|g|ml|l|mm|cm|m|oz|lb|gb|tb|w|v|in|inch))\b(?=\s*(?:x|qty|:|\||,\s*qty)\b|\s*[:|])", "\u02b0\\1", t)  # a size in the name: "Flour 25kg x 40"
     t = re.sub(rf"(?i)\b({NUM}) (?:out )?of (?:the |our )?{NUM} (?=[a-z])(?!{UNIT} of)", r"\1 ", t)

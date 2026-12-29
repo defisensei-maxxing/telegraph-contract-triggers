@@ -103,4 +103,5 @@ CASES = [
     ('PO-8: 1,200 pens at $0.35. Received 1,200 pens. Invoiced 1,200 pens at $0.35 and a $20 rush fee.', False, ['charge_not_ordered'], None),
     ('Invoice #A17: 14 heaters @ $88.00. PO #B22: 14 heaters @ $88.00. Received 14 heaters. Invoice total: $1,322.00.', False, ['total'], None),
     ('Did we pay the right amount? Invoice INV-61 $3,150.00. Payment made: $3,510.00.', False, ['payment_amount'], None),
+    ('The invoice for 2 tables is $300, but one table was cracked.', None, [], None),  # 'one' before a noun used to stop the service
 ]
