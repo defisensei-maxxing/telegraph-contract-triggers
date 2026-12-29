@@ -1,5 +1,6 @@
 """The AI reader with stand-in replies: right labels give the right answer, bad ones give no answer. No model is called."""
 import datetime as dt, http.server, json, os, threading, time
+os.environ["MORE_MINERS"] = "1"
 import reader
 
 DAY = dt.date(2026, 12, 28); bad = 0; n = 0
