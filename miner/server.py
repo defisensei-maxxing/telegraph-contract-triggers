@@ -26,7 +26,7 @@ is logged without its text.
 import hashlib, json, os, re, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import reader
+import books, reader
 from engine import audit
 from impact_engine import impact
 from reporting_engine import check
@@ -88,15 +88,37 @@ def labelled(run):
     """The contract rules with the AI reader behind them. It is on only when a key is set, and is asked only when the rules say they could not
     read the question, never when they answered or named the missing fact. The model labels words; reader.py checks them and works out the answer."""
     def go(text, *a, **k):
-        global GUARD
         r = run(text, *a, **k)
         if isinstance(text, str) and len(text) <= 1200: r = careful(text, r)
         if not os.environ.get("READER_KEY") or not isinstance(text, str) or "{" in text or len(text) > 1200 or not re.search(r"\d", text): return r
         if r["verdict"] != "Unclear" or not UNREAD.search(r["summary"]): return r
-        GUARD = GUARD or reader.Guard(os.path.join(LOG_DIR, "reader-spend.json"), float(os.environ.get("READER_DAILY_USD", "1")))
-        f = reader.read(tidy(text), model=GUARD)
+        f = ask_reader(text)
         if not f: return r
         return {**r, **f, "reason": f["summary"], "answer": f"{f['verdict']}: {f['summary']}", "read_by": "language model, checked and worked out in code"}
+    return go
+
+def ask_reader(text, book=None):
+    global GUARD
+    GUARD = GUARD or reader.Guard(os.path.join(LOG_DIR, "reader-spend.json"), float(os.environ.get("READER_DAILY_USD", "1")))
+    return reader.read(tidy(text), model=GUARD, book=book)
+
+# For the other Miners: the answers that show the rules did not read the question, or read only a part of it.
+OPEN = {"/disruption-cost": (books.COST, UNREAD.pattern + r"|no agreement was given|^The cost under the contract cannot be worked out"), "/invoice-match": (books.INVOICE, r"^This cannot be reconciled yet"),
+        "/return-policy": (books.RETURNS, r"^No return window is stated and the shop's policy is not one we hold|^The policy allows [\w ]+\.$"),
+        "/delivery-window": (books.DELIVERY, r"^The promise is [^.]*\.$|^No delivery|Still needed"), "/fare-rules": (books.FARES, r"^$|^The fare rules are not in the text and this fare is not one we hold|^Changes are not allowed\.$|^Changing it costs [A-Z]{3} [\d,.]+\.$")}
+def helped(route, run):
+    """The rules of one of the other Miners with the AI reader behind them, used as in labelled()."""
+    book, unread = OPEN[route]; unread = re.compile(unread)
+    def go(text, *a, **k):
+        r = run(text, *a, **k)
+        if not os.environ.get("READER_KEY") or a or any(k.values()) or not isinstance(text, str) or "{" in text or len(text) > 1200 or not re.search(r"\d", text): return r
+        if not unread.search(str(r.get("summary") or r.get("explanation") or r.get("answer") or "")): return r
+        f = ask_reader(text, book)
+        if not f: return r
+        mark = {"read_by": "language model, checked and worked out in code"}
+        if route == "/invoice-match": return {**r, **{x: v for x, v in f.items() if x != "summary"}, **mark}
+        if route == "/disruption-cost": return {**r, "providers": [], "suppliers": [], "clauses": [], **f, "reason": f["summary"], "answer": f"{f['verdict']}: {f['summary']}", "engine": "reader", **mark}
+        return {**r, **{x: v for x, v in f.items() if x != "summary"}, "answer": f["summary"], **mark}
     return go
 
 def unpack(body, keys=("contracts", "lasts_hours")):
@@ -135,6 +157,10 @@ if not os.environ.get("MORE_MINERS"):  # deploy/setup.sh sets it
 EXTRA = {"/return-policy": ("retailer", "policy"), "/delivery-window": ("carrier", "route"), "/fare-rules": ("fare",), "/server-uptime": ("url", "host"), "/email-security": ("domain", "record_type"), "/cve-lookup": ("cve", "cve_id")}
 EXTRA = {r: f for r, f in EXTRA.items() if r in ROUTES}
 VERSIONS = {"/cyber-reporting": "cyber-reporting/1.0", "/disruption-cost": "disruption-cost/1.0", "/invoice-match": "invoice-match/1.0", **{r: r[1:] + "/1.0" for r in EXTRA}}
+
+# Each Miner gets the reader only after it did better with it than without it on questions neither had seen.
+READS = set(filter(None, os.environ.get("READER_ROUTES", "").split(",")))
+for _r in READS & set(ROUTES) & set(OPEN): ROUTES[_r] = (ROUTES[_r][0], helped(_r, ROUTES[_r][1]))
 
 def _file(name):
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f: return f.read()
