@@ -1,8 +1,8 @@
 # How six Miners use a language model
 
 Miners #6893 (contracts), #7040 (disruption cost), #7044 (invoices), #7069 (returns), #7070 (deliveries) and
-#7071 (fares) answer with written rules first. When the rules say they could not read a question, and only then,
-the question goes to `gemini-3.5-flash-lite` on Google Cloud.
+#7071 (fares) answer with written rules first. When the rules say they could not read a question,
+or (for the last five) when their answer skips a figure in it, the question goes to `gemini-3.5-flash-lite` on Google Cloud.
 
 1. The model picks the kind of question and copies the words that fill each role, such as the rate or the due date.
    It is told not to answer or calculate.
@@ -30,20 +30,28 @@ Each call took 0.6 to 1.0 seconds and cost about USD 0.0006 at list price. This 
 
 ### The other five, 29 December 2026
 
-80 new everyday questions, 16 for each Miner, written by us before the first run and not used to tune either version before it:
+Two tests, each on 80 everyday questions (16 for each Miner) written by us before the run and not used to tune any version before it.
 
-| Miner | Rules alone: right, unclear, wrong | Rules, then the reader: right, unclear, wrong |
-|---|---|---|
-| #7040 disruption cost | 5, 9, 2 | 9, 4, 3 |
-| #7044 invoices | 4, 8, 4 | 9, 2, 5 |
-| #7069 returns | 7, 8, 1 | 13, 2, 1 |
-| #7070 deliveries | 5, 6, 5 | 13, 0, 3 |
-| #7071 fares | 0, 12, 4 | 8, 4, 4 |
-| All | 21, 43, 16 | 52, 12, 16 |
+First test: the rules alone got 18 right, 46 unclear and 16 wrong; with the reader it was 51, 13 and 16. The reader gave two of those
+wrong answers and the rules gave 14. Of those 14, 12 left out a figure that was in the question, such as a refund, a second delay or
+a time of day. So the reader is now also asked when the rules' answer skips a figure.
 
-The reader gave two wrong answers. It called a shop's own lost sales money that is owed, and it took the price of three chairs for
-the price of one. Both kinds now stay `Unclear`; that change has not been measured on new questions. The other 14 wrong
-answers came from the rules. Of the written test cases for these Miners, 14 reach the reader, and it changed none of them.
+Second test, on 80 other questions, comparing the version before that change with the one after it:
+
+| Miner | Rules alone: right, unclear, wrong | Reader, before the change | Reader, after the change |
+|---|---|---|---|
+| #7040 disruption cost | 8, 8, 0 | 12, 4, 0 | 12, 4, 0 |
+| #7044 invoices | 1, 11, 4 | 7, 5, 4 | 11, 5, 0 |
+| #7069 returns | 3, 12, 1 | 9, 6, 1 | 9, 6, 1 |
+| #7070 deliveries | 7, 4, 5 | 10, 2, 4 | 12, 1, 3 |
+| #7071 fares | 2, 10, 4 | 8, 5, 3 | 9, 5, 2 |
+| All | 21, 45, 14 | 46, 22, 12 | 53, 21, 6 |
+
+The model does not label every question the same way each time. Repeat runs gave 5 or 6 wrong after the change and 12 before it.
+An earlier copy of this page said 21 and 52 right for the first test. The marking had counted a few "Unclear" answers as right
+because they held the word "no", and that is corrected here.
+
+The reader does not overrule a rules answer that decides the case with figures when the two disagree or when the reader's answer is vaguer.
 
 ## Running it
 
