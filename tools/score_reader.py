@@ -5,6 +5,7 @@ sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
 def text(a): return f"{a.get('verdict')} | "+str(a.get('summary') or a.get('explanation') or a.get('answer') or '')
 def mark(a,w):
     s=text(a)
+    if a['verdict']=='Unclear': return 'right' if w[0]=='!' else 'unclear'  # 'no window is stated' must not count for a wanted 'no'
     has=lambda x: re.search(rf"(?<![\w,.]){re.escape(x)}(?![\w]|,\d|\.\d)",s,re.I)
     ok=not has(w[1:]) if w[0]=='!' else all(any(has(x) for x in p.split('|')) for p in w.split('&'))
     return 'right' if ok else 'unclear' if a['verdict']=='Unclear' else 'WRONG'
