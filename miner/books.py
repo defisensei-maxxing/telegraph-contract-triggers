@@ -173,7 +173,9 @@ def goods(r, choice, today):
 def rate_check(r, choice, today):
     need(r, "billed", "count", "price")
     if not each_one(r, one(r, "price")): raise Unread("price")
-    c, b = money(one(r, "billed")); c2, p = money(one(r, "price")); n = qty(one(r, "count")); more = [money(w) for w in r.get("extra", [])]; same(c, c2, *[x for x, _ in more])
+    c, b = money(one(r, "billed")); c2, p = money(one(r, "price")); n = qty(one(r, "count"))
+    if n > 1 and b <= p: raise Unread("a price is not a total")
+    more = [money(w) for w in r.get("extra", [])]; same(c, c2, *[x for x, _ in more])
     tot = n * p + sum(x for _, x in more); return versus(c, b, tot, f"{n:g} at {fmt(c, p)}" + "".join(f" plus {fmt(c, x)}" for _, x in more) + f" is {fmt(c, tot)}")
 def bare(w, c):
     """A sum that may be written with no currency when the other figures have none either."""
