@@ -6,7 +6,7 @@ of the loss can be recovered. That covers part of Cascade's financial consequenc
 exposure (4.10) and duration scenarios (4.4 and Detonate).
 
 They do not discover incidents and hold no contract data. Send the contract terms and the incident facts.
-All figures are computed in code. The contract Miner (#6893) asks a language model to mark the words that matter when its
+All figures are computed in code. The contract and cost Miners (#6893, #7040) ask a language model to mark the words that matter when their
 rules cannot read a question ([how](ai-reader.md)); the model never supplies a figure or a verdict. If a deciding fact is missing they name it
 instead of guessing.
 
