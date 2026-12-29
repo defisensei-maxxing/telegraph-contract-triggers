@@ -71,6 +71,11 @@ b("money back", B.DELIVERY, "Over 1 day late pays £6. Due 3 December 2026, came
 b("group change", B.FARES, "Four of us, $20 each and $5 each in fare.", P("change", "each", fee="$20", difference="$5", people="Four"), "Rules found", "USD 100")
 b("group, not said to be each", B.FARES, "Four of us, $20 to change.", P("change", fee="$20", people="Four"))
 b("before departure", B.FARES, "Cancel 24 hours ahead. It leaves Sunday 5pm, it is Saturday 6pm.", P("cutoff", limit="24 hours", departs="Sunday 5pm", done="Saturday 6pm"), "Rules found", "too late")
+b("tax only", B.FARES, "The $240 fare is lost but $18 of tax comes back.", P("ticket", paid="$240", tax="$18"), "Not refundable", "USD 18 does")
+b("tax less a fee", B.FARES, "The £90 fare is lost, the £40 tax comes back less £15.", P("ticket", paid="£90", tax="£40", charge="£15"), "Not refundable", "GBP 25 does")
+b("asked too much", B.INVOICE, "We paid $200 of $900 and they ask for $800.", P("paid", billed="$900", paid="$200", asked="$800"), "Not reconciled", "Pay USD 700", "USD 100 too much")
+b("slot", B.DELIVERY, "Slot of 8am to 10am, came 10:20am.", P("due", opens="8am", due="10am", arrived="10:20am"), "Late", "20 minutes late")
+b("before the slot", B.DELIVERY, "Slot of 8am to 10am, came 7:20am.", P("due", opens="8am", due="10am", arrived="7:20am"))
 b("bag", B.FARES, "20kg allowed, mine is 24kg, £9 a kilo.", P("excess", allowed="20kg", actual="24kg", rate="£9"), "Rules found", "GBP 36")
 
 # labels that must not be used
@@ -135,6 +140,15 @@ H.reply = P("deadline", length="30 days", before="15 February 2027", done="20 Ja
 r = run(NOTE); ok("asked when the rules cannot read it", r["verdict"] == "Non-compliant" and "16 January 2027" in r["answer"] and r["read_by"])
 LEFT = "The job was $900 and we have already paid $300. What is left?"; ask = server.ROUTES["/invoice-match"][1]
 H.reply = P("paid", billed="$900", paid="$300"); r = ask(LEFT); ok("another Miner asks it too", r["verdict"] == "Not reconciled" and "USD 600" in r["explanation"] and r["read_by"])
+po = server.passed_over
+ok("a skipped figure is seen", po("Due 3 May 2026, came 5 May 2026, $6 back if late.", {"summary": "Due 3 May 2026, came 5 May 2026, 2 days late."}) == ["$6"])
+ok("a skipped week is seen", po("$90 a day once a week has passed, 9 days late", {"summary": "9 x USD 90"}) == ["1 week"])
+ok("the same time in other words is not skipped", not po("In 72 hours, by 3:25pm, 1,500 bags, two boxes", {"summary": "3 days, 15:25, 1500 bags, 2 boxes"}))
+ok("minutes are not passed as the hour", po("came at 3:25pm", {"summary": "13:00 to 15:00"}) == ["3:25pm"])
+SKIP = "Delivery was due 3 December 2026 and it came on 7 December 2026. They give £6 back if it is late."; ask = server.ROUTES["/delivery-window"][1]
+H.reply = P("due", due="3 December 2026", arrived="7 December 2026", back="£6"); r = ask(SKIP); ok("asked when the rules skip a figure", "GBP 6" in r["answer"] and r["read_by"])
+H.reply = P("other"); r = ask(SKIP); ok("the rules stand when the reader has no answer", "read_by" not in r and r["verdict"] == "Late")
+ok("an excuse in the contract holds back the sum", server.ROUTES["/disruption-cost"][1]("The haulier was 5 days late because of a flood, which the contract excuses. Damages are $300 a day.")["verdict"] == "Unclear")
 H.reply = P("deadline", length="30 days", before="15 February 2027", done="20 January 2027")
 for name, change in (("down", lambda: setattr(H, "mode", "error")), ("off", lambda: os.environ.pop("READER_KEY"))):
     change(); ok("the rules answer when the service is " + name, "read_by" not in run(NOTE) and run(NOTE)["verdict"] == "Unclear")

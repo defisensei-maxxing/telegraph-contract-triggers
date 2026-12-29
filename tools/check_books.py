@@ -28,7 +28,7 @@ for route, qs in seen.items():
     for q in sorted(qs):
         if "{" in q or len(q) > 1200 or not re.search(r"\d", q): continue
         a = server.ROUTES[route][1](q)
-        if re.search(server.OPEN[route][1], str(a.get("summary") or a.get("explanation") or a.get("answer") or "")): jobs.append((route, q, a)); n += 1
+        if re.search(server.OPEN[route][1], str(a.get("summary") or a.get("explanation") or a.get("answer") or "")) or a["verdict"] != "Unclear" and server.passed_over(q, a): jobs.append((route, q, a)); n += 1
     print(route, len(qs), "questions,", n, "for the reader")
 if os.environ.get("READER_KEY") or os.environ.get("READER_TOKEN"):
     with cf.ThreadPoolExecutor(6) as pool: got = list(pool.map(lambda j: reader.read(tidy(j[1]), book=server.OPEN[j[0]][0]), jobs))

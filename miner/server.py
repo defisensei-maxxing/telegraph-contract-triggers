@@ -36,7 +36,7 @@ from delivery_engine import check_delivery
 from fare_engine import check_fare
 from engine import currencies
 from frames import CONTRACT, COST, INVOICE, first
-from plain import tidy
+from plain import NUM, tidy
 from live_engine import check_uptime, check_email, check_cve, keep_kev
 
 def cost(text, contracts=None, lasts=None):
@@ -76,7 +76,7 @@ GUARD = None
 UNREAD = re.compile(r"could not be matched to a clause|and none was given|No specific contract text|^\d+ obligation\(s\) and")
 # A plain "days late times the rate" or "part of the whole" answer is held back when the text has a condition that the simple reading passes over.
 SIMPLE = re.compile(r"the delay damages are|^If the disruption lasts [^;]*owed|^(?:Pass: t|T)he target was (?:met|missed)[.:] ?[\d,]+ of ")
-DOUBT = re.compile(r"(?i)\bunless\b|\b(?:is|are|was|were) excused\b|\bextension\b|\bextra (?:hours?|days?|weeks?|time)\b|\bmore time\b|\bstop(?:s|ping)? at\b|\b(?:once|when|if) \w+(?:'s| is| are| has)? (?:gone )?(?:more than|over) \d+ (?:hours?|days?|weeks?) (?:over|late)\b")
+DOUBT = re.compile(r"(?i)\bunless\b|\b(?:contract|agreement|terms|clause|deal|policy|which) (?:also )?(?:excuses?|exempts?)\b|\b(?:is|are|was|were) excused\b|\bextension\b|\bextra (?:hours?|days?|weeks?|time)\b|\bmore time\b|\bstop(?:s|ping)? at\b|\b(?:once|when|if) \w+(?:'s| is| are| has)? (?:gone )?(?:more than|over) \d+ (?:hours?|days?|weeks?) (?:over|late)\b")
 BELOW = re.compile(r"(?i)\b(?:must ?n[o']t|must not|can ?not|can't|may not|should ?n[o']t|should not) (?:\w+ ){0,2}(?:pass|top|exceed|go over|go above|be over|be above|beat)\b")
 def careful(text, r):
     s = r.get("summary", "")
@@ -106,13 +106,28 @@ def ask_reader(text, book=None):
 OPEN = {"/disruption-cost": (books.COST, UNREAD.pattern + r"|no agreement was given|^The cost under the contract cannot be worked out"), "/invoice-match": (books.INVOICE, r"^This cannot be reconciled yet"),
         "/return-policy": (books.RETURNS, r"^No return window is stated and the shop's policy is not one we hold|^The policy allows [\w ]+\.$"),
         "/delivery-window": (books.DELIVERY, r"^The promise is [^.]*\.$|^No delivery|Still needed"), "/fare-rules": (books.FARES, r"^$|^The fare rules are not in the text and this fare is not one we hold|^Changes are not allowed\.$|^Changing it costs [A-Z]{3} [\d,.]+\.$")}
+NUMBER = {"both": 2, "couple": 2, "pair": 2, "double": 2, "twice": 2, "half": 50, "quarter": 25, "fortnight": 14, "eleven": 11, "fifteen": 15, "twenty": 20, "thirty": 30, **NUM}
+def passed_over(text, r):
+    """Figures in the question that the rules' answer does not show. An answer that skips one may have skipped the fact that decides it."""
+    said = str(r.get("summary") or r.get("explanation") or r.get("answer") or "").replace(",", ""); have = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", said)}
+    have |= {float(NUMBER[w]) for w in re.findall(r"[a-z]+", said.lower()) if w in NUMBER}
+    t = re.sub(r"(?i)\b(?:once|after|until|over|within|than|first) (?:a|an|the first) (day|week|month|hour)\b", r"1 \1", text.lower()); left = []
+    for m in re.finditer(r"(?<![\w.])[$£€]?(\d[\d,]*(?:\.\d+)?)(:\d\d)?(?: ?([ap])\.?m\b)?(?:[ -](hour|day|week)s?\b)?|\b(" + "|".join(NUMBER) + r")\b(?:[ -](hour|day|week)s?\b)?", t):
+        n = float(m.group(1).replace(",", "")) if m.group(1) else float(NUMBER[m.group(5)]); u = m.group(4) or m.group(6)
+        if m.group(5) == "one" and not u: continue  # "that one", "one of them"
+        same_ = {n} | ({n + 12} if m.group(3) == "p" and n < 12 else set()) | {"hour": {n / 24}, "day": {n * 24, n / 7}, "week": {n * 7}}.get(u, set())
+        if m.group(2): miss = not re.search(rf"\b0?(?:{int(n)}|{int(n) + 12 if m.group(3) == 'p' and n < 12 else int(n)}){m.group(2)}", said)
+        else: miss = not same_ & have
+        if miss: left.append(m.group(0))
+    return left
 def helped(route, run):
-    """The rules of one of the other Miners with the AI reader behind them, used as in labelled()."""
+    """The rules of one of the other Miners with the AI reader behind them, used as in labelled(). The reader is also asked when the rules' answer skips a figure."""
     book, unread = OPEN[route]; unread = re.compile(unread)
     def go(text, *a, **k):
         r = run(text, *a, **k)
+        if route == "/disruption-cost" and not a and not any(k.values()) and isinstance(text, str) and len(text) <= 1200: r = careful(text, r)
         if not os.environ.get("READER_KEY") or a or any(k.values()) or not isinstance(text, str) or "{" in text or len(text) > 1200 or not re.search(r"\d", text): return r
-        if not unread.search(str(r.get("summary") or r.get("explanation") or r.get("answer") or "")): return r
+        if not unread.search(str(r.get("summary") or r.get("explanation") or r.get("answer") or "")) and (r["verdict"] == "Unclear" or not passed_over(text, r)): return r
         f = ask_reader(text, book)
         if not f: return r
         mark = {"read_by": "language model, checked and worked out in code"}

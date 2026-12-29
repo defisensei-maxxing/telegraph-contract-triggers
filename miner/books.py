@@ -189,6 +189,7 @@ def paid(r, choice, today):
     if not r.get("paid"): raise Unread("paid")
     got = [money(w) for w in r["paid"]]; same(c, *[x for x, _ in got]); s = sum(x for _, x in got)
     if s > b: raise Unread("paid")
+    if one(r, "asked"): c3, x = money(one(r, "asked")); same(c, c3); return versus(c, x, b - s, f"{fmt(c, b)} less the {fmt(c, s)} already paid leaves {fmt(c, b - s)}")
     say_ = f"{fmt(c, s)} of {fmt(c, b)} has been paid, so {fmt(c, b - s)} is left to pay." if s < b else f"The full {fmt(c, b)} has been paid."
     return {**bill(s == b, say_, c, None, "payment"), "explanation": say_, "summary": say_}
 def discount(r, choice, today):
@@ -210,7 +211,7 @@ INVOICE = Book("an invoice, compared with what was ordered, received, agreed or 
     "goods": ("a count on the invoice that differs from what was ordered or received", {"price": "the price of one item", "billed_count": "how many were charged for", "right_count": "how many were ordered, received or agreed, one piece for each"}, goods),
     "rate_check": ("a billed total checked against a count and an agreed price", {"billed": "the total billed", "count": "the number of hours or items", "price": "the agreed price of one", "extra": "each other sum that was agreed on top"}, rate_check),
     "adds_up": ("lines of an invoice checked against its total", {"billed": "the total on the invoice", "part": "each line's sum"}, adds_up),
-    "paid": ("a deposit or part payment taken off a total", {"billed": "the full total", "paid": "each sum already paid"}, paid),
+    "paid": ("a deposit or part payment taken off a total", {"billed": "the full total", "paid": "each sum already paid", "asked": "the sum the invoice asks for now, if it is not the full total"}, paid),
     "discount": ("a discount checked against an order", {"price": "the order before the discount", "percent": "the discount", "threshold": "the order size needed for it", "billed": "the total billed"}, discount),
     "agreed": ("a billed total compared with one agreed or quoted total", {"billed": "the total billed", "agreed": "the total agreed"}, agreed),
     "twice": ("the same invoice number sent twice", {"number": "the invoice number", "amount": "the sum on it", "day": "each date"}, twice)}, {},
@@ -277,6 +278,7 @@ def due(r, choice, today):
     need(r, "due", "arrived"); a, b = one(r, "due"), one(r, "arrived"); g = one(r, "grace")
     if re.search(r"\b20\d\d\b", a) and not re.search(r"\d ?[ap]m\b|\d:\d\d", a + b): late = (date(b, today) - date(a, today)).days * 1440
     else: late = gap(a, b, today)
+    if one(r, "opens") and gap(one(r, "opens"), b, today) < 0: raise Unread("early")
     pay = one(r, "back"); lim = size(g) if g else 0
     if pay and late == lim and g: raise Unread("grace")
     tail = f" {fmt(*money(pay))} comes back" + (f", because that is over {span(lim)}." if g else ".") if pay and late > lim else f" No money comes back, because that is not over {span(lim)}." if pay and g else ""
@@ -284,7 +286,7 @@ def due(r, choice, today):
 DELIVERY = Book("a parcel, order or delivery and when it should have come", {
     "transit": ("a number of days counted from the date of sending or ordering", {"stage": "each length of time allowed, in order, e.g. '3 to 5 working days'", "sent": "the date the time runs from", "arrived": "the date it came", "now": "today's date, if it has not come"}, transit),
     "timed": ("a number of hours or minutes counted between two times of day", {"limit": "the time allowed", "start": "when the time began, with its day or date", "end": "when it came, with its day or date"}, timed),
-    "due": ("a fixed date or time it was due", {"due": "the date or time it was due", "arrived": "the date or time it came", "back": "a sum paid back if late", "grace": "how late it must be before money comes back"}, due)}, {},
+    "due": ("a fixed date or time it was due", {"due": "the date or time it was due; for a slot, the end of it", "opens": "for a slot, the start of it", "arrived": "the date or time it came", "back": "a sum paid back if late", "grace": "how late it must be before money comes back"}, due)}, {},
     "If the time runs only on some days, or an order cut-off time matters, choose kind other.")
 
 # ---- fares ----
@@ -292,6 +294,11 @@ def fares(verdict, text, **more): return tell(verdict, text, sources=["the fare 
 def ticket(r, choice, today):
     need(r, "paid"); c, p = money(one(r, "paid")); n = qty(one(r, "people")) if one(r, "people") else 1
     if n != 1 and choice != "each": raise Unread("people")
+    if one(r, "tax"):
+        if r.get("returned"): raise Unread("tax")
+        c2, y = money(one(r, "tax")); same(c, c2); how = fmt(c, y)
+        for w in r.get("charge", []): c2, z = money(w); same(c, c2); y -= z; how += f" less {fmt(c, z)}"
+        y = max(0, y); return fares("Not refundable", f"The {fmt(c, p)} fare does not come back, but {fmt(c, y * n)} does: {how}" + (f", for each of {n:g} people." if n != 1 else "."), refundable=False, refund={"currency": c, "amount": round(y * n, 2)})
     if bool(one(r, "returned")) == bool(r.get("charge")): raise Unread("charge")
     if one(r, "returned"): k = share(one(r, "returned")); x = p * k / 100; how = f"{k:g}% of {fmt(c, p)}"
     else:
@@ -332,7 +339,7 @@ def excess(r, choice, today):
     need(r, "allowed", "actual", "rate"); a, b = kilos(one(r, "allowed")), kilos(one(r, "actual")); c, x = money(one(r, "rate")); n = max(0, b - a)
     return fares("Rules found", f"The bag is {n:g} over the limit, so the charge is {fmt(c, n * x)}: {n:g} at {fmt(c, x)}." if n else "The bag is within the limit, so nothing extra is owed.")
 FARES = Book("a ticket for a flight, train, bus or ferry", {
-    "ticket": ("how much comes back when a ticket is cancelled, with no time limit involved", {"paid": "the price of the ticket, or the part that can come back", "charge": "each fee or percentage taken off", "returned": "the percentage that comes back", "people": "how many people"}, ticket),
+    "ticket": ("how much comes back when a ticket is cancelled, with no time limit involved", {"paid": "the price of the ticket, or the part that can come back", "tax": "the tax or other part that comes back when the fare itself does not", "charge": "each fee or percentage taken off", "returned": "the percentage that comes back", "people": "how many people"}, ticket),
     "change": ("what a change costs", {"fee": "the change fee, once", "difference": "the extra fare", "people": "how many people", "flights": "how many flights or directions the fee is paid for"}, change),
     "cutoff": ("a limit counted back from departure", {"limit": "the time before departure", "departs": "the time or date of departure", "done": "the time or date of the change or cancellation", "late_fee": "the fee once the limit has passed", "paid": "the ticket price", "returned": "the percentage that comes back if in time"}, cutoff),
     "since": ("a limit counted from the time of booking", {"limit": "the time allowed", "booked": "when it was booked, date and time", "done": "when it is cancelled or changed, date and time"}, since),

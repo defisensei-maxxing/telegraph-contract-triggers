@@ -1,5 +1,6 @@
 """score.py set.json [route]: '|' any of, '&' all, leading ! must not contain"""
 import json,re,sys,os,time
+os.environ.update(MORE_MINERS='1', READER_ROUTES='')
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'miner')); import server,reader
 def text(a): return f"{a.get('verdict')} | "+str(a.get('summary') or a.get('explanation') or a.get('answer') or '')
 def mark(a,w):
