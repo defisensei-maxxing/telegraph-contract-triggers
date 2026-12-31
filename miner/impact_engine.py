@@ -44,6 +44,11 @@ def spell_out(s):
     s = re.sub(r"(?i)(?<=\bat )(\d{1,3}) (and|or) (\d{1,3}) (hours?|days?|weeks?)\b", r"\1 \4 \2 \3 \4", s)
     return re.sub(rf"(?i)\b(?:and )?((?:the customer |the client |we |they )?(?:may|can) (?:terminate|cancel|leave|walk away))(?: the (?:contract|agreement))? after ({LEN})(?=[.;,]|$| of (?:outage|downtime))(?: of (?:outage|downtime))?", lambda m: f". {m.group(1) if ' ' in m.group(1)[:5] or m.group(1)[:3].lower() in ('the', 'we ') else 'The customer ' + m.group(1)} if an outage lasts longer than {m.group(2)}", s)
 
+def apart(s):
+    """'We pay $2,000 a month and were down 8 hours in a 30-day month': the fee gets its own sentence, and the length of the month is not an outage."""
+    s = re.sub(r"(?i)\b(?:a |the )?30[- ]day (?=(?:calendar |billing )?month\b)", "a ", s); s = re.sub(rf"(?i)({AMT}) ?/ ?month\b", r"\1 a month", s)
+    return re.sub(rf"(?i)\b((?:pay(?:ing)?|fees?|bill|costs?)\b[^.;?!]{{0,30}}?{AMT} (?:a |per |each |every )month),? (?:and|but) ((?:we|it|they|the \w+) )?(?=(?:was|were|went|had been) (?:down|offline|unavailable|out)\b)", lambda m: f"{m.group(1)}. {(m.group(2) or 'we ').capitalize()}", s)
+
 def several(text, spans):
     """'A pays $500 a day, B pays $400 a day, C pays nothing': one outage, added up over the suppliers."""
     if len(spans) != 1: return None
@@ -230,7 +235,7 @@ def provider(s, c):
 
 def impact(text, contracts=None, lasts=None):
     """None when the text does not ask what a disruption of a given length costs."""
-    text = T.exceptions(E.currencies(re.sub(r"\s+", " ", text or "").strip())); text = spell_out(text); sents = [s for _, s in S.sentences(text)]
+    text = T.exceptions(E.currencies(re.sub(r"\s+", " ", text or "").strip())); text = apart(spell_out(text)); sents = [s for _, s in S.sentences(text)]
     spans = sorted({float(x) for x in (lasts or []) if isinstance(x, (int, float)) and 0 < x <= 8784}) or lengths(sents)
     if spans and not contracts and (y := several(text, spans)): return y
     if not spans or not (contracts or re.search(r"(?i)\b(?:owe[ds]?|cost\w*|expos\w*|financial\w*|impact|consequence\w*|worth|recover|compensat\w*|how much|what (?:do|would|will|can) (?:we|I|they) (?:get|receive|claim)|(?:we|I) (?:lose|lost|are losing)|(?:how do|where do) (?:we|I|they) stand|give (?:us|me)|get back|can (?:we|I|they)(?=\?)|outages? of \d|what (?:is|are) (?:due|payable)|scenario\w*|simulate\w*|what happens|our (?:legal |contract )?position|where do we stand|(?:could|may|might|can) last|(?:can|could|may) (?:I|we|they|the customer) (?:leave|terminate|walk away|exit|cancel|get out))\b", text)): return None

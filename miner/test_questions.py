@@ -324,6 +324,9 @@ CASES = [  # route, question, verdict, what the answer must contain
     ('fare-rules', 'The airline keeps £40 per ticket. I cancelled 2 tickets costing £200 in total.', 'Refundable', ['GBP 120']),
     ('fare-rules', 'I cancelled my flight after the airline cancelled it first. EU261 from Paris to Madrid?', 'Refund or rerouting due', ['EUR 250']),
     ('fare-rules', '2 tickets at £80 each, nonrefundable. Cancel fee is £20 each. What do I get back?', 'Not refundable', ['not refundable']),
+    ('disruption-cost', 'Our hosting SLA gives a 10% credit if uptime falls below 99.9% in a month and 25% below 99%. We pay $2,000 a month and were down 8 hours in a 30-day month. What credit are we owed?', 'Non-compliant', ['8 hours: USD 500 owed.']),
+    ('disruption-cost', 'Our hosting SLA gives a 10% credit if uptime falls below 99.9% in a month and 25% below 99%. We pay £2,000/month, and the service was offline for 8 hours. How much do we get?', 'Non-compliant', ['8 hours: GBP 500 owed.']),
+    ('disruption-cost', 'Our hosting SLA gives a 10% credit if uptime falls below 99.9% in a month and 25% below 99%. The fee is $2,000 a month but we were down 1 hour. What are we owed?', 'Non-compliant', ['USD 200 owed.']),
 ]
 
 if __name__ == "__main__":
