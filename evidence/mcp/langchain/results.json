@@ -1,0 +1,1286 @@
+{
+ "client": "LangChain 1.7.1, langchain-mcp-adapters 0.3.2",
+ "server": "@telegraphprotocol/telegraph-protocol-mcp 2.4.5",
+ "model": "gemini-3.5-flash-lite",
+ "network": "Telegraph testnet, paid from escrow",
+ "answers": [
+  {
+   "miner": "sensei-sla-check",
+   "endpoint": "/miner/sla-compliance",
+   "field": "question",
+   "question": "The SLA promises 99.9% monthly uptime. In November 2026 the service was down for 50 minutes. Was the SLA met?",
+   "expected": "No. 43,200 minutes, 99.884%, below 99.9%",
+   "asked": "2027-01-01T01:28:17Z",
+   "agent_answer": "According to the Sensei SLA Compliance Checker, the SLA was not met because the service achieved 99.8843% uptime in November 2026, falling short of the 99.9% target.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x3714f269ce8e7c9c3f7c1a5e819ba2b5c4e6e66ce27c0664b8de686a70e20f73",
+   "signal": {
+    "signal_hash": "0x3714f269ce8e7c9c3f7c1a5e819ba2b5c4e6e66ce27c0664b8de686a70e20f73",
+    "kind": "direct_result",
+    "signal": {
+     "id": "ebbd879e-3c5f-4478-9514-6e6c544ff2bf",
+     "signal_hash": "0x3714f269ce8e7c9c3f7c1a5e819ba2b5c4e6e66ce27c0664b8de686a70e20f73",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-sla-check",
+     "subnet_id": "6830",
+     "intent_id": "SLA_COMPLIANCE_GENERAL",
+     "result_id": "bd693eb2-5fc0-4f67-a287-b1eef40913bf",
+     "created_at": "2027-01-01T01:28:41.556979Z"
+    },
+    "payload": {
+     "intent_id": "SLA_COMPLIANCE_GENERAL",
+     "miner_slug": "sensei-sla-check",
+     "subnet_id": "6830",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 6830 → {\"method\":\"POST\",\"endpoint\":\"/miner/sla-compliance\",\"payload\":{\"question\":\"The SLA promises 99.9% monthly uptime. In November 2026 the service was down for 50 minutes. Was the SLA met?\"}}",
+     "response": {
+      "answer": "The SLA was not met. Uptime for November 2026 (30 days = 43,200 minutes): 50 minutes down gives 99.8843% against 99.9%. The limit is 43.2 minutes of downtime, so it is 6.8 minutes over.",
+      "as_of": "2027-01-01T01:28:41Z",
+      "basis": "Computed only from the terms and figures in the request. Nothing was looked up.",
+      "checks": [
+       {
+        "allowed_minutes": 43.2,
+        "days": 30,
+        "downtime_minutes": 50,
+        "measured_pct": 99.884259,
+        "met": false,
+        "metric": "uptime",
+        "period": "November 2026",
+        "target_pct": 99.9,
+        "working": "Uptime for November 2026 (30 days = 43,200 minutes): 50 minutes down gives 99.8843% against 99.9%. The limit is 43.2 minutes of downtime, so it is 6.8 minutes over."
+       }
+      ],
+      "compliant": false,
+      "confidence": 0.95,
+      "engine": "sla-rules/1.0",
+      "miner": "sla-miner/1.0",
+      "missing": [],
+      "notes": [],
+      "period": "November 2026",
+      "service": "SLA",
+      "sla_target_pct": 99.9,
+      "uptime_pct": 99.884259,
+      "verdict": "Breached"
+     },
+     "timestamp": "2027-01-01T01:28:41.552313445Z"
+    },
+    "result": {
+     "id": "bd693eb2-5fc0-4f67-a287-b1eef40913bf",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:28:41.55275Z",
+     "signal_hash": "0x3714f269ce8e7c9c3f7c1a5e819ba2b5c4e6e66ce27c0664b8de686a70e20f73",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "69309c9811b12dbea61d99ea5b8611c288262901b7716562fba32fcb75962d2a",
+      "text": "[direct] 6830 → {\"method\":\"POST\",\"endpoint\":\"/miner/sla-compliance\",\"payload\":{\"question\":\"The SLA promises 99.9% monthly uptime. In November 2026 the service was down for 50 minutes. Was the SLA met?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "6830",
+      "subnet_name": "Sensei SLA Compliance Checker",
+      "miner_slug": "sensei-sla-check",
+      "reasoning": "user-directed",
+      "intent": "SLA_COMPLIANCE_GENERAL"
+     },
+     "execution": {
+      "result": {
+       "answer": "The SLA was not met. Uptime for November 2026 (30 days = 43,200 minutes): 50 minutes down gives 99.8843% against 99.9%. The limit is 43.2 minutes of downtime, so it is 6.8 minutes over.",
+       "as_of": "2027-01-01T01:28:41Z",
+       "basis": "Computed only from the terms and figures in the request. Nothing was looked up.",
+       "checks": [
+        {
+         "allowed_minutes": 43.2,
+         "days": 30,
+         "downtime_minutes": 50,
+         "measured_pct": 99.884259,
+         "met": false,
+         "metric": "uptime",
+         "period": "November 2026",
+         "target_pct": 99.9,
+         "working": "Uptime for November 2026 (30 days = 43,200 minutes): 50 minutes down gives 99.8843% against 99.9%. The limit is 43.2 minutes of downtime, so it is 6.8 minutes over."
+        }
+       ],
+       "compliant": false,
+       "confidence": 0.95,
+       "engine": "sla-rules/1.0",
+       "miner": "sla-miner/1.0",
+       "missing": [],
+       "notes": [],
+       "period": "November 2026",
+       "service": "SLA",
+       "sla_target_pct": 99.9,
+       "uptime_pct": 99.884259,
+       "verdict": "Breached"
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 1172,
+      "timestamp": "2027-01-01T01:28:41.552313445Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  },
+  {
+   "miner": "sensei-contract-triggers",
+   "endpoint": "/contract-triggers",
+   "field": "contract",
+   "question": "Invoices are payable within 30 days of receipt. The invoice was received on 1 December 2026 and paid on 8 January 2027. Was it paid on time?",
+   "expected": "No, 8 days late, due 31 December 2026",
+   "asked": "2027-01-01T01:28:42Z",
+   "agent_answer": "According to Sensei Contract Trigger Calculator, the invoice was not paid on time and was 8 days late, as it was due by 31 December 2026 and paid on 8 January 2027.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xa194f1ada5a29046643e926b109ae2c7a14b87c5134672e38bd4370abb0cc2f2",
+   "signal": {
+    "signal_hash": "0xa194f1ada5a29046643e926b109ae2c7a14b87c5134672e38bd4370abb0cc2f2",
+    "kind": "direct_result",
+    "signal": {
+     "id": "001aaf00-cdac-40c3-adf9-d16dbfa5c590",
+     "signal_hash": "0xa194f1ada5a29046643e926b109ae2c7a14b87c5134672e38bd4370abb0cc2f2",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-contract-triggers",
+     "subnet_id": "6893",
+     "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+     "result_id": "e232c5fe-4da4-411a-9d91-122fb37ed5ed",
+     "created_at": "2027-01-01T01:29:00.723123Z"
+    },
+    "payload": {
+     "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+     "miner_slug": "sensei-contract-triggers",
+     "subnet_id": "6893",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 6893 → {\"method\":\"POST\",\"endpoint\":\"/contract-triggers\",\"payload\":{\"contract\":\"Invoices are payable within 30 days of receipt. The invoice was received on 1 December 2026 and paid on 8 January 2027. Was it paid on time?\"}}",
+     "response": {
+      "answer": "Non-compliant: Payment was 8 days late: it was due by 31 December 2026 and was paid on 8 January 2027.",
+      "as_of": "2027-01-01T01:29:00Z",
+      "clauses": [],
+      "confidence": 0.88,
+      "engine": "clause_payment",
+      "miner": "contract-triggers/1.0",
+      "missing": [],
+      "obligations": [
+       "Received 1 December 2026, plus 30 days: due by 31 December 2026."
+      ],
+      "reason": "Payment was 8 days late: it was due by 31 December 2026 and was paid on 8 January 2027.",
+      "summary": "Payment was 8 days late: it was due by 31 December 2026 and was paid on 8 January 2027.",
+      "verdict": "Non-compliant"
+     },
+     "timestamp": "2027-01-01T01:29:00.719679476Z"
+    },
+    "result": {
+     "id": "e232c5fe-4da4-411a-9d91-122fb37ed5ed",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:29:00.719941Z",
+     "signal_hash": "0xa194f1ada5a29046643e926b109ae2c7a14b87c5134672e38bd4370abb0cc2f2",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "52b8b495d27d33ea5bca7c289ad2dc45d9e4fcb6845ee398e24b49b0cbc6646e",
+      "text": "[direct] 6893 → {\"method\":\"POST\",\"endpoint\":\"/contract-triggers\",\"payload\":{\"contract\":\"Invoices are payable within 30 days of receipt. The invoice was received on 1 December 2026 and paid on 8 January 2027. Was it paid on time?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "6893",
+      "subnet_name": "Sensei Contract Trigger Calculator",
+      "miner_slug": "sensei-contract-triggers",
+      "reasoning": "user-directed",
+      "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+     },
+     "execution": {
+      "result": {
+       "answer": "Non-compliant: Payment was 8 days late: it was due by 31 December 2026 and was paid on 8 January 2027.",
+       "as_of": "2027-01-01T01:29:00Z",
+       "clauses": [],
+       "confidence": 0.88,
+       "engine": "clause_payment",
+       "miner": "contract-triggers/1.0",
+       "missing": [],
+       "obligations": [
+        "Received 1 December 2026, plus 30 days: due by 31 December 2026."
+       ],
+       "reason": "Payment was 8 days late: it was due by 31 December 2026 and was paid on 8 January 2027.",
+       "summary": "Payment was 8 days late: it was due by 31 December 2026 and was paid on 8 January 2027.",
+       "verdict": "Non-compliant"
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 856,
+      "timestamp": "2027-01-01T01:29:00.719679476Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  },
+  {
+   "miner": "sensei-disruption-cost",
+   "endpoint": "/disruption-cost",
+   "field": "question",
+   "question": "Our hosting SLA gives a 10% credit if uptime falls below 99.9% in a month and 25% below 99%. We pay $2,000 a month and were down 8 hours in a 30-day month. What credit are we owed?",
+   "expected": "USD 500",
+   "asked": "2027-01-01T01:27:26Z",
+   "agent_answer": "According to the **Sensei Disruption Cost Calculator**, you are owed a service credit of USD 500 (25% of your $2,000 monthly fee) because your uptime of 98.8889% falls below the 99% threshold.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x6d3a0c9da52ebd232294432b1620ee1cbd60a858fa27d0eb3491377ec854f62c",
+   "signal": {
+    "signal_hash": "0x6d3a0c9da52ebd232294432b1620ee1cbd60a858fa27d0eb3491377ec854f62c",
+    "kind": "direct_result",
+    "signal": {
+     "id": "12965c50-6aa8-4192-bf2a-4628fc684398",
+     "signal_hash": "0x6d3a0c9da52ebd232294432b1620ee1cbd60a858fa27d0eb3491377ec854f62c",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-disruption-cost",
+     "subnet_id": "7040",
+     "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+     "result_id": "636bcc4b-8b22-4a77-8d4b-d954ffc75381",
+     "created_at": "2027-01-01T01:27:48.712008Z"
+    },
+    "payload": {
+     "intent_id": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+     "miner_slug": "sensei-disruption-cost",
+     "subnet_id": "7040",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 7040 → {\"method\":\"POST\",\"endpoint\":\"/disruption-cost\",\"payload\":{\"question\":\"Our hosting SLA gives a 10% credit if uptime falls below 99.9% in a month and 25% below 99%. We pay $2,000 a month and were down 8 hours in a 30-day month. What credit are we owed?\"}}",
+     "response": {
+      "as_of": "2027-01-01T01:27:47Z",
+      "assumptions": [
+       "The whole disruption falls in one 30-day month.",
+       "The disruption counts in full. Maintenance windows are not applied."
+      ],
+      "clauses": [
+       "Our hosting SLA gives a 10% credit if uptime falls below 99.9% in a month and 25% below 99%."
+      ],
+      "confidence": 0.9,
+      "miner": "disruption-cost/1.0",
+      "missing": [],
+      "obligations": [
+       "8 hours: Service credit: USD 500 on a monthly fee of USD 2,000, because uptime of 98.8889% is below 99%."
+      ],
+      "providers": [
+       {
+        "by_length": [
+         {
+          "amount_owed": 500,
+          "can_terminate": null,
+          "cap_reached": false,
+          "currency": "USD",
+          "hours": 8,
+          "length": "8 hours"
+         }
+        ],
+        "caps": [],
+        "exclusions": [],
+        "missing": [],
+        "provider": "The supplier"
+       }
+      ],
+      "simulated": true,
+      "summary": "If the disruption lasts 8 hours: USD 500 owed.",
+      "suppliers": [
+       {
+        "assumptions": [
+         "The whole disruption falls in one 30-day month.",
+         "The disruption counts in full. Maintenance windows are not applied."
+        ],
+        "caps": [],
+        "exclusions": [],
+        "missing": [],
+        "scenarios": [
+         {
+          "hours": 8,
+          "length": "8 hours",
+          "lines": [
+           "Service credit: USD 500 on a monthly fee of USD 2,000, because uptime of 98.8889% is below 99%."
+          ],
+          "owed": {
+           "amount": 500,
+           "currency": "USD"
+          },
+          "service_credit": {
+           "amount": 500,
+           "currency": "USD"
+          }
+         }
+        ],
+        "supplier": "The supplier"
+       }
+      ],
+      "totals": [
+       {
+        "can_terminate": [],
+        "hours": 8,
+        "length": "8 hours",
+        "owed": [
+         {
+          "amount": 500,
+          "currency": "USD"
+         }
+        ]
+       }
+      ],
+      "verdict": "Non-compliant"
+     },
+     "timestamp": "2027-01-01T01:27:48.705648002Z"
+    },
+    "result": {
+     "id": "636bcc4b-8b22-4a77-8d4b-d954ffc75381",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:27:48.706017Z",
+     "signal_hash": "0x6d3a0c9da52ebd232294432b1620ee1cbd60a858fa27d0eb3491377ec854f62c",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "5b32ca72fec6fff537835c77cc51e0958ff27d2d0046eec18d78553ca64ad223",
+      "text": "[direct] 7040 → {\"method\":\"POST\",\"endpoint\":\"/disruption-cost\",\"payload\":{\"question\":\"Our hosting SLA gives a 10% credit if uptime falls below 99.9% in a month and 25% below 99%. We pay $2,000 a month and were down 8 hours in a 30-day month. What credit are we owed?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "7040",
+      "subnet_name": "Sensei Disruption Cost Calculator",
+      "miner_slug": "sensei-disruption-cost",
+      "reasoning": "user-directed",
+      "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL"
+     },
+     "execution": {
+      "result": {
+       "as_of": "2027-01-01T01:27:47Z",
+       "assumptions": [
+        "The whole disruption falls in one 30-day month.",
+        "The disruption counts in full. Maintenance windows are not applied."
+       ],
+       "clauses": [
+        "Our hosting SLA gives a 10% credit if uptime falls below 99.9% in a month and 25% below 99%."
+       ],
+       "confidence": 0.9,
+       "miner": "disruption-cost/1.0",
+       "missing": [],
+       "obligations": [
+        "8 hours: Service credit: USD 500 on a monthly fee of USD 2,000, because uptime of 98.8889% is below 99%."
+       ],
+       "providers": [
+        {
+         "by_length": [
+          {
+           "amount_owed": 500,
+           "can_terminate": null,
+           "cap_reached": false,
+           "currency": "USD",
+           "hours": 8,
+           "length": "8 hours"
+          }
+         ],
+         "caps": [],
+         "exclusions": [],
+         "missing": [],
+         "provider": "The supplier"
+        }
+       ],
+       "simulated": true,
+       "summary": "If the disruption lasts 8 hours: USD 500 owed.",
+       "suppliers": [
+        {
+         "assumptions": [
+          "The whole disruption falls in one 30-day month.",
+          "The disruption counts in full. Maintenance windows are not applied."
+         ],
+         "caps": [],
+         "exclusions": [],
+         "missing": [],
+         "scenarios": [
+          {
+           "hours": 8,
+           "length": "8 hours",
+           "lines": [
+            "Service credit: USD 500 on a monthly fee of USD 2,000, because uptime of 98.8889% is below 99%."
+           ],
+           "owed": {
+            "amount": 500,
+            "currency": "USD"
+           },
+           "service_credit": {
+            "amount": 500,
+            "currency": "USD"
+           }
+          }
+         ],
+         "supplier": "The supplier"
+        }
+       ],
+       "totals": [
+        {
+         "can_terminate": [],
+         "hours": 8,
+         "length": "8 hours",
+         "owed": [
+          {
+           "amount": 500,
+           "currency": "USD"
+          }
+         ]
+        }
+       ],
+       "verdict": "Non-compliant"
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 1572,
+      "timestamp": "2027-01-01T01:27:48.705648002Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  },
+  {
+   "miner": "sensei-invoice-match",
+   "endpoint": "/invoice-match",
+   "field": "question",
+   "question": "We ordered 20 lamps at $15 each. The invoice bills 20 lamps at $18. What should we pay?",
+   "expected": "USD 300, not 360",
+   "asked": "2027-01-01T01:29:01Z",
+   "agent_answer": "According to Sensei Invoice Match, the documents are not reconciled because the lamps were overbilled by $60 ($18 invoiced versus $15 ordered), meaning you should pay for the ordered amount at $15 each.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x847bc343af1462d8d8667853eb904c085ac88887cd41f48cf2bdd557c2d5d5e0",
+   "signal": {
+    "signal_hash": "0x847bc343af1462d8d8667853eb904c085ac88887cd41f48cf2bdd557c2d5d5e0",
+    "kind": "direct_result",
+    "signal": {
+     "id": "c019bf96-d272-457b-8cd8-19d12fd4d6d3",
+     "signal_hash": "0x847bc343af1462d8d8667853eb904c085ac88887cd41f48cf2bdd557c2d5d5e0",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-invoice-match",
+     "subnet_id": "7044",
+     "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+     "result_id": "322d7c32-b109-4d02-9d34-1334e283809b",
+     "created_at": "2027-01-01T01:29:24.783069Z"
+    },
+    "payload": {
+     "intent_id": "INVOICE_LEDGER_RECONCILE_GENERAL",
+     "miner_slug": "sensei-invoice-match",
+     "subnet_id": "7044",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 7044 → {\"method\":\"POST\",\"endpoint\":\"/invoice-match\",\"payload\":{\"question\":\"We ordered 20 lamps at $15 each. The invoice bills 20 lamps at $18. What should we pay?\"}}",
+     "response": {
+      "as_of": "2027-01-01T01:29:23Z",
+      "confidence": 0.9,
+      "discrepancies": [
+       {
+        "amount": 60,
+        "detail": "Lamps: unit price $18.00 invoiced against $15.00 ordered.",
+        "item": "Lamps",
+        "type": "unit_price"
+       }
+      ],
+      "discrepancy": "Lamps: unit price $18.00 invoiced against $15.00 ordered",
+      "explanation": "The documents do not reconcile. 1 mismatch: Lamps: unit price $18.00 invoiced against $15.00 ordered. Overbilled before tax: $60.00.",
+      "matched": [
+       "Lamps: quantity 20 matches the purchase order."
+      ],
+      "miner": "invoice-match/1.0",
+      "missing": [],
+      "overbilled": 60,
+      "reconciled": false,
+      "verdict": "Not reconciled"
+     },
+     "timestamp": "2027-01-01T01:29:24.778636408Z"
+    },
+    "result": {
+     "id": "322d7c32-b109-4d02-9d34-1334e283809b",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:29:24.778992Z",
+     "signal_hash": "0x847bc343af1462d8d8667853eb904c085ac88887cd41f48cf2bdd557c2d5d5e0",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "ab51ae36453b15915694ed36bc5c7ef6a99325b870f5671e2f00a38838087e84",
+      "text": "[direct] 7044 → {\"method\":\"POST\",\"endpoint\":\"/invoice-match\",\"payload\":{\"question\":\"We ordered 20 lamps at $15 each. The invoice bills 20 lamps at $18. What should we pay?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "7044",
+      "subnet_name": "Sensei Invoice Match",
+      "miner_slug": "sensei-invoice-match",
+      "reasoning": "user-directed",
+      "intent": "INVOICE_LEDGER_RECONCILE_GENERAL"
+     },
+     "execution": {
+      "result": {
+       "as_of": "2027-01-01T01:29:23Z",
+       "confidence": 0.9,
+       "discrepancies": [
+        {
+         "amount": 60,
+         "detail": "Lamps: unit price $18.00 invoiced against $15.00 ordered.",
+         "item": "Lamps",
+         "type": "unit_price"
+        }
+       ],
+       "discrepancy": "Lamps: unit price $18.00 invoiced against $15.00 ordered",
+       "explanation": "The documents do not reconcile. 1 mismatch: Lamps: unit price $18.00 invoiced against $15.00 ordered. Overbilled before tax: $60.00.",
+       "matched": [
+        "Lamps: quantity 20 matches the purchase order."
+       ],
+       "miner": "invoice-match/1.0",
+       "missing": [],
+       "overbilled": 60,
+       "reconciled": false,
+       "verdict": "Not reconciled"
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 1818,
+      "timestamp": "2027-01-01T01:29:24.778636408Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  },
+  {
+   "miner": "sensei-return-policy",
+   "endpoint": "/return-policy",
+   "field": "question",
+   "question": "The shop allows returns within 14 days of delivery. It was delivered on 10 December 2026. Can I return it on 27 December 2026?",
+   "expected": "No, last day 24 December 2026",
+   "asked": "2027-01-01T01:29:25Z",
+   "agent_answer": "According to Sensei Return Policy Check, the last day to return the item was 24 December 2026, making a return on 27 December 2026 three days late and therefore not returnable.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xe26d58d4744b87c6ff11cdf32672369f6eaa05e7cf04393bb31e427b2e22af85",
+   "signal": {
+    "signal_hash": "0xe26d58d4744b87c6ff11cdf32672369f6eaa05e7cf04393bb31e427b2e22af85",
+    "kind": "direct_result",
+    "signal": {
+     "id": "bac8489f-9346-4fa7-b92e-64ef81f3b3cc",
+     "signal_hash": "0xe26d58d4744b87c6ff11cdf32672369f6eaa05e7cf04393bb31e427b2e22af85",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-return-policy",
+     "subnet_id": "7069",
+     "intent_id": "RETURN_POLICY_VERIFY_GENERAL",
+     "result_id": "9305db27-ba7e-4979-9952-a30c168c474e",
+     "created_at": "2027-01-01T01:29:47.876168Z"
+    },
+    "payload": {
+     "intent_id": "RETURN_POLICY_VERIFY_GENERAL",
+     "miner_slug": "sensei-return-policy",
+     "subnet_id": "7069",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 7069 → {\"method\":\"POST\",\"endpoint\":\"/return-policy\",\"payload\":{\"question\":\"The shop allows returns within 14 days of delivery. It was delivered on 10 December 2026. Can I return it on 27 December 2026?\"}}",
+     "response": {
+      "answer": "It was delivered on 10 December 2026, so the last day to return it was 24 December 2026. Returned on 27 December 2026 it is 3 days late.",
+      "as_of": "2027-01-01T01:29:46Z",
+      "conditions": [
+       "The shop allows returns within 14 days of delivery."
+      ],
+      "confidence": 0.9,
+      "engine": "returns",
+      "miner": "return-policy/1.0",
+      "missing": [],
+      "region": null,
+      "restocking_fee": null,
+      "retailer": null,
+      "return_by": "2026-12-24",
+      "return_window_days": 14,
+      "returnable": false,
+      "sources": [
+       "the policy in the request"
+      ],
+      "verdict": "Not returnable",
+      "verified": true
+     },
+     "timestamp": "2027-01-01T01:29:47.871402239Z"
+    },
+    "result": {
+     "id": "9305db27-ba7e-4979-9952-a30c168c474e",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:29:47.871727Z",
+     "signal_hash": "0xe26d58d4744b87c6ff11cdf32672369f6eaa05e7cf04393bb31e427b2e22af85",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "0d9ff0dd28507374ce37356904be5d2a80fa072bf80807b90255c056e8e4ede7",
+      "text": "[direct] 7069 → {\"method\":\"POST\",\"endpoint\":\"/return-policy\",\"payload\":{\"question\":\"The shop allows returns within 14 days of delivery. It was delivered on 10 December 2026. Can I return it on 27 December 2026?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "7069",
+      "subnet_name": "Sensei Return Policy Check",
+      "miner_slug": "sensei-return-policy",
+      "reasoning": "user-directed",
+      "intent": "RETURN_POLICY_VERIFY_GENERAL"
+     },
+     "execution": {
+      "result": {
+       "answer": "It was delivered on 10 December 2026, so the last day to return it was 24 December 2026. Returned on 27 December 2026 it is 3 days late.",
+       "as_of": "2027-01-01T01:29:46Z",
+       "conditions": [
+        "The shop allows returns within 14 days of delivery."
+       ],
+       "confidence": 0.9,
+       "engine": "returns",
+       "miner": "return-policy/1.0",
+       "missing": [],
+       "region": null,
+       "restocking_fee": null,
+       "retailer": null,
+       "return_by": "2026-12-24",
+       "return_window_days": 14,
+       "returnable": false,
+       "sources": [
+        "the policy in the request"
+       ],
+       "verdict": "Not returnable",
+       "verified": true
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 1817,
+      "timestamp": "2027-01-01T01:29:47.871402239Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  },
+  {
+   "miner": "sensei-delivery-window",
+   "endpoint": "/delivery-window",
+   "field": "question",
+   "question": "Order placed Tuesday 15 December 2026, delivery promised in 2 to 3 business days. What is the latest date it should arrive?",
+   "expected": "18 December 2026",
+   "asked": "2027-01-01T01:29:48Z",
+   "agent_answer": "According to Sensei Delivery Window Check, the latest date it should arrive is 18 December 2026, which is 3 working days from 15 December 2026.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xbf97d5defe3b8ec011739f5bca4799e3b32292befdef338522fe84837b7036ca",
+   "signal": {
+    "signal_hash": "0xbf97d5defe3b8ec011739f5bca4799e3b32292befdef338522fe84837b7036ca",
+    "kind": "direct_result",
+    "signal": {
+     "id": "4f8ec73b-3904-4363-aae7-eb723de20f05",
+     "signal_hash": "0xbf97d5defe3b8ec011739f5bca4799e3b32292befdef338522fe84837b7036ca",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-delivery-window",
+     "subnet_id": "7070",
+     "intent_id": "DELIVERY_WINDOW_VERIFY_GENERAL",
+     "result_id": "b59fcb63-ffe2-47ba-8867-18119f83be3e",
+     "created_at": "2027-01-01T01:30:14.687465Z"
+    },
+    "payload": {
+     "intent_id": "DELIVERY_WINDOW_VERIFY_GENERAL",
+     "miner_slug": "sensei-delivery-window",
+     "subnet_id": "7070",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 7070 → {\"method\":\"POST\",\"endpoint\":\"/delivery-window\",\"payload\":{\"question\":\"Order placed Tuesday 15 December 2026, delivery promised in 2 to 3 business days. What is the latest date it should arrive?\"}}",
+     "response": {
+      "answer": "The last day is 18 December 2026: 3 working days from 15 December 2026.",
+      "as_of": "2027-01-01T01:30:13Z",
+      "carrier": null,
+      "confidence": 0.85,
+      "day_type": "business day",
+      "deliver_by": "2026-12-18",
+      "engine": "delivery",
+      "is_estimate": false,
+      "miner": "delivery-window/1.0",
+      "missing": [],
+      "on_time": null,
+      "read_by": "language model, checked and worked out in code",
+      "route": null,
+      "signature_required": null,
+      "sources": [
+       "the promise in the request"
+      ],
+      "transit_days_max": 3,
+      "transit_days_min": 2,
+      "verdict": "Window found"
+     },
+     "timestamp": "2027-01-01T01:30:14.684057057Z"
+    },
+    "result": {
+     "id": "b59fcb63-ffe2-47ba-8867-18119f83be3e",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:30:14.684454Z",
+     "signal_hash": "0xbf97d5defe3b8ec011739f5bca4799e3b32292befdef338522fe84837b7036ca",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "8006182ac881062475a4de237bbc19bedf8673290d9e646210fce83efccfc8f7",
+      "text": "[direct] 7070 → {\"method\":\"POST\",\"endpoint\":\"/delivery-window\",\"payload\":{\"question\":\"Order placed Tuesday 15 December 2026, delivery promised in 2 to 3 business days. What is the latest date it should arrive?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "7070",
+      "subnet_name": "Sensei Delivery Window Check",
+      "miner_slug": "sensei-delivery-window",
+      "reasoning": "user-directed",
+      "intent": "DELIVERY_WINDOW_VERIFY_GENERAL"
+     },
+     "execution": {
+      "result": {
+       "answer": "The last day is 18 December 2026: 3 working days from 15 December 2026.",
+       "as_of": "2027-01-01T01:30:13Z",
+       "carrier": null,
+       "confidence": 0.85,
+       "day_type": "business day",
+       "deliver_by": "2026-12-18",
+       "engine": "delivery",
+       "is_estimate": false,
+       "miner": "delivery-window/1.0",
+       "missing": [],
+       "on_time": null,
+       "read_by": "language model, checked and worked out in code",
+       "route": null,
+       "signature_required": null,
+       "sources": [
+        "the promise in the request"
+       ],
+       "transit_days_max": 3,
+       "transit_days_min": 2,
+       "verdict": "Window found"
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 1711,
+      "timestamp": "2027-01-01T01:30:14.684057057Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  },
+  {
+   "miner": "sensei-fare-rules",
+   "endpoint": "/fare-rules",
+   "field": "question",
+   "question": "My ticket cost $620 and cancelling costs $200 with the rest refunded. How much do I get back?",
+   "expected": "USD 420",
+   "asked": "2027-01-01T01:30:15Z",
+   "agent_answer": "According to Sensei Airline Fare Rules, you will get back $420 after the $200 cancellation charge is deducted from your $620 ticket.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x7469582030168f8bb029a315c2c81dd2cb3592f8a25c202858c172fa7d1660c1",
+   "signal": {
+    "signal_hash": "0x7469582030168f8bb029a315c2c81dd2cb3592f8a25c202858c172fa7d1660c1",
+    "kind": "direct_result",
+    "signal": {
+     "id": "46e623aa-bd01-4086-8fd7-76626b484c37",
+     "signal_hash": "0x7469582030168f8bb029a315c2c81dd2cb3592f8a25c202858c172fa7d1660c1",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-fare-rules",
+     "subnet_id": "7071",
+     "intent_id": "FARE_RULE_VERIFY_GENERAL",
+     "result_id": "c61cbcf9-47cd-4b11-b4ad-b2de49de737e",
+     "created_at": "2027-01-01T01:30:34.037217Z"
+    },
+    "payload": {
+     "intent_id": "FARE_RULE_VERIFY_GENERAL",
+     "miner_slug": "sensei-fare-rules",
+     "subnet_id": "7071",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 7071 → {\"method\":\"POST\",\"endpoint\":\"/fare-rules\",\"payload\":{\"question\":\"My ticket cost $620 and cancelling costs $200 with the rest refunded. How much do I get back?\"}}",
+     "response": {
+      "answer": "The ticket is refundable, less a USD 200 charge. On a USD 620 fare that returns USD 420.",
+      "as_of": "2027-01-01T01:30:33Z",
+      "cancellation_charge": {
+       "amount": 200,
+       "currency": "USD"
+      },
+      "change_fee": null,
+      "change_fee_currency": null,
+      "changes_allowed": null,
+      "confidence": 0.85,
+      "engine": "fare",
+      "fare": null,
+      "miner": "fare-rules/1.0",
+      "missing": [],
+      "refund": {
+       "amount": 420,
+       "currency": "USD"
+      },
+      "refundable": true,
+      "rules": [
+       "cancelling costs $200 with the rest refunded."
+      ],
+      "sources": [
+       "the fare rules in the request"
+      ],
+      "verdict": "Refundable"
+     },
+     "timestamp": "2027-01-01T01:30:34.033864059Z"
+    },
+    "result": {
+     "id": "c61cbcf9-47cd-4b11-b4ad-b2de49de737e",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:30:34.034119Z",
+     "signal_hash": "0x7469582030168f8bb029a315c2c81dd2cb3592f8a25c202858c172fa7d1660c1",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "a52056c91733e239ea90e95817edc967d0fcd703f4098fde85ae90f940111d0c",
+      "text": "[direct] 7071 → {\"method\":\"POST\",\"endpoint\":\"/fare-rules\",\"payload\":{\"question\":\"My ticket cost $620 and cancelling costs $200 with the rest refunded. How much do I get back?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "7071",
+      "subnet_name": "Sensei Airline Fare Rules",
+      "miner_slug": "sensei-fare-rules",
+      "reasoning": "user-directed",
+      "intent": "FARE_RULE_VERIFY_GENERAL"
+     },
+     "execution": {
+      "result": {
+       "answer": "The ticket is refundable, less a USD 200 charge. On a USD 620 fare that returns USD 420.",
+       "as_of": "2027-01-01T01:30:33Z",
+       "cancellation_charge": {
+        "amount": 200,
+        "currency": "USD"
+       },
+       "change_fee": null,
+       "change_fee_currency": null,
+       "changes_allowed": null,
+       "confidence": 0.85,
+       "engine": "fare",
+       "fare": null,
+       "miner": "fare-rules/1.0",
+       "missing": [],
+       "refund": {
+        "amount": 420,
+        "currency": "USD"
+       },
+       "refundable": true,
+       "rules": [
+        "cancelling costs $200 with the rest refunded."
+       ],
+       "sources": [
+        "the fare rules in the request"
+       ],
+       "verdict": "Refundable"
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 872,
+      "timestamp": "2027-01-01T01:30:34.033864059Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  },
+  {
+   "miner": "sensei-email-security",
+   "endpoint": "/email-security",
+   "field": "question",
+   "question": "Does github.com have a DMARC record?",
+   "expected": "Yes, p=quarantine",
+   "asked": "2027-01-01T01:30:34Z",
+   "agent_answer": "Yes, github.com has the DMARC record: `\"v=DMARC1; p=quarantine; sp=reject; pct=100; rua=mailto:dmarc@github.com; ruf=mailto:dmarc@github.com; fo=1\"`. This information was provided by Sensei Email Security Check.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x6692d492eb49796b21b6924857e7afd1b35ec93181a08928ddc733700b3afb60",
+   "signal": {
+    "signal_hash": "0x6692d492eb49796b21b6924857e7afd1b35ec93181a08928ddc733700b3afb60",
+    "kind": "direct_result",
+    "signal": {
+     "id": "050e261b-7cc0-4dbb-a500-63fc62d63914",
+     "signal_hash": "0x6692d492eb49796b21b6924857e7afd1b35ec93181a08928ddc733700b3afb60",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-email-security",
+     "subnet_id": "7072",
+     "intent_id": "EMAIL_SECURITY_GENERAL",
+     "result_id": "0c9bbfa7-e7c5-46eb-9e7e-d11ee29c489b",
+     "created_at": "2027-01-01T01:30:53.403819Z"
+    },
+    "payload": {
+     "intent_id": "EMAIL_SECURITY_GENERAL",
+     "miner_slug": "sensei-email-security",
+     "subnet_id": "7072",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 7072 → {\"method\":\"POST\",\"endpoint\":\"/email-security\",\"payload\":{\"question\":\"Does github.com have a DMARC record?\"}}",
+     "response": {
+      "answer": "The DMARC record of github.com is \"v=DMARC1; p=quarantine; sp=reject; pct=100; rua=mailto:dmarc@github.com; ruf=mailto:dmarc@github.com; fo=1\". github.com is protected against direct spoofing: SPF marks other senders as suspect (~all); DMARC tells receivers to quarantine mail that fails. A DKIM key was found (selector google, selector1, k1). This covers forged use of this exact domain, not lookalike names.",
+      "as_of": "2027-01-01T01:30:52Z",
+      "checked_at": "2027-01-01T01:30:53Z",
+      "confidence": 0.9,
+      "dkim_selectors_found": [
+       "google",
+       "selector1",
+       "k1",
+       "k2",
+       "s1",
+       "s2"
+      ],
+      "dmarc": "v=DMARC1; p=quarantine; sp=reject; pct=100; rua=mailto:dmarc@github.com; ruf=mailto:dmarc@github.com; fo=1",
+      "dmarc_policy": "quarantine",
+      "dns_status": "NOERROR",
+      "domain": "github.com",
+      "engine": "email",
+      "lookup_ok": true,
+      "miner": "email-security/1.0",
+      "missing": [],
+      "mx": [
+       "0 github-com.mail.protection.outlook.com."
+      ],
+      "sources": [
+       "DNS over HTTPS (Cloudflare, Google)"
+      ],
+      "spf": "v=spf1 ip4:192.30.252.0/22 ip4:172.170.10.240/28 ip4:40.78.162.192/28 ip4:172.170.3.48/28 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.227.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all",
+      "spf_lookups": 10,
+      "verdict": "Protected"
+     },
+     "timestamp": "2027-01-01T01:30:53.399668642Z"
+    },
+    "result": {
+     "id": "0c9bbfa7-e7c5-46eb-9e7e-d11ee29c489b",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:30:53.39984Z",
+     "signal_hash": "0x6692d492eb49796b21b6924857e7afd1b35ec93181a08928ddc733700b3afb60",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "b372f354ec4a8e76305ea98a39eb395e0b0791476e381d49a5a2dd3ca07244ae",
+      "text": "[direct] 7072 → {\"method\":\"POST\",\"endpoint\":\"/email-security\",\"payload\":{\"question\":\"Does github.com have a DMARC record?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "7072",
+      "subnet_name": "Sensei Email Security Check",
+      "miner_slug": "sensei-email-security",
+      "reasoning": "user-directed",
+      "intent": "EMAIL_SECURITY_GENERAL"
+     },
+     "execution": {
+      "result": {
+       "answer": "The DMARC record of github.com is \"v=DMARC1; p=quarantine; sp=reject; pct=100; rua=mailto:dmarc@github.com; ruf=mailto:dmarc@github.com; fo=1\". github.com is protected against direct spoofing: SPF marks other senders as suspect (~all); DMARC tells receivers to quarantine mail that fails. A DKIM key was found (selector google, selector1, k1). This covers forged use of this exact domain, not lookalike names.",
+       "as_of": "2027-01-01T01:30:52Z",
+       "checked_at": "2027-01-01T01:30:53Z",
+       "confidence": 0.9,
+       "dkim_selectors_found": [
+        "google",
+        "selector1",
+        "k1",
+        "k2",
+        "s1",
+        "s2"
+       ],
+       "dmarc": "v=DMARC1; p=quarantine; sp=reject; pct=100; rua=mailto:dmarc@github.com; ruf=mailto:dmarc@github.com; fo=1",
+       "dmarc_policy": "quarantine",
+       "dns_status": "NOERROR",
+       "domain": "github.com",
+       "engine": "email",
+       "lookup_ok": true,
+       "miner": "email-security/1.0",
+       "missing": [],
+       "mx": [
+        "0 github-com.mail.protection.outlook.com."
+       ],
+       "sources": [
+        "DNS over HTTPS (Cloudflare, Google)"
+       ],
+       "spf": "v=spf1 ip4:192.30.252.0/22 ip4:172.170.10.240/28 ip4:40.78.162.192/28 ip4:172.170.3.48/28 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.227.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all",
+       "spf_lookups": 10,
+       "verdict": "Protected"
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 1395,
+      "timestamp": "2027-01-01T01:30:53.399668642Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  },
+  {
+   "miner": "sensei-cve-lookup",
+   "endpoint": "/cve-lookup",
+   "field": "question",
+   "question": "How severe is CVE-2014-0160 and is it being exploited?",
+   "expected": "CVSS 7.5 High, on the CISA list",
+   "asked": "2027-01-01T01:30:54Z",
+   "agent_answer": "CVE-2014-0160 has a High severity with a CVSS score of 7.5 and is actively known to be exploited (appearing on CISA's KEV list), with EPSS rating its 30-day exploitation probability at over 99.9%. According to Sensei CVE Lookup.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x8f6b9a78999a17063e321aceaafc5f1d4925e7a5a7d68eecd516bf46c1218a2f",
+   "signal": {
+    "signal_hash": "0x8f6b9a78999a17063e321aceaafc5f1d4925e7a5a7d68eecd516bf46c1218a2f",
+    "kind": "direct_result",
+    "signal": {
+     "id": "82142730-316e-4fa3-bffd-bfc6aab9b80f",
+     "signal_hash": "0x8f6b9a78999a17063e321aceaafc5f1d4925e7a5a7d68eecd516bf46c1218a2f",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-cve-lookup",
+     "subnet_id": "7073",
+     "intent_id": "CVE_LOOKUP_CVSS",
+     "result_id": "ec950268-8948-4641-903a-e1e08a3e0155",
+     "created_at": "2027-01-01T01:31:14.217386Z"
+    },
+    "payload": {
+     "intent_id": "CVE_LOOKUP_CVSS",
+     "miner_slug": "sensei-cve-lookup",
+     "subnet_id": "7073",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 7073 → {\"method\":\"POST\",\"endpoint\":\"/cve-lookup\",\"payload\":{\"question\":\"How severe is CVE-2014-0160 and is it being exploited?\"}}",
+     "response": {
+      "answer": "CVE-2014-0160 has a CVSS v3.1 base score of 7.5 out of 10 (High), from NVD. It is on CISA's list of vulnerabilities known to be exploited, added 2022-05-04, so patch it now whatever the score. EPSS puts the chance of exploitation in the next 30 days at over 99.9%.",
+      "as_of": "2027-01-01T01:31:13Z",
+      "checked_at": "2027-01-01T01:31:14Z",
+      "confidence": 0.95,
+      "cve": "CVE-2014-0160",
+      "cvss_score": 7.5,
+      "cvss_version": "3.1",
+      "engine": "cve",
+      "epss": 0.99999,
+      "kev_added": "2022-05-04",
+      "known_exploited": true,
+      "miner": "cve-lookup/1.0",
+      "missing": [],
+      "published": "2014-04-07",
+      "severity": "High",
+      "sources": [
+       "NVD (NIST)",
+       "CVE Program record",
+       "CISA known exploited list",
+       "FIRST EPSS"
+      ],
+      "summary": "The (1) TLS and (2) DTLS implementations in OpenSSL 1.0.1 before 1.0.1g do not properly handle Heartbeat Extension packets, which allows remote attackers to obtain sensitive information from process memory via crafted packets that trigger a buffer over-read, as demonstrated by reading private keys, related to d1_both.c and t1_lib.c, aka the Heartbleed bug.",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "verdict": "High"
+     },
+     "timestamp": "2027-01-01T01:31:14.212590671Z"
+    },
+    "result": {
+     "id": "ec950268-8948-4641-903a-e1e08a3e0155",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:31:14.21289Z",
+     "signal_hash": "0x8f6b9a78999a17063e321aceaafc5f1d4925e7a5a7d68eecd516bf46c1218a2f",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "068d43efddcba82d498df44f11f2731767e44369c2483f70bcafcf553f8567c4",
+      "text": "[direct] 7073 → {\"method\":\"POST\",\"endpoint\":\"/cve-lookup\",\"payload\":{\"question\":\"How severe is CVE-2014-0160 and is it being exploited?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "7073",
+      "subnet_name": "Sensei CVE Lookup",
+      "miner_slug": "sensei-cve-lookup",
+      "reasoning": "user-directed",
+      "intent": "CVE_LOOKUP_CVSS"
+     },
+     "execution": {
+      "result": {
+       "answer": "CVE-2014-0160 has a CVSS v3.1 base score of 7.5 out of 10 (High), from NVD. It is on CISA's list of vulnerabilities known to be exploited, added 2022-05-04, so patch it now whatever the score. EPSS puts the chance of exploitation in the next 30 days at over 99.9%.",
+       "as_of": "2027-01-01T01:31:13Z",
+       "checked_at": "2027-01-01T01:31:14Z",
+       "confidence": 0.95,
+       "cve": "CVE-2014-0160",
+       "cvss_score": 7.5,
+       "cvss_version": "3.1",
+       "engine": "cve",
+       "epss": 0.99999,
+       "kev_added": "2022-05-04",
+       "known_exploited": true,
+       "miner": "cve-lookup/1.0",
+       "missing": [],
+       "published": "2014-04-07",
+       "severity": "High",
+       "sources": [
+        "NVD (NIST)",
+        "CVE Program record",
+        "CISA known exploited list",
+        "FIRST EPSS"
+       ],
+       "summary": "The (1) TLS and (2) DTLS implementations in OpenSSL 1.0.1 before 1.0.1g do not properly handle Heartbeat Extension packets, which allows remote attackers to obtain sensitive information from process memory via crafted packets that trigger a buffer over-read, as demonstrated by reading private keys, related to d1_both.c and t1_lib.c, aka the Heartbleed bug.",
+       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+       "verdict": "High"
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 1326,
+      "timestamp": "2027-01-01T01:31:14.212590671Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  },
+  {
+   "miner": "sensei-server-uptime",
+   "endpoint": "/server-uptime",
+   "field": "question",
+   "question": "Is https://github.com up right now?",
+   "expected": "Up, at the time of asking",
+   "asked": "2027-01-01T01:31:14Z",
+   "agent_answer": "According to Sensei Server Uptime Check, github.com is currently up with all 3 requests answering normally with an HTTP 200 status code in 93 ms total.",
+   "receipt": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x3ecab738971a30b9652ff3c51b8e1384d53224718311fc346f2ab47670cabc74",
+   "signal": {
+    "signal_hash": "0x3ecab738971a30b9652ff3c51b8e1384d53224718311fc346f2ab47670cabc74",
+    "kind": "direct_result",
+    "signal": {
+     "id": "a2ec1a6d-84a7-44c0-8683-6e9d5d8ff0a7",
+     "signal_hash": "0x3ecab738971a30b9652ff3c51b8e1384d53224718311fc346f2ab47670cabc74",
+     "kind": "direct_result",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "miner_slug": "sensei-server-uptime",
+     "subnet_id": "7074",
+     "intent_id": "SERVER_UPTIME_MONITOR_GENERAL",
+     "result_id": "a9aca532-8045-46c4-b419-76b92c59d5eb",
+     "created_at": "2027-01-01T01:31:33.049886Z"
+    },
+    "payload": {
+     "intent_id": "SERVER_UPTIME_MONITOR_GENERAL",
+     "miner_slug": "sensei-server-uptime",
+     "subnet_id": "7074",
+     "wallet_address": "0xec598ccd98291c77471291061b55c7ccc1f22ab3",
+     "request": "[direct] 7074 → {\"method\":\"POST\",\"endpoint\":\"/server-uptime\",\"payload\":{\"question\":\"Is https://github.com up right now?\"}}",
+     "response": {
+      "answer": "github.com is up: 3 of 3 requests answered normally, HTTP 200, 93 ms in total. Checked from London at 2027-01-01T01:31:32Z; this is one moment, not a history.",
+      "as_of": "2027-01-01T01:31:32Z",
+      "certificate_days_left": 85,
+      "checked_at": "2027-01-01T01:31:32Z",
+      "checked_from": "London, UK",
+      "confidence": 0.95,
+      "engine": "uptime",
+      "error": null,
+      "is_up": true,
+      "miner": "server-uptime/1.0",
+      "missing": [],
+      "probes": 3,
+      "probes_ok": 3,
+      "response_ms": 93,
+      "status_code": 200,
+      "timings_ms": {
+       "connect": 3,
+       "dns": 3,
+       "first_byte": 8,
+       "tls": 80
+      },
+      "url": "https://github.com/",
+      "verdict": "Up"
+     },
+     "timestamp": "2027-01-01T01:31:33.045926525Z"
+    },
+    "result": {
+     "id": "a9aca532-8045-46c4-b419-76b92c59d5eb",
+     "type": "direct",
+     "source": "user",
+     "status": "success",
+     "created_at": "2027-01-01T01:31:33.046235Z",
+     "signal_hash": "0x3ecab738971a30b9652ff3c51b8e1384d53224718311fc346f2ab47670cabc74",
+     "routing_mode": "direct",
+     "question": {
+      "hash": "b80c1ece1d4c3a10ea14b1d5cd80d0d066154e1f70dbc05f355c24d83526e805",
+      "text": "[direct] 7074 → {\"method\":\"POST\",\"endpoint\":\"/server-uptime\",\"payload\":{\"question\":\"Is https://github.com up right now?\"}}",
+      "category": "",
+      "interest_score": 0,
+      "affected_pct": 0,
+      "audience_pct": 0,
+      "source_url": ""
+     },
+     "routing": {
+      "subnet_id": "7074",
+      "subnet_name": "Sensei Server Uptime Check",
+      "miner_slug": "sensei-server-uptime",
+      "reasoning": "user-directed",
+      "intent": "SERVER_UPTIME_MONITOR_GENERAL"
+     },
+     "execution": {
+      "result": {
+       "answer": "github.com is up: 3 of 3 requests answered normally, HTTP 200, 93 ms in total. Checked from London at 2027-01-01T01:31:32Z; this is one moment, not a history.",
+       "as_of": "2027-01-01T01:31:32Z",
+       "certificate_days_left": 85,
+       "checked_at": "2027-01-01T01:31:32Z",
+       "checked_from": "London, UK",
+       "confidence": 0.95,
+       "engine": "uptime",
+       "error": null,
+       "is_up": true,
+       "miner": "server-uptime/1.0",
+       "missing": [],
+       "probes": 3,
+       "probes_ok": 3,
+       "response_ms": 93,
+       "status_code": 200,
+       "timings_ms": {
+        "connect": 3,
+        "dns": 3,
+        "first_byte": 8,
+        "tls": 80
+       },
+       "url": "https://github.com/",
+       "verdict": "Up"
+      },
+      "cost_usd": 0.01,
+      "duration_ms": 1001,
+      "timestamp": "2027-01-01T01:31:33.045926525Z"
+     }
+    },
+    "verification": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   }
+  }
+ ]
+}
