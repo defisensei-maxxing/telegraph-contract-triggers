@@ -1,0 +1,72 @@
+[
+ {
+  "miner": "sensei-sla-check",
+  "endpoint": "/miner/sla-compliance",
+  "field": "question",
+  "question": "The SLA promises 99.9% monthly uptime. In November 2026 the service was down for 50 minutes. Was the SLA met?",
+  "expected": "No. 43,200 minutes, 99.884%, below 99.9%"
+ },
+ {
+  "miner": "sensei-contract-triggers",
+  "endpoint": "/contract-triggers",
+  "field": "contract",
+  "question": "Invoices are payable within 30 days of receipt. The invoice was received on 1 December 2026 and paid on 8 January 2027. Was it paid on time?",
+  "expected": "No, 8 days late, due 31 December 2026"
+ },
+ {
+  "miner": "sensei-disruption-cost",
+  "endpoint": "/disruption-cost",
+  "field": "question",
+  "question": "Our hosting SLA gives a 10% credit if uptime falls below 99.9% in a month and 25% below 99%. We pay $2,000 a month and were down 8 hours in a 30-day month. What credit are we owed?",
+  "expected": "USD 500"
+ },
+ {
+  "miner": "sensei-invoice-match",
+  "endpoint": "/invoice-match",
+  "field": "question",
+  "question": "We ordered 20 lamps at $15 each. The invoice bills 20 lamps at $18. What should we pay?",
+  "expected": "USD 300, not 360"
+ },
+ {
+  "miner": "sensei-return-policy",
+  "endpoint": "/return-policy",
+  "field": "question",
+  "question": "The shop allows returns within 14 days of delivery. It was delivered on 10 December 2026. Can I return it on 27 December 2026?",
+  "expected": "No, last day 24 December 2026"
+ },
+ {
+  "miner": "sensei-delivery-window",
+  "endpoint": "/delivery-window",
+  "field": "question",
+  "question": "Order placed Tuesday 15 December 2026, delivery promised in 2 to 3 business days. What is the latest date it should arrive?",
+  "expected": "18 December 2026"
+ },
+ {
+  "miner": "sensei-fare-rules",
+  "endpoint": "/fare-rules",
+  "field": "question",
+  "question": "My ticket cost $620 and cancelling costs $200 with the rest refunded. How much do I get back?",
+  "expected": "USD 420"
+ },
+ {
+  "miner": "sensei-email-security",
+  "endpoint": "/email-security",
+  "field": "question",
+  "question": "Does github.com have a DMARC record?",
+  "expected": "Yes, p=quarantine"
+ },
+ {
+  "miner": "sensei-cve-lookup",
+  "endpoint": "/cve-lookup",
+  "field": "question",
+  "question": "How severe is CVE-2014-0160 and is it being exploited?",
+  "expected": "CVSS 7.5 High, on the CISA list"
+ },
+ {
+  "miner": "sensei-server-uptime",
+  "endpoint": "/server-uptime",
+  "field": "question",
+  "question": "Is https://github.com up right now?",
+  "expected": "Up, at the time of asking"
+ }
+]
